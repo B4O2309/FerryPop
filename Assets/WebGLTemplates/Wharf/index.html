@@ -27,7 +27,7 @@ const config = {
   dataUrl: "Build/{{{ DATA_FILENAME }}}",
   frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
   codeUrl: "Build/{{{ CODE_FILENAME }}}",
-  companyName: "Sunny Wharf", productName: "Ferry Pop", productVersion: "4.0.0",
+  companyName: "Sunny Wharf", productName: "Ferry Pop", productVersion: "{{{ PRODUCT_VERSION }}}",
   devicePixelRatio: Math.max(1, Math.min(2.5, 900 / canvas.clientWidth))
 };
 createUnityInstance(canvas,config,ratio => document.querySelector("progress").value=ratio)
