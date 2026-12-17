@@ -55,7 +55,8 @@ MonoBehaviour:
   grid: {fileID: 8617871277841621237}
   exit: {fileID: 1231957169843932506}
   maxCell: {x: 244, y: 244}
-  vehicleScale: 0.96
+  vehicleScale: 0.92
+  roadWidth: 82
 --- !u!1 &719655736075004408
 GameObject:
   m_ObjectHideFlags: 0
@@ -232,7 +233,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 400}
+  m_AnchoredPosition: {x: 0, y: 437}
   m_SizeDelta: {x: 720, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &8406268433820771598

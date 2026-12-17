@@ -27,6 +27,8 @@ namespace FerryPop
         RawImage speaker;
         float messageUntil, nextShimmer, lastMatch;
         bool animating;
+        const int MousePointer = -1;
+        int pressedCell = -1, pointer;
         readonly Queue<Move> pending = new Queue<Move>();
         LevelData Level => levels[current];
         static string WinKey(int id) => "ferrypop.done." + id;
@@ -80,6 +82,7 @@ namespace FerryPop
         }
         void Redraw()
         {
+            CancelPress();
             StopAllCoroutines();
             animating=false;
             pending.Clear();
@@ -134,15 +137,7 @@ namespace FerryPop
             }
             yard.Tick(time);
             if (messageUntil>0 && time>=messageUntil) { messageUntil=0; DefaultNote(); }
-            if (Input.touchCount>0)
-            {
-                for (int i=0;i<Input.touchCount;i++)
-                {
-                    var touch=Input.GetTouch(i);
-                    if (touch.phase==TouchPhase.Began) Tap(touch.position);
-                }
-            }
-            else if (Input.GetMouseButtonDown(0)) Tap(Input.mousePosition);
+            ReadPointer();
             if (Input.GetKeyDown(KeyCode.R)) Load(current);
             else if (Input.GetKeyDown(KeyCode.Escape) && mode==ScreenMode.Select) Close();
             else if (mode==ScreenMode.Play)
@@ -155,7 +150,58 @@ namespace FerryPop
             target && target.gameObject.activeInHierarchy &&
             RectTransformUtility.RectangleContainsScreenPoint(target,screen,null);
 
-        void Tap(Vector2 p)
+        int CellAt(Vector2 p) =>
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(world,p,null,out var local)
+                ? yard.Index(new Vector2(local.x,-local.y)) : -1;
+
+        void CancelPress()
+        {
+            if (pressedCell<0) return;
+            pressedCell=-1;
+            yard.ClearPreview();
+        }
+        void OnApplicationFocus(bool focused) { if (!focused) CancelPress(); }
+        void OnApplicationPause(bool paused) { if (paused) CancelPress(); }
+        void OnDisable() => CancelPress();
+
+        void ReadPointer()
+        {
+            int touches=Input.touchCount;
+            if (touches>0)
+            {
+                // Resolve the previous finger first, even if a new tap starts in the same frame.
+                if (pressedCell>=0)
+                {
+                    for (int i=0;i<touches;i++)
+                    {
+                        var t=Input.GetTouch(i);
+                        if (t.fingerId!=pointer) continue;
+                        if (t.phase==TouchPhase.Canceled || t.phase==TouchPhase.Began) break;
+                        TrackPress(t.position,t.phase==TouchPhase.Ended);
+                        if (pressedCell>=0) return;
+                        break;
+                    }
+                    CancelPress();
+                }
+                for (int i=0;i<touches && pressedCell<0;i++)
+                {
+                    var t=Input.GetTouch(i);
+                    if (t.phase==TouchPhase.Began) Press(t.position,t.fingerId);
+                }
+                return;
+            }
+
+            if (pointer!=MousePointer) CancelPress();
+            Vector2 p=Input.mousePosition;
+            if (Input.GetMouseButtonDown(0)) Press(p,MousePointer);
+            if (pressedCell<0) return;
+            // A short click may report both button transitions in one update.
+            if (Input.GetMouseButtonUp(0)) TrackPress(p,true);
+            else if (Input.GetMouseButton(0)) TrackPress(p,false);
+            else CancelPress();
+        }
+
+        void Press(Vector2 p, int id)
         {
             if (mode!=ScreenMode.Play) { DialogTap(p); return; }
             if (Hit(p,speaker.rectTransform))
@@ -179,16 +225,27 @@ namespace FerryPop
                 return;
             }
             if (puzzle.Status!=GameStatus.Playing) return;
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(world,p,null,out var local)) return;
-            int cell=yard.Index(new Vector2(local.x,-local.y));
+            int cell=CellAt(p);
             if (cell<0 || puzzle[cell]=='.') return;
-            if (!puzzle.TryMove(cell,out var move))
+            if (!puzzle.CanMove(cell))
             {
                 sound.Play("block");
-                Message(puzzle[cell]=='#'?"Khối chắn cố định. Hãy đi vòng.":"Xe bị chắn. Cần một đường trống lên phà.",true);
+                Message(puzzle[cell]=='#'?"Khối chắn cố định. Hãy đi vòng.":yard.BlockMessage(cell),true);
                 StartCoroutine(yard.Block(cell));
                 return;
             }
+            pointer=id;
+            pressedCell=cell;
+            yard.Preview(cell);
+        }
+
+        void TrackPress(Vector2 p, bool released)
+        {
+            int cell=pressedCell;
+            if (mode!=ScreenMode.Play || CellAt(p)!=cell) { CancelPress(); return; }
+            if (!released) return;
+            CancelPress();
+            if (!puzzle.TryMove(cell,out var move)) return;
             sound.Play("tap");
             yard.Reserve(move);
             pending.Enqueue(move);
@@ -227,7 +284,7 @@ namespace FerryPop
             popup.text=message;
             for (float t=0;t<1;t+=Time.deltaTime/.53f)
             {
-                Pos(popup.rectTransform,450,482-t*65);
+                Pos(popup.rectTransform,450,216-t*44);
                 Scale(popup.rectTransform,.86f+.22f*Mathf.Sin(t*Mathf.PI));
                 popup.color=new Color(1,.99f,.9f,Mathf.Clamp01(3-3*t));
                 yield return null;
@@ -245,6 +302,7 @@ namespace FerryPop
         }
         void Undo()
         {
+            CancelPress();
             if (!puzzle.Undo())
             {
                 sound.Play("block");
@@ -258,6 +316,7 @@ namespace FerryPop
         }
         void Hint()
         {
+            CancelPress();
             if (puzzle.Status!=GameStatus.Playing) return;
             StartCoroutine(Bounce(actionHint));
             var answer=Solver.Solve(puzzle);
@@ -267,7 +326,7 @@ namespace FerryPop
             else
             {
                 yard.Hint(answer.Moves[0]);
-                Message("Chạm xe có viền vàng để đi tiếp.");
+                Message("Theo đường vàng lên phà.");
             }
         }
 
