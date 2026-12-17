@@ -22,6 +22,6 @@ namespace FerryPop
         public LevelPicker picker;
         public ResultView victory, defeat;
         [Header("Effect pool")]
-        public RawImage sparkle, puff, ripple, confetti, flare, streamer;
+        public RawImage sparkle, puff, ripple, confetti, flare, streamer, lantern;
     }
 }

@@ -20,12 +20,12 @@ namespace FerryPop
         readonly List<RawImage> parked = new List<RawImage>();
         readonly Spray fx;
         readonly HarborAudio sound;
-        readonly float stepX, stepY, carSize;
+        readonly float stepX, stepY, carSize, carHeightRatio;
         readonly Vector2 origin;
-        static readonly Color Select = Hex("78fcfa");
+        static readonly Color Select = Hex("fff0ac");
         static readonly Dictionary<char,Color> Paint = new Dictionary<char,Color> {
             {'R',Hex("ff4a5e")}, {'B',Hex("55caff")}, {'Y',Gold},
-            {'G',Hex("5bff50")}, {'P',Hex("ea83ff")}, {'O',Hex("ff9820")}
+            {'G',Hex("a0e533")}, {'P',Hex("e184da")}, {'O',Hex("ff9820")}
         };
         float ParkWidth => vessel.parkedWidth;
         float departure=-1;
@@ -53,7 +53,8 @@ namespace FerryPop
             exitY=center.y+Location(dock.exit).y;
             stepX=Mathf.Min(dock.maxCell.x,dock.grid.sizeDelta.x/puzzle.Width);
             stepY=Mathf.Min(dock.maxCell.y,dock.grid.sizeDelta.y/puzzle.Height);
-            carSize=Mathf.Min(stepX*.98f,stepY*.81f)*dock.vehicleScale;
+            carHeightRatio=hud.car.heightRatio;
+            carSize=Mathf.Min(stepX,stepY/carHeightRatio)*dock.vehicleScale;
             origin=center+Location(dock.grid)-new Vector2(stepX*(puzzle.Width-1)/2,stepY*(puzzle.Height-1)/2);
             spaces=new ParkingSlotView[puzzle.Width*puzzle.Height];
             cars=new RawImage[spaces.Length];
@@ -69,12 +70,12 @@ namespace FerryPop
                     Spawn(hud.obstacle,layer,pos,size,size);
                 }
                 else if (tile!='.')
-                    cars[i]=Spawn(hud.car,layer,pos,carSize,carSize*1.25f).SetPaint(tile);
+                    cars[i]=Spawn(hud.car,layer,pos,carSize,carSize*carHeightRatio).SetPaint(tile);
             }
             foreach (char c in puzzle.Tray)
             {
                 var p=vessel.LocalBay(parked.Count);
-                parked.Add(Spawn(hud.car,ferry,p,ParkWidth,ParkWidth*1.25f).SetPaint(c));
+                parked.Add(Spawn(hud.car,ferry,p,ParkWidth,ParkWidth*carHeightRatio).SetPaint(c));
             }
             Refresh();
         }
@@ -97,7 +98,7 @@ namespace FerryPop
             for (int i=0;i<cars.Length;i++)
             {
                 bool available=puzzle.CanMove(i);
-                spaces[i].SetAccess(available);
+                spaces[i].SetAccess(available,puzzle[i]=='.');
                 if (cars[i] && puzzle[i]!='.')
                     cars[i].color=available?Color.white:dim;
             }
@@ -188,7 +189,7 @@ namespace FerryPop
             rect.localRotation=Quaternion.identity;
             var arrival=vessel.LocalBay(move.Slot);
             Pos(rect,arrival.x,arrival.y);
-            rect.sizeDelta=new Vector2(ParkWidth,ParkWidth*1.25f);
+            rect.sizeDelta=new Vector2(ParkWidth,ParkWidth*carHeightRatio);
             Scale(rect,1);
             parked.Insert(move.Slot,car);
             fx.Ring(target,color,100);
@@ -213,7 +214,7 @@ namespace FerryPop
             {
                 while (burst<3 && elapsed>=burst*beat)
                 {
-                    fx.Pop(Bay(start+burst),color);
+                    fx.Pop(Bay(start+burst),color,streak);
                     burst++;
                 }
                 for (int i=0;i<3;i++)

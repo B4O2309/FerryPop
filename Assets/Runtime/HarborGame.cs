@@ -88,7 +88,7 @@ namespace FerryPop
             if (world) Destroy(world.gameObject);
             world=Group(surface,"Level "+Level.id);
             yard=new Yard(hud,puzzle,world,fx,sound);
-            heading.text=testing?$"Thử  ·  {Level.title}":$"Màn {Level.id}  ·  {Level.title}";
+            heading.text=testing?$"Thử {Level.id}":$"Màn {Level.id}";
             messageUntil=streak=0;
             popup.enabled=false;
             Scale(actionUndo,1); Scale(actionHint,1); Scale(actionRestart,1);
@@ -99,7 +99,7 @@ namespace FerryPop
         void UpdateProgress(int cleared)
         {
             displayed=cleared;
-            count.text=$"{cleared} / {total} xe";
+            count.text=$"{cleared} / {total}";
             float width=progressWidth*cleared/total;
             progress.enabled=width>0;
             progress.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width);
@@ -108,7 +108,8 @@ namespace FerryPop
         {
             bool warning=puzzle.Tray.Length==6;
             notePanel.color=Color.white;
-            note.color=warning?Gold:Color.white;
+            note.color=warning?Gold:Hex("ffedbb");
+            notePanel.gameObject.SetActive(warning || puzzle.Turns==0 || current==0 && puzzle.Turns<3);
             note.text=warning?"Còn 1 chỗ! Cần ghép bộ ba ngay.":
                 puzzle.Turns==0 && !string.IsNullOrEmpty(Level.tip)?Level.tip:
                 puzzle.Turns<3 && current==0?"Ghép 3 xe cùng màu để giải phóng chỗ.":
@@ -116,7 +117,8 @@ namespace FerryPop
         }
         void Message(string text, bool warn=false)
         {
-            note.color=warn?Gold:Color.white;
+            notePanel.gameObject.SetActive(true);
+            note.color=warn?Gold:Hex("ffedbb");
             note.text=text;
             messageUntil=Time.time+2.25f;
         }
@@ -127,8 +129,8 @@ namespace FerryPop
             if (time>nextShimmer && mode==ScreenMode.Play)
             {
                 nextShimmer=time+.32f;
-                fx.Twinkle(Random.value<.5f?Random.Range(10,155):Random.Range(745,890),
-                    Random.value<.5f?Random.Range(165,220):Random.Range(1330,1540));
+                fx.Twinkle(Random.value<.5f?Random.Range(13,103):Random.Range(795,884),
+                    Random.value<.5f?Random.Range(230,369):Random.Range(1360,1540));
             }
             yard.Tick(time);
             if (messageUntil>0 && time>=messageUntil) { messageUntil=0; DefaultNote(); }
@@ -225,9 +227,9 @@ namespace FerryPop
             popup.text=message;
             for (float t=0;t<1;t+=Time.deltaTime/.53f)
             {
-                Pos(popup.rectTransform,450,471-t*70);
+                Pos(popup.rectTransform,450,529-t*70);
                 Scale(popup.rectTransform,.86f+.22f*Mathf.Sin(t*Mathf.PI));
-                popup.color=new Color(1,.93f,.25f,Mathf.Clamp01(3-3*t));
+                popup.color=new Color(1,.89f,.47f,Mathf.Clamp01(3-3*t));
                 yield return null;
             }
             popup.enabled=false;
