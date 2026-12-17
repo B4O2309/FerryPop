@@ -1,0 +1,52 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace FerryPop
+{
+    internal sealed class HarborAudio
+    {
+        const string Key = "ferrypop.sound";
+        static readonly int[] Notes = {0,2,4,7};
+        readonly AudioSource music;
+        readonly AudioSource[] voices = new AudioSource[10];
+        readonly Dictionary<string,AudioClip> sounds = new Dictionary<string,AudioClip>();
+        int channel;
+        public bool Enabled { get; private set; }
+
+        public HarborAudio(GameObject host)
+        {
+            foreach (var sound in Resources.LoadAll<AudioClip>("Audio")) sounds.Add(sound.name,sound);
+            music = host.AddComponent<AudioSource>();
+            music.loop = true;
+            music.volume = .38f;
+            music.clip = sounds["music"];
+            for (int i=0;i<voices.Length;i++) voices[i]=host.AddComponent<AudioSource>();
+            Enabled = PlayerPrefs.GetInt(Key,1) == 1;
+        }
+
+        public void Toggle()
+        {
+            Enabled = !Enabled;
+            PlayerPrefs.SetInt(Key, Enabled ? 1 : 0);
+            PlayerPrefs.Save();
+            if (!Enabled)
+            {
+                music.Stop();
+                foreach (var voice in voices) voice.Stop();
+            }
+            else Play("click");
+        }
+
+        public void Play(string name, int streak = 0)
+        {
+            if (!Enabled) return;
+            // First interaction unlocks browser audio.
+            if (!music.isPlaying) music.Play();
+            var voice = voices[channel++ % voices.Length];
+            voice.pitch = Mathf.Pow(2,Notes[Mathf.Clamp(streak,0,3)] / 12f);
+            voice.clip = sounds[name];
+            voice.volume = name == "drive" ? .507f : .78f;
+            voice.Play();
+        }
+    }
+}

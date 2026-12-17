@@ -1,0 +1,24 @@
+using System;
+using System.Linq;
+using UnityEngine;
+
+namespace FerryPop
+{
+    public static class Catalog
+    {
+        public static LevelData[] Load()
+        {
+            var levels = Resources.LoadAll<TextAsset>("Levels")
+                .Select(x => JsonUtility.FromJson<LevelData>(x.text))
+                .OrderBy(level => level.id).ToArray();
+            if (levels.Length == 0) throw new InvalidOperationException("No levels found.");
+            for (int i = 0; i < levels.Length; i++)
+            {
+                levels[i].Validate();
+                if (i > 0 && levels[i].id == levels[i-1].id)
+                    throw new ArgumentException("Duplicate level id " + levels[i].id);
+            }
+            return levels;
+        }
+    }
+}
