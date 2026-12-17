@@ -14,7 +14,7 @@ namespace FerryPop
         Ui ui;
         HarborAudio sound;
         LevelData[] levels;
-        int current, page, total, streak;
+        int current, page, total, streak, displayed;
         Puzzle puzzle;
         Yard yard;
         Spray fx;
@@ -90,13 +90,13 @@ namespace FerryPop
             messageUntil=streak=0;
             popup.enabled=false;
             Scale(actionUndo,1); Scale(actionHint,1); Scale(actionRestart,1);
-            UpdateProgress(puzzle.Tray.Length);
+            UpdateProgress(total-puzzle.Remaining-puzzle.Tray.Length);
             DefaultNote();
             if (puzzle.Status==GameStatus.Lost) Finish(false);
         }
-        void UpdateProgress(int waiting)
+        void UpdateProgress(int cleared)
         {
-            int cleared=total-puzzle.Remaining-waiting;
+            displayed=cleared;
             count.text=$"{cleared} / {total} xe";
             float width=406f*cleared/total;
             progress.enabled=width>0;
@@ -207,9 +207,11 @@ namespace FerryPop
                 }
                 yield return yard.Sail(move,streak-1,pending.Count);
                 if (move.Matched)
+                {
+                    UpdateProgress(displayed+3);
                     StartCoroutine(Toast(streak>1?$"Liên tiếp ×{streak}":"Đủ bộ!"));
+                }
             }
-            UpdateProgress(puzzle.Tray.Length);
             if (puzzle.Status!=GameStatus.Playing)
             {
                 yield return new WaitForSeconds(.24f);
@@ -322,17 +324,19 @@ namespace FerryPop
             {
                 PlayerPrefs.SetInt(WinKey(Level.id),1);
                 PlayerPrefs.Save();
-                fx.Celebrate();
             }
             sound.Play(won?"win":"lose");
             var card=Window(700);
             if (won)
             {
+                fx.Celebrate();
+                yard.Depart();
                 for (int i=-1;i<=1;i++)
                 {
                     float s=i==0?194:138;
                     var star=ui.Picture(card,"Star",i*160,-307+Mathf.Abs(i)*38,s,s);
                     star.rectTransform.localEulerAngles=new Vector3(0,0,-i*15);
+                    StartCoroutine(Reward(star.rectTransform,i+1));
                 }
             }
             else ui.Picture(card,"R",0,-300,165,206);
@@ -342,6 +346,20 @@ namespace FerryPop
             ui.Label(card,detail,0,-48,628,37,Sea,false,false);
             Button(card,won?(last?"Chọn bến":"Màn tiếp theo"):"Hoàn tác",0,87,574,Hex("12bd92"));
             Button(card,"Chơi lại",0,228,358,Hex("139fe0"));
+        }
+        IEnumerator Reward(RectTransform star,int number)
+        {
+            Scale(star,0);
+            yield return new WaitForSeconds(.09f+number*.12f);
+            if (!star) yield break;
+            for (float t=0;t<1;t+=Time.deltaTime/.34f)
+            {
+                if (!star) yield break;
+                float u=t-1;
+                Scale(star,1+u*u*(3.3f*u+2.3f));
+                yield return null;
+            }
+            if (star) Scale(star,1);
         }
         void DialogTap(Vector2 p)
         {

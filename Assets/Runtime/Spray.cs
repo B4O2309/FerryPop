@@ -94,12 +94,13 @@ namespace FerryPop
         }
         public void Celebrate()
         {
+            layer.SetAsLastSibling();
             for (int i=0;i<80;i++)
             {
                 int side=i%2;
-                var v=new Vector2((1-2*side)*Random.Range(150,770),Random.Range(-1350,-700));
-                Emit(i%6==0?"Star":i%3==0?"Dot":"Spark",new Vector2(900*side,1060),
-                    v,Candy[i%Candy.Length],Random.Range(1.15f,2.2f),Random.Range(24,52),-18,1500,375);
+                var v=new Vector2((1-2*side)*Random.Range(30,605),Random.Range(-1440,-860));
+                Emit(i%6==0?"Star":i%3==0?"Dot":"Spark",new Vector2(900*side,789),
+                    v,Candy[i%Candy.Length],Random.Range(.95f,1.68f),Random.Range(14,39),-12,1460,375);
             }
         }
     }

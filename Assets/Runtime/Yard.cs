@@ -25,6 +25,7 @@ namespace FerryPop
             {'G',Hex("5bff50")}, {'P',Hex("ea83ff")}, {'O',Hex("ff9820")}
         };
         const float FerryY=304;
+        float departure=-1;
         static Vector2 Bay(int i) => new Vector2(120+110*i,FerryY);
         Vector2 Cell(int i) => origin+new Vector2(i%puzzle.Width*stepX,i/puzzle.Width*stepY);
         public int Index(Vector2 point)
@@ -84,9 +85,11 @@ namespace FerryPop
         }
         public void Tick(float time)
         {
-            Pos(ferry,0,Mathf.Sin(time*2)*3);
+            float distance=departure<0?0:Mathf.SmoothStep(0,475,(time-departure)/1.5f);
+            Pos(ferry,0,Mathf.Sin(time*2)*3-distance);
             if (halo.enabled) Scale(halo.rectTransform,1.02f+.033f*Mathf.Sin(time*8));
         }
+        public void Depart() => departure=Time.time;
         public void Hint(int index)
         {
             var pos=Cell(index);
