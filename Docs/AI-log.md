@@ -16,7 +16,7 @@ Người làm bài chọn Car Match, Unity, yêu cầu giữ nguyên năm màn c
 | Lối lên phà | Codex, Unity | Gộp bãi và phà thành một boong. | Đường kẻ khiến người chơi dễ hiểu nhầm mỗi lối dẫn tới một ô riêng. Giữ xe chỉ hiện vệt mây tới khu chung. Kiểm tra xe đang đỗ đứng yên. |
 | Vật cản | Codex, Unity | Vẽ cụm bằng cọ xoay, lưu theo ô. | Ghép theo khung bao có thể bít miệng chữ U. Chỉ ghép các ô đặc. Thử bốn hướng xoay, tẩy một ô giữa đảo và đọc lại JSON. |
 | Bo cua | Codex, C# | Bo góc và xoay xe theo hướng chạy. | Hai góc gần nhau dễ làm xe giật. Giới hạn bán kính theo đoạn ngắn hơn, kiểm tra góc sát chỗ đỗ và điểm cuối hành trình. |
-| Thứ tự xe | Codex, C# | Tìm một cách dời ít xe nhất để mở lối. | Số thứ tự chỉ giúp dọn đường. Phà vẫn có thể đầy. Thử xe bị chặn, giữ xem trước, kéo ra để hủy và kiểm tra bàn không đổi. |
+| Vẽ viền | Codex, Unity | Cho chỉnh độ dày và tô viền trong editor. | Viền có thể thu hẹp cửa ra. Cho bộ giải và thao tác chạm dùng chung lớp ô cấm. Thử 20 ô viền và phát lại 42 lượt trên hai bản nháp. |
 | Hướng và cỡ xe | ImageGen, Unity | Đặt đèn pha ở đầu ảnh và dùng chung cỡ xe. | Xe trông như chạy lùi và nhỏ đi khi đỗ. Dựng lại sáu hình, xoay theo hướng chạy và đo xe trên lưới, trên phà, sau hoàn tác. |
 | Vườn Mây | ImageGen, Unity | Thu boong nhỏ, căn lại hàng đỗ. | Hai màn đầu trống trải. Dùng vườn cây ở rìa, tăng cỡ xe 30% cả trên lưới và trên phà. Đo lại kích thước sau khi đỗ. |
 

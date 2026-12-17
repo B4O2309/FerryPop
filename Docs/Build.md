@@ -51,6 +51,8 @@ Mở prefab trong Project để sửa các màn cùng lúc. Thay đổi vị tr�
 
 `DockView` dùng vùng `Garden Grid` cho lưới tối đa 4 × 4. `Garden Max Cell` giới hạn khoảng cách giữa hai tâm ô trên boong nhỏ. `FerryView` chia lại chỗ đỗ dựa theo số chỗ, số cột và số hàng cộng một làn rẽ. `Max Berth Scale` giới hạn độ phóng to để xe tránh mép boong. Chỉ đổi trường **Số chỗ trên phà** trong trình vẽ nếu muốn cân bằng độ khó từng màn.
 
+[MapBorder](../Assets/Core/MapBorder.cs) lưu độ dày theo tỉ lệ của ô và các ô thuộc viền. Khi `border` có hiệu lực, `DockView` trừ phần viền khỏi diện tích lưới. [DeckRim](../Assets/Runtime/DeckRim.cs) dựng hình viền theo vùng này và dùng lại texture khi hoàn tác. [Yard](../Assets/Runtime/Yard.cs) bỏ vùng viền khỏi phép nhận chạm. `Puzzle` bỏ các ô này khi tính đường đi và khi tìm thứ tự dời xe. [Hai bản nháp](../Assets/Editor/BorderExamples/) chỉ được tải từ Level Editor. Muốn đưa một bản nháp vào bộ màn, hãy chơi thử rồi chọn **Lưu JSON**.
+
 Sau khi chỉnh, chạy **Ferry Pop → Tests → Fleet** để so kích thước và hướng xe. Chạy **Ferry Pop → Tests → Prefab links** để phát hiện liên kết thiếu, font bị mất hoặc sai số vị trí đỗ. Dùng **Ferry Pop → Tests → Deck paths** để thử đường có góc cua và hai chỗ đỗ gần thẳng hàng. Chọn **Ferry Pop → Check all levels** để kiểm tra các màn đã lưu. Xem thêm [các ca kiểm thử](QA.md).
 
 ## Dựng lại tài nguyên

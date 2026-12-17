@@ -1,17 +1,23 @@
-# Kiểm thử bản Cảng Mây 5.2
+# Kiểm thử bản Cảng Mây 5.3
 
 Ngày 17/12/2026, Unity 6000.3.12f1, Chrome trên Windows. Các lượt chơi được điều khiển tự động bằng Playwright. Kết quả dưới đây không thay thế cho việc thử trên thiết bị di động thật.
 
 ## Unity Editor
 
-- Đối chiếu năm tệp JSON với bản 5.1 tại `36fd1b1`. Chỉ thêm `trayCapacity` lần lượt là 5, 5, 6, 7, 7. Thử 25 tổ hợp màn và số chỗ bằng mã C# của dự án. 15 trường hợp có lời giải và 10 trường hợp không đủ chỗ. Số chỗ tối thiểu để thắng lần lượt là 3, 4, 5, 6, 7.
+- Năm tệp JSON giữ nguyên so với bản 5.2 tại `23796c8`. Số chỗ lần lượt là 5, 5, 6, 7, 7. Thử 25 tổ hợp màn và số chỗ bằng mã C# của dự án. 15 trường hợp có lời giải và 10 trường hợp không đủ chỗ. Số chỗ tối thiểu để thắng lần lượt là 3, 4, 5, 6, 7.
 - **Ferry Pop → Tests → Level Editor** kiểm tra ID trùng, chống ghi đè tệp đã thay đổi, đọc lại tiếng Việt, màn vô nghiệm, sức chứa 3–7, tệp cũ thiếu trường sức chứa, giá trị sai 0, 2, 8, mẫu màn 6 trong thư mục tạm và phát lại 114 lượt. Không thêm màn 6 vào trò chơi.
 - Thử đóng hai thanh dọc và một đảo 3 × 2. Kiểm tra đúng ba cụm, hai cửa và không có ô chồng nhau. Xoay chữ L, chữ U, tẩy ô giữa, tô lặp, đặt vượt biên và đọc lại JSON. Thử cả trường hợp giữ xe nằm trong lòng chữ U. Kiểm tra mọi kích thước khối đặc từ 1 × 1 tới 7 × 7.
 - **Ferry Pop → Tests → Deck paths** kiểm tra bán kính bằng 0, đoạn thẳng, điểm trùng, hai góc liên tiếp và đích lệch 4 đơn vị. Kiểm tra hướng, tốc độ theo quãng đường và điểm đầu cuối.
 - **Ferry Pop → Tests → Fleet** dựng lại từng màn sau một lượt đi, so kích thước thật của xe trên lưới và phà ở cả 25 tổ hợp. Đếm đúng số chỗ đang bật, kiểm tra tâm hàng đỗ, hình boong và vùng chạm ở vị trí xe. Hướng đầu xe phải khớp chiều di chuyển đo từ hai vị trí lân cận trên đoạn thẳng, góc cua và đường vào ô lệch nhẹ.
 - **Ferry Pop → Tests → Prefab links** chạy trước khi build. Đã kiểm tra hình boong phà, vùng UV của năm loại vật cản, các liên kết của HUD, sáu vùng ảnh xe trên cùng một tệp, hai trục cánh quạt độc lập, bảy điểm đặt xe trên phà, script và font trong 16 prefab.
 - Ở bản 4.0, cả lần chạy đầu và lần chạy lại gặp lỗi `IOException` ở `File.Replace` trên tệp JSON tạm. Bổ sung tối đa ba lần thử lại, chờ lần lượt 30, 60 và 120 mili giây, mỗi lần đều so sánh nội dung với bản ban đầu. Bộ kiểm thử đã chạy qua cả trường hợp ghi thành công và trường hợp từ chối ghi đè tệp có thay đổi.
-- Dựng WebGL trong bản sao dự án để tránh xung đột với Unity Editor. Đối chiếu 254 tệp thuộc `Assets`, `Packages` và `ProjectSettings` của dự án với bản dựng bằng SHA-256. Tất cả trùng khớp. Mã tạm dùng để bố trí các prefab không cần thiết để mở, chỉnh sửa hay dựng lại game.
+- Dựng WebGL trong bản sao dự án để tránh xung đột với Unity Editor. Đối chiếu các tệp thuộc `Assets`, `Packages` và `ProjectSettings` của dự án với bản dựng bằng SHA-256. Tất cả trùng khớp. Mã tạm dùng để bố trí các prefab không cần thiết để mở, chỉnh sửa hay dựng lại game.
+
+## Viền bản đồ
+
+- **Level Editor** thử cọ viền, cọ xe và vật cản ở ô trùng nhau, thử tách mảng viền khỏi mép, chặn nốt cửa cuối, thay kích thước, kiểm tra JSON và phát lại các bước ra khỏi một cửa.
+- **Fleet** kiểm tra mức lề tối đa, lề lệch hai bên, kích thước xe và tâm ô chạm. Với hai mẫu, kiểm tra vị trí trên các đường cong mỗi 2 đơn vị canvas từ lúc rời ô đến khi ra khỏi lưới. Không có tâm xe nào đi vào ô viền hoặc khối chắn.
+- **Bản thử riêng trên WebGL** có [Cổng Mây](SingleGate.png) và [Cánh Buồm Đôi](TwinGates.png). Chạm cả 8 và 12 ô viền rồi kiểm tra hàng đỗ vẫn trống. Giữ xe để xem đường gợi ý, thả xe, đo phần sơn trước và sau khi đỗ. Phát lại lần lượt 15 và 27 nước đều thắng. Hai bản nháp nằm ngoài bộ năm màn chơi chính.
 
 ## Bản WebGL
 
@@ -31,10 +37,10 @@ Ngày 17/12/2026, Unity 6000.3.12f1, Chrome trên Windows. Các lượt chơi đ
 | Sau 7 lượt trên, giữ xe lam ô 19 | [Hai lối ra](Boarding.png) đều thông. Vệt mây dẫn qua các ô 12 và 5 rồi dừng ở khoảng trống dưới bảy chỗ đỗ. Xe đỏ đứng yên cho tới khi thả xe lam. |
 | Đưa xe lam lên phà rồi giữ xe cam ô 18 | [Vệt mây của xe cam](OrangeTurn.png) rẽ phải qua 19, 12, 5. Xe tự vào chỗ thứ 6 sau khi thả tay. [Ảnh giữa lượt đi](Corner.png) cho thấy đầu xe quay về bên phải rồi hướng lên, đèn hậu và vệt mây ở phía sau. Hoàn tác hai lần đưa xe lam về chỗ, chặn xe cam như cũ. |
 | [Khoang dọc](Tower.png) và [khoang ngang](Boarding.png) | So ảnh màn 4 và 5 sau khi tách hai phiên bản. Hai cửa màn 5 vẫn ở cột 2 và 6. |
-| Clip bo cua | Giữ tốc độ chơi thật, 19,67 giây. Thử xe cam khi bị chặn, mở cửa bên phải, đưa xe qua cửa, hoàn tác rồi dùng cửa trái. |
-| Video demo | Bản ghi canvas và âm thanh trò chơi được phát ở tốc độ 1,48×, dài 59,57 giây. 720 × 1280, 30 hình/giây. |
+| Clip bo cua, ghi ở bản 5.2 | Giữ tốc độ chơi thật, 19,67 giây. Thử xe cam khi bị chặn, mở cửa bên phải, đưa xe qua cửa, hoàn tác rồi dùng cửa trái. |
+| Video demo 5 màn, ghi ở bản 5.2 | Bản ghi canvas và âm thanh trò chơi được phát ở tốc độ 1,48×, dài 59,57 giây. 720 × 1280, 30 hình/giây. |
 
-Khi khởi động trong Chrome, Unity báo truy vấn độ dài âm thanh trong lúc tải mẫu. Bản ghi thu được cả nhạc và hiệu ứng. Đỉnh đo sau mã hóa là −4,6 dB. Sau lần chạm đầu không có đoạn nào dưới −55 dB kéo dài từ 0,2 giây trở lên. Không có ngoại lệ C# làm gián đoạn 5 màn.
+Khi khởi động trong Chrome, Unity báo truy vấn độ dài âm thanh trong lúc tải mẫu. Bản ghi 5.2 thu được cả nhạc và hiệu ứng. Đỉnh đo sau mã hóa là −4,6 dB. Sau lần chạm đầu không có đoạn nào dưới −55 dB kéo dài từ 0,2 giây trở lên. Không có ngoại lệ C# làm gián đoạn 5 màn.
 
 Hai mẫu trong [hướng dẫn vẽ màn](LevelEditor.md) được kiểm tra riêng bằng `Tools/Check` trong thư mục tạm. Lối chữ S và vòng đảo đều có lời giải 12 lượt, lần lượt cần 2 và 3 chỗ chờ. Các ví dụ này không nằm trong `Resources/Levels`.
 

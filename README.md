@@ -1,8 +1,10 @@
-# Ferry Pop! · Cảng Mây 5.2
+# Ferry Pop! · Cảng Mây 5.3
 
 **Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe** · [Vườn Mây](Docs/Garden.png) · [Hai cửa trên boong](Docs/Boarding.png) · [Thứ tự mở lối](Docs/Blockers.png) · [Xe bo cua](Docs/Corner.png)
 
 Mở `FerryPop.html` bằng Chrome hoặc Edge trên máy tính. Trong Unity, mở [Harbor.unity](Assets/Scenes/Harbor.unity), chọn khung dọc 9:16 và nhấn **Play**. Chạm xe có đường trống lên phà. Ba xe cùng màu tự rời phà. Nếu phà vẫn đầy sau khi xét bộ ba, bạn thua. Dọn hết xe để thắng.
+
+**Vẽ viền theo màn** · Trong Unity, chọn **Ferry Pop → Level Editor**, nhấn **V**. Chỉnh độ dày cạnh boong hoặc kéo cọ từ mép vào ô trống để thu hẹp lối đi. Mở danh sách màn và chọn **Mẫu viền** để thử [Cổng Mây](Docs/SingleGate.png) hoặc [Cánh Buồm Đôi](Docs/TwinGates.png). [Hướng dẫn cho người thiết kế màn](Docs/LevelEditor.md#vẽ-viền-bản-đồ)
 
 ### 1. Vì sao chọn Car Match?
 
