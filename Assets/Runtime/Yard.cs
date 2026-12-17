@@ -144,7 +144,7 @@ namespace FerryPop
             hintRoute=null;
             for(int i=0;i<cars.Length;i++)
                 if(cars[i] && puzzle[i]!='.')
-                    cars[i].color=puzzle.TryPlan(i,out _) ? Color.white : dim;
+                    cars[i].color=puzzle.CanMove(i) ? Color.white : dim;
             DisplayTrail();
         }
 

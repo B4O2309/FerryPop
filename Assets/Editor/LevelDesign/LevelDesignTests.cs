@@ -52,7 +52,7 @@ namespace FerryPop.Editor
             cells = side.Paint(cells, 6, 0);
             cells = island.Paint(cells, 2, 0);
             Expect(blank.All(row => row == "......."), "painting retains the original undo snapshot");
-            Expect(cells.All(row => row == "#.###.#"), "level five exits");
+            Expect(cells.All(row => row == "#.###.#"), "dual exits around a central island");
             Expect(island.Paint(cells, 2, 0) == cells, "repeat stroke creates no history");
             Expect(island.Paint(cells, 5, 0) == cells && island.Paint(cells, -1, 0) == cells &&
                 island.Paint(cells, 1, 1) == cells, "out-of-bounds stamp must not clip");

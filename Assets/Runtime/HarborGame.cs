@@ -32,7 +32,14 @@ namespace FerryPop
         int pressedCell = -1, pointer;
         readonly Queue<Move> pending = new Queue<Move>();
         LevelData Level => levels[current];
-        static string WinKey(int id) => "ferrypop.done." + id;
+        // Keep stars across cosmetic edits, but not when a designer replaces the puzzle.
+        internal static string WinKey(LevelData level)
+        {
+            var mask=level.border?.mask;
+            string board=level.trayCapacity+"|"+string.Join("/",level.rows)+"|"+
+                (mask==null ? "" : string.Join("/",mask));
+            return $"ferrypop.done.{level.id}.{Hash128.Compute(board)}";
+        }
 
         void Awake()
         {
@@ -297,10 +304,12 @@ namespace FerryPop
         {
             for (float t=0;t<1;t+=Time.deltaTime/.2f)
             {
+                // The picker can close or switch pages before its entrance finishes.
+                if (!item) yield break;
                 Scale(item,1-.12f*Mathf.Sin(t*2*Mathf.PI)*(1-t));
                 yield return null;
             }
-            Scale(item,1);
+            if (item) Scale(item,1);
         }
         void Undo()
         {
@@ -355,7 +364,7 @@ namespace FerryPop
                 var level=levels[i];
                 picker.destinations[j].texture=i==current?picker.selected:picker.regular;
                 picker.titles[j].text=$"{level.id:00}   ·   {level.title}";
-                picker.stars[j].enabled=!testing && PlayerPrefs.GetInt(WinKey(level.id),0)!=0;
+                picker.stars[j].enabled=!testing && PlayerPrefs.GetInt(WinKey(level),0)!=0;
             }
             picker.previous.gameObject.SetActive(page>0);
             picker.next.gameObject.SetActive(start+picker.PageSize<levels.Length);
@@ -370,7 +379,7 @@ namespace FerryPop
             bool last=current==levels.Length-1;
             if (won && !testing)
             {
-                PlayerPrefs.SetInt(WinKey(Level.id),1);
+                PlayerPrefs.SetInt(WinKey(Level),1);
                 PlayerPrefs.Save();
             }
             sound.Play(won?"win":"lose");

@@ -16,6 +16,7 @@ namespace FerryPop.Editor
         [MenuItem("Ferry Pop/Tests/Fleet")]
         public static void Run()
         {
+            CheckProgressKeys();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/GameplayHUD.prefab");
             var hud = prefab.GetComponent<HarborHud>();
             var levels = Catalog.Load();
@@ -60,6 +61,24 @@ namespace FerryPop.Editor
                 CheckHeading(new[] { start, Vector2.zero, shift, shift - start });
             }
             Debug.Log($"[Fleet] PASS all 3–7 berth layouts on {levels.Length} levels, cardinal headings, bends and offsets.");
+        }
+
+        static void CheckProgressKeys()
+        {
+            var level = new LevelData { id = 1, rows = new[] { "...", "RRR" },
+                trayCapacity = 5, border = new MapBorder { mask = new[] { "X.X", "..." } } };
+            string first = HarborGame.WinKey(level);
+            level.tip = "Try the middle gate";
+            level.border.left = 5;
+            Check(first == HarborGame.WinKey(level), "Cosmetic edits should keep completion.");
+            level.border.mask[0] = ".XX";
+            Check(first != HarborGame.WinKey(level), "Changing a gate should reset completion.");
+            level.border.mask[0] = "X.X";
+            level.trayCapacity = 4;
+            Check(first != HarborGame.WinKey(level), "Changing capacity should reset completion.");
+            level.trayCapacity = 5;
+            level.rows[1] = "BBB";
+            Check(first != HarborGame.WinKey(level), "Replacing the cars should reset completion.");
         }
 
         static void CheckSizes(HarborHud hud, LevelData level, Scene scene)
