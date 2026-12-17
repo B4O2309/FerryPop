@@ -27,6 +27,8 @@ internal static class RuleTests
     public static void Run()
     {
         CheckBoardValidation();
+        CheckBorderValidation();
+        CheckBorderRoutes();
         CheckCapacity();
         CheckRoads();
         CheckRoutePreview();
@@ -95,6 +97,82 @@ internal static class RuleTests
         Expect(tooSmall.Moves == null && !tooSmall.Exhausted, "A loose peak limit must not expand a tray.");
         var larger = new Puzzle(level);
         Replay(larger, Solver.Solve(larger).Moves);
+    }
+
+    private static void CheckBorderValidation()
+    {
+        var level = new LevelData { id = 1, title = "Rim", rows = new[] { "...", "..#", "RRR" } };
+        void Reject(MapBorder bad)
+        {
+            level.border = bad;
+            try { level.Validate(); }
+            catch (ArgumentException) { return; }
+            throw new InvalidOperationException("Invalid map border accepted.");
+        }
+        level.border = null;
+        Expect(!new Puzzle(level).Border.Active, "Null border must use the legacy layout.");
+        level.border = new MapBorder { mask = null };
+        Expect(!new Puzzle(level).Border.Active, "Null mask must be empty.");
+        level.border = new MapBorder { thickness = 50, left = 50, right = 50, top = 50, bottom = 50 };
+        var inset = new Puzzle(level);
+        Expect(inset.Border.Active && inset.Available().SequenceEqual(Board(level.rows).Available()),
+            "Physical insets alone changed legal moves.");
+        Reject(new MapBorder { thickness = 51 });
+        Reject(new MapBorder { left = -1 });
+        Reject(new MapBorder { right = int.MaxValue });
+        Reject(new MapBorder { top = int.MinValue });
+        Reject(new MapBorder { bottom = 51 });
+
+        var malformed = new MapBorder { mask = new[] { null, "X", ".." } };
+        Expect(!malformed.Contains(0, 0) && !malformed.Contains(1, 1) && !malformed.Contains(-1, 1) &&
+            !malformed.Contains(0, -1) && !malformed.Contains(0, 3), "Invalid mask access in editor.");
+        Reject(malformed);
+        Reject(new MapBorder { mask = new[] { "..." } });
+        Reject(new MapBorder { mask = new[] { "...", "..", "..." } });
+        Reject(new MapBorder { mask = new[] { "X?X", "...", "..." } });
+        Reject(new MapBorder { mask = new[] { "XXX", "...", "..." } }); // sealed top
+        Reject(new MapBorder { mask = new[] { "...", "..X", "..." } }); // obstacle
+        Reject(new MapBorder { mask = new[] { "...", "...", "..X" } }); // car
+        Reject(new MapBorder { mask = new[] { "X..", ".X.", "..." } }); // diagonal island
+        level.border = new MapBorder { mask = new[] { "X..", "XX.", "..." } };
+        level.Validate();
+        Expect(level.border.Active, "A shaped border must work even at zero inset.");
+    }
+
+    private static void CheckBorderRoutes()
+    {
+        var options = new JsonSerializerOptions { IncludeFields = true };
+        var level = JsonSerializer.Deserialize<LevelData>(
+            @"{""id"":1,""title"":""Channel"",""rows"":[""..."",""RRR"",""...""],
+               ""border"":{""left"":14,""mask"":[""X.X"",""..."",""...""]}}", options);
+        var p = new Puzzle(level);
+        Expect(p.IsBorder(0) && p.IsBorder(2) && !p.IsBorder(1) && !p.IsBorder(-1) && !p.IsBorder(64) &&
+            p[0] == '.' && p.Remaining == 3, "The rim changed the source indices or occupied a tile.");
+        Expect(p.Available().SequenceEqual(new[] { 4 }) && !p.TryPlan(0, out _) &&
+            !p.TryMove(3, out _) && p.Blockers(3).SequenceEqual(new[] { 4 }),
+            "The side cars must exit through the centre car.");
+        level.border.mask[0] = "...";
+        level.border.left = 0;
+        var copy = p.Clone();
+        var settings = copy.Border;
+        settings.mask[0] = "...";
+        Expect(copy.IsBorder(0) && copy.Border.Contains(2, 0) && p.Border.left == 14,
+            "A draft or returned setting mutated a board snapshot.");
+        Tap(copy, 4);
+        Expect(Tap(copy, 3).Path.SequenceEqual(new[] { 3, 4, 1 }), "A turn cut through the perimeter.");
+        Expect(copy.Undo() && copy.Undo() && copy.IsBorder(0) && !copy.CanMove(3) && p.Turns == 0,
+            "Undo or clone changed the border.");
+        Replay(p, Solver.Solve(p).Moves);
+
+        level.rows = new[] { "...", "...", "RRR" };
+        level.border.mask = new[] { "...", "XXX", "..." };
+        var closed = new Puzzle(level);
+        var result = Solver.Solve(closed);
+        Expect(closed.Status == GameStatus.Lost && closed.Blockers(6).Length == 0 &&
+            result.Moves == null && !result.Exhausted, "Solver crossed a solid boundary.");
+        level.border.mask[1] = "X.X";
+        var reopened = new Puzzle(level);
+        Replay(reopened, Solver.Solve(reopened).Moves);
     }
 
     private static void CheckRoads()
@@ -206,7 +284,8 @@ internal static class RuleTests
             {
                 int a = path[i - 1], b = path[i];
                 int distance = Math.Abs(a % p.Width - b % p.Width) + Math.Abs(a / p.Width - b / p.Width);
-                Expect(distance == 1 && p[b] == '.', "Path crosses a blocked cell or skips a turn.");
+                Expect(distance == 1 && p[b] == '.' && !p.IsBorder(b),
+                    "Path crosses a blocked cell or skips a turn.");
             }
             Expect(p.Tray.Length < p.Capacity && p.Tray.Length <= peak, "Route exceeds peak limit.");
         }
