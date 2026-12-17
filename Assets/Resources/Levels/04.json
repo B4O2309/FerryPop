@@ -2,6 +2,7 @@
   "id": 4,
   "title": "Đảo Vẹt",
   "tip": "Sáu màu, bảy chỗ. Ưu tiên ghép trọn bộ.",
+  "trayCapacity": 7,
   "rows": [
     "RP##RB",
     "BO##YG",

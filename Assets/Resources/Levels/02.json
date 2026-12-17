@@ -2,6 +2,7 @@
   "id": 2,
   "title": "Cầu Gió",
   "tip": "Xe có thể rẽ qua ô trống để ra bến.",
+  "trayCapacity": 5,
   "rows": [
     "BBYG",
     "RY.B",

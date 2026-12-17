@@ -2,6 +2,7 @@
   "id": 5,
   "title": "Eo Song Đảo",
   "tip": "Lấp ô cuối chỉ khi ghép được một bộ.",
+  "trayCapacity": 7,
   "rows": [
     "#Y###P#",
     "#B###G#",

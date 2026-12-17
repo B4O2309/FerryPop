@@ -2,6 +2,7 @@
   "id": 1,
   "title": "Bến Nắng",
   "tip": "Chạm 3 xe đỏ để ghép bộ đầu tiên.",
+  "trayCapacity": 5,
   "rows": [
     "RRR",
     "BBY",
