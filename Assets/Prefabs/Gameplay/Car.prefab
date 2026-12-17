@@ -37,7 +37,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 160, y: 176}
+  m_SizeDelta: {x: 94.08, y: 100.6656}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2763177806141713216
 CanvasRenderer:
@@ -70,10 +70,10 @@ MonoBehaviour:
   m_Texture: {fileID: 2800000, guid: 316b1a7a30bc4879bf0a3dc788648a2f, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.071614586
-    y: 0.5488281
-    width: 0.26171875
-    height: 0.42578125
+    x: 0.069010414
+    y: 0.5263672
+    width: 0.24739583
+    height: 0.4609375
 --- !u!114 &6556162597460824273
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -88,37 +88,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FerryPop.CarView
   frames:
   - serializedVersion: 2
-    x: 0.071614586
-    y: 0.5488281
-    width: 0.26171875
-    height: 0.42578125
+    x: 0.069010414
+    y: 0.5263672
+    width: 0.24739583
+    height: 0.4609375
   - serializedVersion: 2
-    x: 0.36914062
-    y: 0.5488281
-    width: 0.26171875
-    height: 0.42578125
+    x: 0.37565103
+    y: 0.5263672
+    width: 0.24739583
+    height: 0.4609375
   - serializedVersion: 2
-    x: 0.6666667
-    y: 0.5488281
-    width: 0.26171875
-    height: 0.42578125
+    x: 0.6842448
+    y: 0.5263672
+    width: 0.24739583
+    height: 0.4609375
   - serializedVersion: 2
-    x: 0.071614586
-    y: 0.06640625
-    width: 0.26171875
-    height: 0.42578125
+    x: 0.069010414
+    y: 0.028320312
+    width: 0.24739583
+    height: 0.4609375
   - serializedVersion: 2
-    x: 0.36914062
-    y: 0.06640625
-    width: 0.26171875
-    height: 0.42578125
+    x: 0.3763021
+    y: 0.028320312
+    width: 0.24739583
+    height: 0.4609375
   - serializedVersion: 2
-    x: 0.6666667
-    y: 0.06640625
-    width: 0.26171875
-    height: 0.42578125
+    x: 0.68359375
+    y: 0.028320312
+    width: 0.24739583
+    height: 0.4609375
   blockedTint: {r: 0.94, g: 0.95, b: 1, a: 1}
   heightRatio: 1.07
+  footprint: 0.98
 --- !u!114 &1059429008257090997
 MonoBehaviour:
   m_ObjectHideFlags: 0

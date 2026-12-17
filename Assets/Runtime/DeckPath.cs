@@ -103,6 +103,16 @@ namespace FerryPop
             tangents.Add((start, end));
         }
 
+        // The atlas points along local +Y. Deck space is Y-down, Unity UI is Y-up.
+        public static Quaternion RotationFor(Vector2 tangent) =>
+            Quaternion.Euler(0, 0, Mathf.Atan2(-tangent.x, -tangent.y) * Mathf.Rad2Deg);
+
+        public Quaternion RotationAt(float distance)
+        {
+            Sample(distance, out var tangent);
+            return RotationFor(tangent);
+        }
+
         // Sample by travelled distance, independent of frame rate and waypoint density.
         public Vector2 Sample(float distance, out Vector2 tangent)
         {

@@ -6,7 +6,6 @@ namespace FerryPop
     {
         [Tooltip("Slot centres in order from left to right, direct children of the ferry.")]
         public RectTransform[] berths;
-        [Min(16)] public float parkedWidth = 76;
         [Header("Flight")]
         public RectTransform leftRotor, rightRotor;
         [Min(0)] public float idleDegreesPerSecond = 155;

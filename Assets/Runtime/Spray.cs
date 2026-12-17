@@ -144,11 +144,12 @@ namespace FerryPop
             Emit(hud.sparkle,pos,speed,Color.white,.82f,29,-4,spin:18,motion:Motion.Glint);
             Emit(hud.sparkle,pos+new Vector2(14,8),speed,Cream,.47f,14,-3,motion:Motion.Glint,delay:.25f);
         }
-        public void Trail(Vector2 pos, Color color)
+        public void Trail(Vector2 pos, Color color, Vector2 forward)
         {
             var mist=Color.Lerp(color,Color.white,.64f);
             mist.a=.79f;
-            Emit(hud.puff,pos,new Vector2(Random.Range(-85,85),92),mist,.24f,23,7,motion:Motion.Cloud);
+            var drift=-forward*92+Vector2.Perpendicular(forward)*Random.Range(-70f,70f);
+            Emit(hud.puff,pos,drift,mist,.24f,23,7,motion:Motion.Cloud);
         }
         public void Ring(Vector2 pos, Color color, float size=128) =>
             Emit(hud.ripple,pos,Vector2.zero,color,.31f,24,size);

@@ -16,7 +16,6 @@ namespace FerryPop
         readonly RoadGraphic trail;
         readonly Font badgeFont;
         DeckPath preview,hintRoute;
-        int previewIndex;
         RectTransform order;
         float orderUntil;
         readonly RawImage[] cars;
@@ -26,14 +25,14 @@ namespace FerryPop
         readonly List<RawImage> parked = new List<RawImage>();
         readonly Spray fx;
         readonly HarborAudio sound;
-        readonly float stepX, stepY, carSize, carHeightRatio;
+        readonly float stepX, stepY;
+        readonly Vector2 carSize;
         readonly Vector2 origin;
         static readonly Color Select = Hex("93ffff");
         static readonly Dictionary<char,Color> Paint = new Dictionary<char,Color> {
             {'R',Hex("ff4a5e")}, {'B',Hex("55caff")}, {'Y',Gold},
             {'G',Hex("71f785")}, {'P',Hex("ca8cff")}, {'O',Hex("ff9832")}
         };
-        float ParkWidth => vessel.parkedWidth;
         float departure=-1;
         Vector2 Bay(int i) => Location(ferry)+vessel.LocalBay(i);
         void PositionParked(int index,Vector2 local) =>
@@ -62,8 +61,7 @@ namespace FerryPop
             step=Mathf.Min(stepX,stepY);
             radius=step*dock.turnRadius;
             badgeFont=hud.heading.font;
-            carHeightRatio=hud.car.heightRatio;
-            carSize=Mathf.Min(stepX,stepY/carHeightRatio)*dock.vehicleScale;
+            carSize=hud.car.SizeFor(new Vector2(stepX,stepY),vessel);
             origin=center+Location(dock.grid)-new Vector2(stepX*(puzzle.Width-1)/2,stepY*(puzzle.Height-1)/2);
             cars=new RawImage[puzzle.Width*puzzle.Height];
             var rows=new string[puzzle.Height];
@@ -88,15 +86,18 @@ namespace FerryPop
             {
                 char tile=puzzle[i];
                 if (tile!='#' && tile!='.')
-                    cars[i]=Spawn(hud.car,layer,Cell(i),carSize,carSize*carHeightRatio).SetPaint(tile);
+                    cars[i]=SpawnCar(hud.car,layer,Cell(i),tile);
             }
             foreach (char c in puzzle.Tray)
             {
                 var p=vessel.LocalBay(parked.Count);
-                parked.Add(Spawn(hud.car,ferry,p,ParkWidth,ParkWidth*carHeightRatio).SetPaint(c));
+                parked.Add(SpawnCar(hud.car,ferry,p,c));
             }
             Refresh();
         }
+
+        RawImage SpawnCar(CarView prefab,Transform parent,Vector2 position,char paint) =>
+            Spawn(prefab,parent,position,carSize.x,carSize.y).SetPaint(paint);
 
         static Vector2 Location(RectTransform rect) =>
             new Vector2(rect.anchoredPosition.x,-rect.anchoredPosition.y);
@@ -146,15 +147,12 @@ namespace FerryPop
             ClearOrder();
             halo.enabled=false;
             preview=Route(plan);
-            Scale(cars[index].transform,.91f);
-            previewIndex=index;
             DisplayTrail();
         }
 
         public void ClearPreview()
         {
             if(preview==null)return;
-            Scale(cars[previewIndex].transform,1);
             preview=null;
             halo.enabled=hintRoute!=null;
             DisplayTrail();
@@ -179,10 +177,10 @@ namespace FerryPop
             order=Group(deck,"Order to clear the deck");
             orderUntil=Time.time+2.25f;
             var dot=Resources.Load<Texture2D>("Art/Harbor/Dot");
-            float d=Mathf.Clamp(step*.48f,49,75);
+            float d=Mathf.Min(48,carSize.x*.49f);
             for(int i=0;i<blockers.Length;i++)
             {
-                var p=Cell(blockers[i])+new Vector2(0,step*.12f);
+                var p=Cell(blockers[i])+new Vector2(0,carSize.y*.22f);
                 var disk=Group(order,"Clear "+(i+1),p.x,p.y,d,d);
                 var rim=disk.gameObject.AddComponent<RawImage>();
                 rim.texture=dot;
@@ -241,7 +239,6 @@ namespace FerryPop
         {
             var car=cars[move.Index];
             car.color=Color.white;
-            Scale(car.transform,.88f);
             fx.Ring(Cell(move.Index),Select,stepX*.73f);
             Refresh();
         }
@@ -255,7 +252,17 @@ namespace FerryPop
             var color=Paint[move.Color];
             sound.Play("drive");
             var path=Route(move,true);
-            float duration=(.35f+path.Length*.00035f)/Mathf.Min(2.4f,1+backlog*.45f);
+            float speed=Mathf.Min(2.4f,1+backlog*.45f);
+            // A sideways exit needs a short turn before the wheels start rolling.
+            var initial=path.RotationAt(0);
+            float steering=Quaternion.Angle(rect.localRotation,initial)/950f/speed;
+            var resting=rect.localRotation;
+            for (float t=0;t<steering;t+=Time.deltaTime)
+            {
+                rect.localRotation=Quaternion.Slerp(resting,initial,Mathf.SmoothStep(0,1,t/steering));
+                yield return null;
+            }
+            float duration=(.35f+path.Length*.00035f)/speed;
             float nextPuff=0;
             for (float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
             {
@@ -263,16 +270,12 @@ namespace FerryPop
                 float distance=path.Length*Mathf.Lerp(t,Mathf.SmoothStep(0,1,t),.66f);
                 Vector2 pt=path.Sample(distance,out var tangent);
                 Pos(rect,pt.x,pt.y);
-                // Look a fraction of a car length ahead and behind so the
-                // body eases into the bend, including closely spaced S turns.
-                float lead=step*.22f;
-                Vector2 direction=path.Sample(distance+lead,out _)-path.Sample(distance-lead,out _);
-                var heading=Vector2.Lerp(tangent,direction.normalized,.65f);
-                float angle=-Mathf.Atan2(heading.x,-heading.y)*Mathf.Rad2Deg;
-                rect.localRotation=Quaternion.Euler(0,0,angle*Mathf.SmoothStep(0,1,t*8));
-                float size=Mathf.Lerp(carSize*.88f,ParkWidth,Mathf.SmoothStep(0,1,t*2.25f));
-                Scale(rect,size/carSize);
-                if (elapsed>=nextPuff) { fx.Trail(pt,color); nextPuff+=.025f; }
+                rect.localRotation=DeckPath.RotationFor(tangent);
+                if (elapsed>=nextPuff)
+                {
+                    fx.Trail(pt-tangent*(carSize.y*.43f),color,tangent);
+                    nextPuff=elapsed+.025f;
+                }
                 float shift=Mathf.SmoothStep(0,1,t*1.6f);
                 for (int i=move.Slot;i<parked.Count;i++)
                     PositionParked(i,Vector2.Lerp(vessel.LocalBay(i),vessel.LocalBay(i+1),shift));
@@ -282,8 +285,6 @@ namespace FerryPop
             rect.localRotation=Quaternion.identity;
             var arrival=vessel.LocalBay(move.Slot);
             Pos(rect,arrival.x,arrival.y);
-            rect.sizeDelta=new Vector2(ParkWidth,ParkWidth*carHeightRatio);
-            Scale(rect,1);
             parked.Insert(move.Slot,car);
             for (int i=move.Slot+1;i<parked.Count;i++) PositionParked(i,vessel.LocalBay(i));
             vessel.TouchDown();
@@ -291,13 +292,8 @@ namespace FerryPop
             if (!move.Matched)
             {
                 sound.Play("park");
-                for (float t=0;t<1;t+=Time.deltaTime/.085f)
-                {
-                    float squash=.14f*Mathf.Sin(t*Mathf.PI);
-                    rect.localScale=new Vector3(1+squash,1-squash,1);
-                    yield return null;
-                }
-                Scale(rect,1);
+                // The deck spring absorbs the landing without resizing the car.
+                yield return new WaitForSeconds(.085f);
                 yield break;
             }
 
