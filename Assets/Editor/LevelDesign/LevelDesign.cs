@@ -131,9 +131,22 @@ namespace FerryPop.Editor
                 }
                 else
                 {
-                    if (!File.Exists(path) || File.ReadAllText(path) != original)
-                        throw new IOException("Tệp đã đổi trên đĩa. Hãy tải lại hoặc nhân bản trước khi lưu.");
-                    File.Replace(temp, path, null);
+                    // A file watcher can briefly lock a newly created JSON on Windows.
+                    // Check for external edits before every atomic replacement attempt.
+                    for (int retry = 0; ; retry++)
+                    {
+                        if (!File.Exists(path) || File.ReadAllText(path) != original)
+                            throw new IOException("Tệp đã đổi trên đĩa. Hãy tải lại hoặc nhân bản trước khi lưu.");
+                        try
+                        {
+                            File.Replace(temp, path, null);
+                            break;
+                        }
+                        catch (IOException) when (retry < 3 && File.Exists(temp))
+                        {
+                            System.Threading.Thread.Sleep(30 << retry);
+                        }
+                    }
                 }
             }
             finally
