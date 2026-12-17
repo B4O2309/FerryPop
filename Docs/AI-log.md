@@ -1,23 +1,17 @@
 # Nhật ký dùng AI · Ferry Pop! Cảng Mây
 
-Người làm bài chọn Car Match, Unity, yêu cầu giữ nguyên năm màn cùng hướng Prefab + Level Editor + JSON, sau đó đổi từ Bến Hội An sang concept 02 Cảng Mây. Codex hỗ trợ thiết kế, lập trình, tạo tài nguyên, kiểm thử và soạn tài liệu. Cột cuối ghi các thay đổi và phép thử do AI thực hiện trong phiên. Video phát lại lời giải tự động. Chưa có dữ liệu từ người chơi thật.
+Mình chọn Car Match và Unity, chốt bối cảnh Cảng Mây sau khi xem các bản thử. Mình yêu cầu giữ luật ghép ba, xe cùng cỡ và duyệt bố cục bằng ảnh trước khi thay dữ liệu. Codex hỗ trợ từ thiết kế, viết và sửa mã đến kiểm thử, ghi hình và soạn tài liệu. Các phép đo dưới đây do công cụ chạy tự động.
 
-| Việc | Công cụ | AI làm gì | Vấn đề và cách kiểm tra |
+| Việc | Công cụ | AI làm gì | Mình yêu cầu sửa gì và cách kiểm tra |
 | --- | --- | --- | --- |
-| Chỗ cuối | Codex, C# | Xét ghép bộ trước khi báo thua. | Đổi số chỗ theo từng màn khiến mốc cảnh báo cũ không còn đúng. Thử phà 5, 6 và 7 chỗ, mỗi lần chọn sai ở ô cuối rồi hoàn tác và ghép đúng. |
-| Độ khó | Codex, .NET | Thử 3–7 chỗ cho từng màn. | Giảm số chỗ có thể khiến màn vô nghiệm. Chạy 25 tổ hợp, tìm được mức tối thiểu 3, 4, 5, 6, 7. Giữ 5, 5, 6, 7, 7 để có chỗ dự phòng ở bốn màn đầu. |
-| Kiểm màn | Codex, Unity | Đưa bộ giải vào trình vẽ màn. | Đủ bộ ba vẫn có thể vô nghiệm. Thử hàng thùng ### chắn hàng xe RRR. Phân biệt bị chặn với trường hợp hết lượt tìm kiếm. |
-| Lưu JSON | Codex, Unity | Thử lưu lại một màn tạm. | Unity hai lần báo lỗi thay tệp. Thêm tối đa ba lần thử lại, đọc lại tệp mỗi lần. Kiểm tra lưu thành công và vẫn chặn ghi đè khi nội dung đã đổi. |
-| Chơi thử | Codex, Unity | Chạy bản nháp trong scene Harbor. | Bàn vẽ phóng to che mất game. Chuyển sang Game View khi Play. Thử lại màn 5 và xác nhận khi dừng, bàn vẽ hiện lại. |
-| Phà bay | ImageGen, Unity | Tách phà, cánh quạt và vị trí đỗ. | Ảnh mẫu có cánh quạt và 7 ô cố định. Vẽ thân phà trống, cho hai cánh quạt quay ngược chiều và kiểm tra đủ 7 điểm đỗ trong prefab. |
-| Khoang máy | ImageGen, Unity | Dựng hai phiên bản ngang và dọc. | Dùng ảnh 3 × 2 cho khối 2 × 3 ở màn 4 làm ngôi sao bị kéo dài. Dựng riêng khoang dọc, đổi hướng đai và so ảnh chơi thật với màn 5. |
-| Phối âm | Codex, NumPy | Viết nhạc Chạm mây và 10 âm thao tác. | Các lớp âm thanh cộng lại vượt ngưỡng 1,0. Chỉnh âm lượng và thử 408 điểm bắt đầu. Đỉnh giảm từ 1,014 còn 0,638. |
-| Chạm nhanh | Codex, Chrome | Xếp hàng hoạt ảnh theo thứ tự chạm. | Chạm nhanh ba xe đỏ rồi hoàn tác lúc xe đang chạy. Còn hai xe trên phà. Thử hoàn tác sau khi thua, phà trở về 6 xe. |
-| Lối lên phà | Codex, Unity | Gộp bãi và phà thành một boong. | Đường kẻ khiến người chơi dễ hiểu nhầm mỗi lối dẫn tới một ô riêng. Giữ xe chỉ hiện vệt mây tới khu chung. Kiểm tra xe đang đỗ đứng yên. |
-| Vật cản | Codex, Unity | Vẽ cụm bằng cọ xoay, lưu theo ô. | Ghép theo khung bao có thể bít miệng chữ U. Chỉ ghép các ô đặc. Thử bốn hướng xoay, tẩy một ô giữa đảo và đọc lại JSON. |
-| Bo cua | Codex, C# | Bo góc và xoay xe theo hướng chạy. | Hai góc gần nhau dễ làm xe giật. Giới hạn bán kính theo đoạn ngắn hơn, kiểm tra góc sát chỗ đỗ và điểm cuối hành trình. |
-| Vẽ viền | Codex, Unity | Cho chỉnh độ dày và tô viền trong editor. | Viền có thể thu hẹp cửa ra. Cho bộ giải và thao tác chạm dùng chung lớp ô cấm. Thử 20 ô viền và phát lại 42 lượt trên hai bản nháp. |
-| Hướng và cỡ xe | ImageGen, Unity | Đặt đèn pha ở đầu ảnh và dùng chung cỡ xe. | Xe trông như chạy lùi và nhỏ đi khi đỗ. Dựng lại sáu hình, xoay theo hướng chạy và đo xe trên lưới, trên phà, sau hoàn tác. |
-| Thân phà | Codex, Unity | Dựng viền ngay trên thân phà. | Mép bo có sẵn và viền mới tạo hai lớp bóng. Giữ đường bao ngoài, chỉ đổi mép trong. So ảnh trước và sau ở cả năm màn. |
+| Tạo màn | Codex, Unity | Tách prefab, dữ liệu JSON và trình vẽ màn. | Mình muốn chỉnh màn như các dự án puzzle trước. Thử thêm màn 6 trong thư mục tạm, đọc lại và chạy lời giải. |
+| Chỉ lối | Codex | Thử tô sáng xe rồi vẽ đường lên phà. | Đường cố định dễ khiến mình nghĩ mỗi xe có một ô đỗ riêng. Mình chọn vệt mây dừng ở vùng chung khi giữ xe. |
+| Hướng xe | ImageGen, Codex | Dựng lại hình xe và xoay theo đường đi. | Mình thấy xe như chạy lùi. Đổi hướng đèn pha và so hướng đầu xe với hướng di chuyển ở góc cua. |
+| Cỡ xe | Codex, Unity | Tính kích thước chung cho lưới và hàng đỗ. | Mình yêu cầu xe lên phà không bị thu nhỏ. Kiểm tra cả xe đang chờ và xe đã đỗ trên 5 màn với 3 đến 7 chỗ. |
+| Thân phà | Codex, Unity | Tô viền theo từng ô trên cùng thân phà. | Mình thấy hai lớp viền chồng nhau. Giữ một đường bao ngoài và kiểm tra xe không đi xuyên phần viền mới. |
+| Bố cục | Codex | Dựng ảnh thử 5 cách kết hợp viền và vật cản. | Mình duyệt từng lối ra trước khi áp dụng. Đối chiếu số xe từng màu và số chỗ với bộ màn cũ. |
+| Độ khó | Codex, .NET | Chạy bộ giải ở 25 tổ hợp màn và số chỗ. | Tăng số xe chưa đủ để chứng minh màn khó hơn. Số chỗ ít nhất để thắng tăng từ 3 lên 7. |
+| Chỗ cuối | Codex, .NET | So các nhánh ở lượt 7 của màn 5. | Có nhánh ghép được ba xe vàng nhưng hết đường thắng. Kiểm tra đến cuối ván và lưu cả hai nhánh làm ca kiểm thử. |
+| Bàn giao | Codex, Chrome | Phát lại lời giải, ghi hình và âm thanh game. | Kiểm tra thêm nhánh thua, hoàn tác và chơi lại. Tách số liệu mô phỏng khỏi nhận xét của người chơi thật. |
 
-Xem [các bước thử](QA.md), [hướng dẫn trình vẽ màn](LevelEditor.md), [prompt mỹ thuật](Art.md) và [số liệu âm thanh](Audio.md).
+[Kiểm thử](QA.md) · [Cách tái hiện hai nhánh ở màn 5](Levels.md) · [Nguồn và cách tạo tài nguyên](Art.md)
