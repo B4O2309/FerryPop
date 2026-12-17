@@ -26,10 +26,28 @@ YRGYG
 | 4 | Lục | G |
 | 5 | Tím | P |
 | 6 | Cam | O |
-| 7 | Thùng chắn đường | # |
+| 7 | Vật cản, giữ mẫu đang chọn | # |
 | 8 | Tẩy | . |
 
 Khi con trỏ nằm ngoài ô nhập chữ, dùng **Ctrl+Z** để hoàn tác, **Ctrl+Y** hoặc **Ctrl+Shift+Z** để làm lại, **Ctrl+S** để lưu và **Esc** để thoát xem lời giải. Trên macOS dùng phím Command. Mỗi nét kéo là một bước hoàn tác. Thu nhỏ lưới giữ góc trên bên trái và cắt phần thừa. Có thể hoàn tác thay đổi kích thước hoặc xóa lưới.
+
+## Chia lối trên boong bằng vật cản
+
+Chọn một mẫu ngay dưới bảng màu. Mẫu đã chọn trở thành cọ **Vật cản**. Dùng các nút **−** và **+** để chỉnh kích thước. Nút **Xoay 90°** hoặc phím **R** xoay cọ theo chiều kim đồng hồ. Tiêu đề cạnh nút xoay cho biết số cột × số hàng sau khi xoay.
+
+| Mẫu | Kích thước trước khi xoay | Cách dùng |
+| --- | --- | --- |
+| **1 ô** | 1 × 1 | Kéo để ghép một cụm tự do hoặc sửa một ô. |
+| **Thanh** | Dài 2–7 ô | Đặt hai thanh so le để tạo lối chữ S. Xoay để đặt dọc. |
+| **Đảo** | Dài 2–7 ô, sâu 2–7 ô | Đặt giữa boong, chừa khoảng trống xung quanh để rẽ hai bên. |
+| **Chữ L** | Dài 2–7 ô, sâu 2–7 ô | Tạo một góc khuất. Chừa xe và ô trống trong lòng chữ L. |
+| **Chữ U** | Dài 3–7 ô, sâu 2–7 ô | Tạo ngõ cụt. Xoay để đổi hướng miệng ngõ. |
+
+Con trỏ đặt tại góc trên trái của khung bao mẫu. Di chuột để xem các ô sắp thay đổi. Viền xanh đánh dấu vị trí đặt, viền vàng báo xe sẽ bị thay, viền đỏ báo vượt lưới. Mẫu vượt lưới sẽ không được đặt. Nhấp trái để đóng một mẫu hoặc kéo để tô liên tục. Chuột phải luôn tẩy từng ô, kể cả khi đang chọn một mẫu lớn.
+
+**Thử bố cục hai cửa của màn 5.** Trên lưới 7 × 7, đặt **Thanh** dài 2 ô theo chiều dọc tại hàng 1, cột 1 và cột 7. Đặt **Đảo** dài 3 ô, sâu 2 ô tại hàng 1, cột 3. Hai hàng đầu cùng có dạng `#.###.#`. Xe sẽ đi được qua hai cửa ở cột 2 và cột 6 khi các ô đó trống.
+
+JSON chỉ lưu `#` cho các ô bị chắn. Khi vẽ, xem lời giải và chạy game, các ô liền nhau được ghép thành từng khối chữ nhật. Hai lần đặt liền nhau có thể tạo thành một khối lớn. Tẩy một ô có thể tách khối hoặc mở thêm lối, không cần chỉnh prefab. Sau khi sửa, bấm **Kiểm tra** để xác nhận số xe từng màu và khả năng giải màn.
 
 ## Đọc kết quả kiểm tra
 
@@ -43,4 +61,4 @@ Khi con trỏ nằm ngoài ô nhập chữ, dùng **Ctrl+Z** để hoàn tác, *
 
 Cửa sổ luôn chỉnh bản sao trong bộ nhớ. Chọn lại tên tệp ở góc trái để nạp lại từ đĩa. Nếu đổi màn khi còn thay đổi chưa lưu, cửa sổ sẽ hỏi trước khi bỏ bản nháp. Khi chỉnh trực tiếp một màn đã nạp, **Lưu JSON** ghi vào đúng tệp đó và giữ nguyên GUID, kể cả khi đổi ID. Để tạo tệp khác, dùng **Nhân bản**. Nếu tệp đã bị sửa bên ngoài kể từ lần tải, thao tác lưu bị chặn để tránh ghi đè.
 
-Dùng **Ferry Pop → Tests → Level Editor** để kiểm tra việc đọc và ghi UTF-8 trong thư mục tạm, phát hiện trùng ID, bảo vệ tệp đã đổi, kiểm tra mẫu màn 6 và phát lại từng bước của chiến dịch. [Thiết kế và kiểm tra màn](Levels.md) giải thích thuật toán và cách chạy kiểm thử bằng .NET.
+Dùng **Ferry Pop → Tests → Level Editor** để kiểm tra mẫu vật cản, thao tác xoay, tẩy, giới hạn lưới, cách ghép khối, đọc và ghi UTF-8 trong thư mục tạm, phát hiện trùng ID, bảo vệ tệp đã đổi, kiểm tra mẫu màn 6 và phát lại từng bước của chiến dịch. [Thiết kế và kiểm tra màn](Levels.md) giải thích thuật toán và cách chạy kiểm thử bằng .NET.

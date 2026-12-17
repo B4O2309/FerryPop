@@ -12,6 +12,9 @@ namespace FerryPop.Editor
         [SerializeField] private LevelData draft;
         [SerializeField] private string source, original, baseline;
         [SerializeField] private int brush;
+        [SerializeField] private StampShape blockShape;
+        [SerializeField] private int span = 3, depth = 2, turns;
+        private ObstacleStamp Stamp => new ObstacleStamp(blockShape, span, depth, turns);
         [SerializeField] private List<string> past = new List<string>();
         [SerializeField] private List<string> future = new List<string>();
         [SerializeField] private Vector2 scroll;
@@ -63,6 +66,7 @@ namespace FerryPop.Editor
         {
             titleContent = new GUIContent("Ferry Pop  /  Level Editor");
             minSize = new Vector2(414, 470);
+            wantsMouseMove = true;
             saveChangesMessage = "Bản thiết kế màn chưa được lưu. Bạn có muốn lưu JSON trước khi đóng?";
             if (draft?.rows == null || draft.rows.Length == 0)
             {
@@ -151,7 +155,7 @@ namespace FerryPop.Editor
             if (duplicate) level.title += " (bản sao)";
             else LevelFiles.Resize(level, 5, 5);
             ChangeDocument(level, "", "", duplicate);
-            Notify(duplicate ? "Đã nhân bản. Lưu JSON để tạo tệp mới." : "Chọn xe hoặc thùng, rồi tô lên lưới.");
+            Notify(duplicate ? "Đã nhân bản. Lưu JSON để tạo tệp mới." : "Chọn xe hoặc vật cản, rồi tô lên lưới.");
         }
 
         // History belongs to this level only. A continuous stroke is one transaction,
@@ -212,7 +216,7 @@ namespace FerryPop.Editor
                 {
                     string reason = analysis.Status == LevelAnalysis.Outcome.Unknown
                         ? "Đã tới giới hạn tìm kiếm. Chưa thể kết luận màn có lời giải."
-                        : "Màn vô nghiệm. Kiểm tra cửa ra, thùng hàng và thứ tự các màu.";
+                        : "Màn vô nghiệm. Kiểm tra cửa ra, vật cản và thứ tự các màu.";
                     Notify(reason, true);
                     return false;
                 }
@@ -289,7 +293,7 @@ namespace FerryPop.Editor
         private void Shortcuts()
         {
             Event e = Event.current;
-            if (e.type != EventType.KeyDown || EditorGUIUtility.editingTextField) return;
+            if (e.type != EventType.KeyDown || EditorGUIUtility.editingTextField || GUIUtility.hotControl != 0) return;
             if (e.control || e.command)
             {
                 if (e.keyCode == KeyCode.Z && !e.shift) Restore(past, future);
@@ -298,6 +302,8 @@ namespace FerryPop.Editor
                 else return;
             }
             else if (e.keyCode == KeyCode.Escape) StopPreview();
+            else if (e.keyCode == KeyCode.R && Tiles[brush] == '#' && preview == null)
+                turns = (turns + 1) % 4;
             else if (e.keyCode >= KeyCode.Alpha1 && e.keyCode <= KeyCode.Alpha8)
             {
                 brush = e.keyCode - KeyCode.Alpha1;
@@ -305,6 +311,7 @@ namespace FerryPop.Editor
             }
             else return;
             e.Use();
+            Repaint();
         }
     }
 }

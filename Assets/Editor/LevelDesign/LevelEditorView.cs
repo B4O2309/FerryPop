@@ -9,7 +9,8 @@ namespace FerryPop.Editor
     public sealed partial class LevelEditorWindow
     {
         private const string Tiles = LevelData.Colors + "#.";
-        private static readonly string[] Palette = { "Đỏ", "Lam", "Vàng", "Lục", "Tím", "Cam", "Khối", "Tẩy" };
+        private static readonly string[] Palette = { "Đỏ", "Lam", "Vàng", "Lục", "Tím", "Cam", "Vật cản", "Tẩy" };
+        private static readonly string[] Shapes = { "1 ô", "Thanh", "Đảo", "Chữ L", "Chữ U" };
         private static readonly Color Base = new Color32(24, 32, 68, 255);
         private static readonly Color Panel = new Color32(41, 53, 96, 255);
         private static readonly Color Well = new Color32(58, 76, 136, 255);
@@ -19,11 +20,12 @@ namespace FerryPop.Editor
         private static readonly Color Gold = new Color32(255, 213, 102, 255);
         private static readonly Color Coral = new Color32(255, 149, 130, 255);
         private CarView car;
-        private Texture fleet, crate;
+        private Texture fleet;
         private GUIStyle label, bold, center, wrap;
         private int previousCell = -1;
         private bool beganStroke;
         private char tool;
+        private ObstacleStamp stroke;
 
         private void Prepare()
         {
@@ -34,11 +36,10 @@ namespace FerryPop.Editor
                 center = new GUIStyle(bold) { alignment = TextAnchor.MiddleCenter };
                 wrap = new GUIStyle(label) { wordWrap = true };
             }
-            if (car && fleet && crate) return;
+            if (car && fleet) return;
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Gameplay/Car.prefab");
             car = asset ? asset.GetComponent<CarView>() : null;
             fleet = car ? car.GetComponent<UnityEngine.UI.RawImage>().texture : null;
-            crate = Resources.Load<Texture2D>("Art/Harbor/Crate");
         }
 
         private void OnProjectChange()
@@ -83,8 +84,8 @@ namespace FerryPop.Editor
         {
             int i = Tiles.IndexOf(token);
             if (token == '.') return;
-            if (token == '#' && crate)
-                GUI.DrawTexture(r, crate, ScaleMode.ScaleToFit, true);
+            if (token == '#')
+                BlockArt(r, new RectInt(0, 0, 1, 1));
             else if (car && fleet && i >= 0 && i < (car.frames?.Length ?? 0))
             {
                 float w = Mathf.Min(r.width, r.height / car.heightRatio);
@@ -94,9 +95,21 @@ namespace FerryPop.Editor
             else Text(r, token.ToString(), i < 0 ? Coral : Ink, center, 16);
         }
 
+        private void BlockArt(Rect r, RectInt block)
+        {
+            var texture = DeckBlocks.Texture(block);
+            if (texture) GUI.DrawTextureWithTexCoords(r, texture, DeckBlocks.UV(block), true);
+            else
+            {
+                Fill(r, Coral);
+                Text(r, "#", Base, center, 16);
+            }
+        }
+
         private void OnGUI()
         {
             Prepare();
+            if (Event.current.type == EventType.MouseMove) Repaint();
             EditorGUI.DrawRect(new Rect(Vector2.zero, position.size), Base);
             bool locked = EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling;
             if (!locked) Shortcuts();
@@ -106,11 +119,14 @@ namespace FerryPop.Editor
             float side = narrow ? content : Mathf.Clamp(content * .42f, 330, 440);
             float left = narrow ? content : content - side - 10;
             float metadata = narrow ? 105 : 63;
+            const float paletteHeight = 306;
+            const float solverOffset = paletteHeight + 9;
+            const float minimumHeight = solverOffset + 260;
             float boardHeight = narrow ? Mathf.Min(515, left + 118) :
-                Mathf.Max(492, Mathf.Min(704, position.height - metadata - 198));
+                Mathf.Max(minimumHeight, Mathf.Min(704, position.height - metadata - 198));
             float mainTop = metadata + 9;
             float rightTop = narrow ? mainTop + boardHeight + 9 : mainTop;
-            float rightHeight = narrow ? 485 : boardHeight;
+            float rightHeight = narrow ? minimumHeight : boardHeight;
             float total = rightTop + rightHeight + 12;
             using (new EditorGUI.DisabledScope(locked))
             {
@@ -120,8 +136,8 @@ namespace FerryPop.Editor
                 Metadata(new Rect(12, 0, content, metadata), narrow);
                 Board(new Rect(12, mainTop, left, boardHeight));
                 float right = narrow ? 12 : 22 + left;
-                PalettePanel(new Rect(right, rightTop, side, 213));
-                SolverPanel(new Rect(right, rightTop + 222, side, rightHeight - 222));
+                PalettePanel(new Rect(right, rightTop, side, paletteHeight));
+                SolverPanel(new Rect(right, rightTop + solverOffset, side, rightHeight - solverOffset));
                 GUI.EndScrollView();
             }
         }
@@ -185,7 +201,9 @@ namespace FerryPop.Editor
         {
             Fill(r, Panel);
             var counts = LevelFiles.Counts(draft);
-            Text(new Rect(r.x+12, r.y+7, r.width-24, 22), $"Bảng vẽ    /    {counts.Sum()} xe", Ink, bold, 14);
+            int obstacles = draft.rows.Sum(row => row.Count(c => c == '#'));
+            Text(new Rect(r.x+12, r.y+7, r.width-24, 22),
+                $"Bảng vẽ    /    {counts.Sum()} xe    ·    {obstacles} ô chắn", Ink, bold, 14);
             float dx = (r.width - 18) / 4;
             for (int i = 0; i < Tiles.Length; i++)
             {
@@ -204,8 +222,63 @@ namespace FerryPop.Editor
                 StopPreview();
                 field = -1;
             }
-            Text(new Rect(r.x+12, r.yMax-30, r.width-24, 25),
-                "Phím 1–8 đổi cọ. Số đỏ chưa đủ bộ ba.", Muted, label, 11);
+            BlockTools(new Rect(r.x+12, r.y+184, r.width-24, 112));
+        }
+
+        private void BlockTools(Rect r)
+        {
+            var stamp = Stamp;
+            bool active = Tiles[brush] == '#' && preview == null;
+            string size = active ? $"   ·   {stamp.Width} × {stamp.Height} ô" : "";
+            Text(new Rect(r.x,r.y,r.width-113,24), "Vật cản" + size, Ink, bold);
+            if (Press(new Rect(r.xMax-106,r.y,106,24), "Xoay 90°  (R)", active && blockShape != StampShape.Cell))
+                turns = (turns + 1) % 4;
+
+            float step = (r.width+5)/Shapes.Length;
+            for (int i=0; i<Shapes.Length; i++)
+            {
+                var shape = (StampShape)i;
+                bool chosen = active && blockShape == shape;
+                Rect button = new Rect(r.x+i*step, r.y+30, step-5, 46);
+                Fill(button, chosen ? Mint : Well);
+                if (chosen) Fill(Pad(button,2),Base);
+                var icon = chosen ? stamp : new ObstacleStamp(shape,3,3);
+                float d = Mathf.Min(20f/icon.Height, (button.width-10)/icon.Width, 11f);
+                for (int y=0; y<icon.Height; y++)
+                    for (int x=0; x<icon.Width; x++)
+                        if (icon.Covers(x,y))
+                            Fill(new Rect(button.center.x+(x-icon.Width*.5f)*d, button.y+14+(y-icon.Height*.5f)*d,
+                                d-.5f,d-.5f),chosen ? Mint : Muted,1);
+                Text(new Rect(button.x,button.y+25,button.width,18), Shapes[i],chosen ? Mint : Ink,center,11);
+                if (!GUI.Button(button,new GUIContent("", "Đặt vật cản   ·   "+Shapes[i]),GUIStyle.none)) continue;
+                GUI.FocusControl(null);
+                field = -1;
+                brush = Tiles.IndexOf('#');
+                if (blockShape != shape) turns = 0;
+                blockShape = shape;
+                StopPreview();
+            }
+            stamp = Stamp;
+            if (!active || blockShape == StampShape.Cell)
+            {
+                Text(new Rect(r.x,r.y+82,r.width,27), active
+                    ? "Kéo để ghép khối. Nhấn chuột phải để tẩy từng ô."
+                    : "Phím 1–8 đổi cọ. Số đỏ chưa đủ bộ ba.", Muted,label,11);
+                return;
+            }
+            float half = (r.width-8)/2;
+            span = Dimension(new Rect(r.x,r.y+83,half,25), "Dài", stamp.Span, stamp.MinSpan);
+            if (blockShape == StampShape.Bar)
+                Text(new Rect(r.x+half+8,r.y+83,half,25), turns%2 == 0 ? "Nằm ngang" : "Thẳng đứng", Muted,center);
+            else depth = Dimension(new Rect(r.xMax-half,r.y+83,half,25), "Sâu", stamp.Depth,2);
+        }
+
+        private int Dimension(Rect r, string title, int value, int min)
+        {
+            Text(new Rect(r.x,r.y,r.width-78,r.height), title+"   "+value, Ink,bold);
+            if (Press(new Rect(r.xMax-70,r.y,32,r.height),"−", value>min)) return value-1;
+            if (Press(new Rect(r.xMax-32,r.y,32,r.height),"+", value<LevelData.MaxSide)) return value+1;
+            return value;
         }
 
         private void Board(Rect r)
@@ -220,7 +293,16 @@ namespace FerryPop.Editor
             float cell = Mathf.Min(96, body.width / Width, body.height / Height);
             Rect grid = new Rect(body.center.x-cell*Width/2, body.y, cell*Width, cell*Height);
             Fill(new Rect(grid.x+2, grid.y-4, grid.width-4, 3), Mint, 1);
-            if (GUI.enabled && preview == null) Paint(grid, cell);
+            var mouse = Event.current.mousePosition;
+            bool canDraw = GUI.enabled && preview == null;
+            bool erasing = canDraw && Paint(grid, cell);
+            bool hovering = canDraw && grid.Contains(mouse);
+            int anchorX = Mathf.FloorToInt((mouse.x-grid.x)/cell);
+            int anchorY = Mathf.FloorToInt((mouse.y-grid.y)/cell);
+            bool stamping = Tiles[brush] == '#' && !erasing;
+            var footprint = stamping ? Stamp : ObstacleStamp.Single;
+            bool fits = footprint.Fits(draft.rows,anchorX,anchorY);
+            int replaced = 0;
             for (int i = 0; i < Height*Width; i++)
             {
                 int col = i%Width, row = i/Width;
@@ -228,20 +310,46 @@ namespace FerryPop.Editor
                 char c = preview == null ? draft.rows[row][col] : preview[i];
                 bool next = nextMove != null && i == nextMove.Index;
                 bool route = nextMove != null && Array.IndexOf(nextMove.Path, i) >= 0;
-                bool hover = preview == null && tile.Contains(Event.current.mousePosition);
-                Color border = next ? Gold : route || hover ? Mint : Well;
+                bool hover = hovering && footprint.Covers(col-anchorX,row-anchorY);
+                bool replace = hover && stamping && LevelData.Colors.IndexOf(c)>=0;
+                if (replace) replaced++;
+                Color border = next ? Gold : hover && !fits ? Coral : replace ? Gold :
+                    route || hover ? Mint : Well;
                 Fill(Pad(tile, 2), border);
                 if (next || hover || route) Fill(Pad(tile, 4), Well);
                 if (route && c == '.') Fill(new Rect(tile.center.x-3, tile.center.y-3, 6, 6), Mint, 3);
-                Tile(Pad(tile, 5), c);
+                if (c != '#') Tile(Pad(tile, 5), c);
+            }
+            // The same groups and images as Play mode. Let the thin cursor
+            // outline show the individual cells that will be changed or erased.
+            if (Event.current.type == EventType.Repaint)
+            {
+                foreach (var block in DeckBlocks.Group(draft.rows))
+                {
+                    var rect = new Rect(grid.x + block.x*cell, grid.y + block.y*cell,
+                        block.width*cell, block.height*cell);
+                    BlockArt(Pad(rect, 5), block);
+                    if (!hovering) continue;
+                    foreach (var pos in block.allPositionsWithin)
+                    {
+                        if (!footprint.Covers(pos.x-anchorX,pos.y-anchorY)) continue;
+                        var tile = new Rect(grid.x+pos.x*cell,grid.y+pos.y*cell,cell,cell);
+                        GUI.DrawTexture(Pad(tile,2), Texture2D.whiteTexture, ScaleMode.StretchToFill,
+                            true, 0, fits ? Mint : Coral, 2, 5);
+                    }
+                }
             }
             float dy = r.yMax-39;
             float unit = (w+6)/3;
             if (Press(new Rect(x,dy,unit-6,27), "Hoàn tác", past.Count>0)) Restore(past, future);
             if (Press(new Rect(x+unit,dy,unit-6,27), "Làm lại", future.Count>0)) Restore(future, past);
             if (Press(new Rect(x+unit*2,dy,unit-6,27), "Xóa lưới", preview == null)) ClearBoard();
-            Text(new Rect(x,dy-29,w,21), preview == null ? "Kéo để tô. Chuột phải để xóa. Ctrl+Z để lùi." :
-                "Viền vàng là xe tiếp theo. Nhấn Esc để vẽ.", Muted, center, 11);
+            string hint = preview != null ? "Viền vàng là xe tiếp theo. Nhấn Esc để vẽ." :
+                hovering && !fits ? "Mẫu vượt lưới. Đổi vị trí hoặc thu nhỏ mẫu." :
+                replaced > 0 ? $"Đặt mẫu sẽ thay {replaced} xe. Ctrl+Z để lùi." :
+                stamping ? "Đặt từ góc trên trái. R xoay mẫu. Chuột phải để tẩy." :
+                "Kéo để tô. Chuột phải để xóa. Ctrl+Z để lùi.";
+            Text(new Rect(x,dy-29,w,21), hint, hovering && !fits ? Coral : replaced > 0 ? Gold : Muted, center, 11);
         }
 
         private void SizeControl(Rect r, string title, int value, bool horizontal)
@@ -253,7 +361,7 @@ namespace FerryPop.Editor
             if (delta != 0) ResizeBoard(horizontal ? Width+delta : Width, horizontal ? Height : Height+delta);
         }
 
-        private void Paint(Rect area, float cell)
+        private bool Paint(Rect area, float cell)
         {
             Event e = Event.current;
             int id = GUIUtility.GetControlID(FocusType.Passive);
@@ -264,12 +372,13 @@ namespace FerryPop.Editor
                 GUI.FocusControl(null);
                 GUIUtility.hotControl = id;
                 tool = e.button == 1 ? '.' : Tiles[brush];
+                stroke = tool == '#' ? Stamp : ObstacleStamp.Single;
                 beganStroke = false;
                 previousCell = -1;
             }
-            if (GUIUtility.hotControl != id) return;
+            if (GUIUtility.hotControl != id) return false;
             bool end = e.type == EventType.MouseUp || e.rawType == EventType.MouseUp;
-            if (!end && e.type != EventType.MouseDown && e.type != EventType.MouseDrag) return;
+            if (!end && e.type != EventType.MouseDown && e.type != EventType.MouseDrag) return tool == '.';
             if (inside)
             {
                 int col = Mathf.Clamp((int)((e.mousePosition.x-area.x)/cell), 0, Width-1);
@@ -278,15 +387,17 @@ namespace FerryPop.Editor
                 int startY = previousCell < 0 ? row : previousCell/Width;
                 int steps = Mathf.Max(1, Mathf.Abs(col-startX), Mathf.Abs(row-startY));
                 // Interpolate across skipped events during quick drags.
+                var rows = draft.rows;
                 for (int k = 1; k <= steps; k++)
                 {
                     int x = Mathf.RoundToInt(Mathf.Lerp(startX, col, (float)k/steps));
                     int y = Mathf.RoundToInt(Mathf.Lerp(startY, row, (float)k/steps));
-                    if (draft.rows[y][x] == tool) continue;
+                    rows = stroke.Paint(rows, x, y, tool);
+                }
+                if (rows != draft.rows)
+                {
                     if (!beganStroke) { Remember(); beganStroke = true; }
-                    var rowData = draft.rows[y].ToCharArray();
-                    rowData[x] = tool;
-                    draft.rows[y] = new string(rowData);
+                    draft.rows = rows;
                     Changed();
                 }
                 previousCell = row * Width + col;
@@ -295,6 +406,7 @@ namespace FerryPop.Editor
             if (end) GUIUtility.hotControl = 0;
             e.Use();
             Repaint();
+            return tool == '.';
         }
 
         private void SolverPanel(Rect r)
