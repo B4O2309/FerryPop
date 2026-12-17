@@ -36,6 +36,7 @@ namespace FerryPop.Editor
         {
             var level = Catalog.FromJson(json);
             EnsureGrid(level);
+            level.border ??= new MapBorder();
             return level;
         }
 
@@ -59,6 +60,7 @@ namespace FerryPop.Editor
                 string row = y < level.rows.Length ? level.rows[y] : "";
                 rows[y] = row.PadRight(width, '.').Substring(0, width);
             }
+            BorderBrush.Resize(level.border, width, height);
             level.rows = rows;
         }
 
@@ -82,6 +84,8 @@ namespace FerryPop.Editor
             if (string.IsNullOrWhiteSpace(level.title)) return "Hãy đặt tên cho bến.";
             if (level.trayCapacity < LevelData.MinCapacity || level.trayCapacity > LevelData.MaxCapacity)
                 return $"Phà có {level.trayCapacity} chỗ. Hãy chọn từ {LevelData.MinCapacity} đến {LevelData.MaxCapacity} chỗ.";
+            try { level.border?.Validate(level.rows); }
+            catch (ArgumentException e) { return e.Message; }
             for (int y = 0; y < level.rows.Length; y++)
                 for (int x = 0; x < level.rows[y].Length; x++)
                 {

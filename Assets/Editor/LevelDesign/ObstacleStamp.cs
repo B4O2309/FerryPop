@@ -24,8 +24,15 @@ namespace FerryPop.Editor
                 Math.Max(2, Math.Min(LevelData.MaxSide, depth));
         }
 
-        internal bool Fits(string[] rows, int x, int y) =>
-            x >= 0 && y >= 0 && x <= rows[0].Length - Width && y <= rows.Length - Height;
+        internal bool Fits(string[] rows, int x, int y, MapBorder border = null)
+        {
+            if (x < 0 || y < 0 || x > rows[0].Length - Width || y > rows.Length - Height) return false;
+            if (border?.mask == null || border.mask.Length == 0) return true;
+            for (int dy = 0; dy < Height; dy++)
+            for (int dx = 0; dx < Width; dx++)
+                if (Covers(dx, dy) && border.Contains(x + dx, y + dy)) return false;
+            return true;
+        }
 
         // The mouse anchors the upper left of the rotated bounding box, even for
         // the open side of an L or U. Invert the turns to test the original shape.
@@ -44,9 +51,9 @@ namespace FerryPop.Editor
 
         // Return the same array for a no-op. A fresh array lets the caller
         // take exactly one undo snapshot before committing a whole stroke.
-        internal string[] Paint(string[] rows, int x, int y, char tile = '#')
+        internal string[] Paint(string[] rows, int x, int y, char tile = '#', MapBorder border = null)
         {
-            if (!Fits(rows, x, y)) return rows;
+            if (!Fits(rows, x, y, border)) return rows;
             string[] result = rows;
             for (int dy = 0; dy < Height; dy++)
             {

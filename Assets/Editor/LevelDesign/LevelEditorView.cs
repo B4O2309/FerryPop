@@ -118,7 +118,7 @@ namespace FerryPop.Editor
             float side = narrow ? content : Mathf.Clamp(content * .42f, 330, 440);
             float left = narrow ? content : content - side - 10;
             float metadata = narrow ? 105 : 63;
-            const float paletteHeight = 306;
+            const float paletteHeight = 344;
             const float solverOffset = paletteHeight + 9;
             const float minimumHeight = solverOffset + 260;
             float boardHeight = narrow ? Mathf.Min(515, left + 118) :
@@ -210,6 +210,17 @@ namespace FerryPop.Editor
         private void PalettePanel(Rect r)
         {
             Fill(r, Panel);
+            float half = (r.width-30)/2;
+            if (Press(new Rect(r.x+12, r.y+9, half, 28), "Xe và vật cản", accent: !editingBorder))
+                SelectPalette(false);
+            if (Press(new Rect(r.x+half+18, r.y+9, half, 28), "Viền bản đồ  (V)", accent: editingBorder))
+                SelectPalette(true);
+            if (editingBorder)
+            {
+                BorderTools(new Rect(r.x+12, r.y+45, r.width-24, r.height-55));
+                return;
+            }
+            r.y += 38;
             var counts = LevelFiles.Counts(draft);
             int obstacles = draft.rows.Sum(row => row.Count(c => c == '#'));
             Text(new Rect(r.x+12, r.y+7, r.width-24, 22),
@@ -300,9 +311,7 @@ namespace FerryPop.Editor
             SizeControl(new Rect(x+half+6, y, half, 25), "Hàng", Height, false);
             Text(new Rect(x, y+31, w, 21), "LỐI LÊN PHÀ", Mint, center, 11);
             Rect body = new Rect(x, y+57, w, r.height-136);
-            float cell = Mathf.Min(96, body.width / Width, body.height / Height);
-            Rect grid = new Rect(body.center.x-cell*Width/2, body.y, cell*Width, cell*Height);
-            Fill(new Rect(grid.x+2, grid.y-4, grid.width-4, 3), Mint, 1);
+            Rect grid = FitGrid(body, Width, Height, draft.border, out var outer, out float cell);
             // The grid and occupied berths use one common sprite size throughout a replay.
             Vector2? previewSize = null;
             if (preview != null && car)
@@ -313,12 +322,19 @@ namespace FerryPop.Editor
             var mouse = Event.current.mousePosition;
             bool canDraw = GUI.enabled && preview == null;
             bool erasing = canDraw && Paint(grid, cell);
+            DrawRim(outer, grid, cell);
             bool hovering = canDraw && grid.Contains(mouse);
             int anchorX = Mathf.FloorToInt((mouse.x-grid.x)/cell);
             int anchorY = Mathf.FloorToInt((mouse.y-grid.y)/cell);
-            bool stamping = Tiles[brush] == '#' && !erasing;
+            bool stamping = !editingBorder && Tiles[brush] == '#' && !erasing;
             var footprint = stamping ? Stamp : ObstacleStamp.Single;
-            bool fits = footprint.Fits(draft.rows,anchorX,anchorY);
+            string problem = null;
+            if (hovering && editingBorder)
+                BorderBrush.Paint(draft.border, draft.rows, anchorX, anchorY, eraseBorder || erasing, out problem);
+            else if (hovering && !footprint.Fits(draft.rows,anchorX,anchorY,draft.border))
+                problem = footprint.Fits(draft.rows,anchorX,anchorY) ?
+                    "Vướng viền. Mở Viền bản đồ (V) để tẩy." : "Mẫu vượt lưới. Dời hoặc thu nhỏ mẫu.";
+            bool fits = problem == null;
             int replaced = 0;
             for (int i = 0; i < Height*Width; i++)
             {
@@ -328,6 +344,15 @@ namespace FerryPop.Editor
                 bool next = nextMove != null && i == nextMove.Index;
                 bool route = nextMove != null && Array.IndexOf(nextMove.Path, i) >= 0;
                 bool hover = hovering && footprint.Covers(col-anchorX,row-anchorY);
+                if (draft.border.Contains(col, row))
+                {
+                    // Preserve visibility of any conflict in malformed imported data.
+                    if (c != '.' && c != '#') Tile(Pad(tile, 5), c);
+                    if ((hover || c != '.') && Event.current.type == EventType.Repaint)
+                        GUI.DrawTexture(Pad(tile, 2), Texture2D.whiteTexture, ScaleMode.StretchToFill,
+                            true, 0, fits && c == '.' ? Base : Coral, 2, 5);
+                    continue;
+                }
                 bool replace = hover && stamping && LevelData.Colors.IndexOf(c)>=0;
                 if (replace) replaced++;
                 Color border = next ? Gold : hover && !fits ? Coral : replace ? Gold :
@@ -360,9 +385,15 @@ namespace FerryPop.Editor
             float unit = (w+6)/3;
             if (Press(new Rect(x,dy,unit-6,27), "Hoàn tác", past.Count>0)) Restore(past, future);
             if (Press(new Rect(x+unit,dy,unit-6,27), "Làm lại", future.Count>0)) Restore(future, past);
-            if (Press(new Rect(x+unit*2,dy,unit-6,27), "Xóa lưới", preview == null)) ClearBoard();
+            if (editingBorder)
+            {
+                if (Press(new Rect(x+unit*2,dy,unit-6,27), eraseBorder ? "Tô viền" : "Tẩy viền", preview == null))
+                    eraseBorder = !eraseBorder;
+            }
+            else if (Press(new Rect(x+unit*2,dy,unit-6,27), "Xóa lưới", preview == null)) ClearBoard();
             string hint = preview != null ? "Viền vàng là xe tiếp theo. Nhấn Esc để vẽ." :
-                hovering && !fits ? "Mẫu vượt lưới. Đổi vị trí hoặc thu nhỏ mẫu." :
+                problem != null ? problem :
+                editingBorder ? "Ô màu kem là viền. Xe chỉ đi trong vùng xanh." :
                 replaced > 0 ? $"Đặt mẫu sẽ thay {replaced} xe. Ctrl+Z để lùi." :
                 stamping ? "Đặt từ góc trên trái. R xoay mẫu. Chuột phải để tẩy." :
                 "Kéo để tô. Chuột phải để xóa. Ctrl+Z để lùi.";
@@ -389,7 +420,7 @@ namespace FerryPop.Editor
             {
                 GUI.FocusControl(null);
                 GUIUtility.hotControl = id;
-                tool = e.button == 1 ? '.' : Tiles[brush];
+                tool = e.button == 1 || editingBorder && eraseBorder ? '.' : editingBorder ? 'X' : Tiles[brush];
                 stroke = tool == '#' ? Stamp : ObstacleStamp.Single;
                 beganStroke = false;
                 previousCell = -1;
@@ -406,16 +437,34 @@ namespace FerryPop.Editor
                 int steps = Mathf.Max(1, Mathf.Abs(col-startX), Mathf.Abs(row-startY));
                 // Interpolate across skipped events during quick drags.
                 var rows = draft.rows;
+                var border = draft.border;
+                int previousX = startX, previousY = startY;
                 for (int k = 1; k <= steps; k++)
                 {
                     int x = Mathf.RoundToInt(Mathf.Lerp(startX, col, (float)k/steps));
                     int y = Mathf.RoundToInt(Mathf.Lerp(startY, row, (float)k/steps));
-                    rows = stroke.Paint(rows, x, y, tool);
+                    if (!editingBorder) rows = stroke.Paint(rows, x, y, tool, border);
+                    else
+                    {
+                        // A diagonal stroke must connect through a side, not just a corner.
+                        if (tool == 'X' && rows[y][x] == '.' && !border.Contains(x, y) &&
+                            x != previousX && y != previousY && border.Contains(previousX, previousY) &&
+                            !border.Contains(previousX, y))
+                        {
+                            border = BorderBrush.Paint(border, rows, x, previousY, false, out _);
+                            if (!border.Contains(x, previousY))
+                                border = BorderBrush.Paint(border, rows, previousX, y, false, out _);
+                        }
+                        border = BorderBrush.Paint(border, rows, x, y, tool == '.', out _);
+                        previousX = x;
+                        previousY = y;
+                    }
                 }
-                if (rows != draft.rows)
+                if (rows != draft.rows || border != draft.border)
                 {
                     if (!beganStroke) { Remember(); beganStroke = true; }
                     draft.rows = rows;
+                    draft.border = border;
                     Changed();
                 }
                 previousCell = row * Width + col;

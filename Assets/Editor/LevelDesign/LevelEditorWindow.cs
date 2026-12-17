@@ -12,6 +12,7 @@ namespace FerryPop.Editor
         [SerializeField] private LevelData draft;
         [SerializeField] private string source, original, baseline;
         [SerializeField] private int brush;
+        [SerializeField] private bool editingBorder, eraseBorder;
         [SerializeField] private StampShape blockShape;
         [SerializeField] private int span = 3, depth = 2, turns;
         private ObstacleStamp Stamp => new ObstacleStamp(blockShape, span, depth, turns);
@@ -79,7 +80,11 @@ namespace FerryPop.Editor
                     Notify(explanation, true);
                 }
             }
-            else MarkDirty();
+            else
+            {
+                draft.border ??= new MapBorder();
+                MarkDirty();
+            }
         }
 
         private void Notify(string message, bool failed = false)
@@ -99,6 +104,7 @@ namespace FerryPop.Editor
             draft = level;
             source = path;
             original = json;
+            eraseBorder = false;
             baseline = duplicate ? "" : JsonUtility.ToJson(level);
             past.Clear();
             future.Clear();
@@ -143,7 +149,29 @@ namespace FerryPop.Editor
                 });
             }
             if (menu.GetItemCount() == 0) menu.AddDisabledItem(new GUIContent("Chưa có màn"));
+            menu.AddSeparator("");
+            AddBorderExample(menu, "06", "Cổng Mây");
+            AddBorderExample(menu, "07", "Cánh Buồm Đôi");
             menu.DropDown(button);
+        }
+
+        private void AddBorderExample(GenericMenu menu, string file, string title)
+        {
+            string path = $"Assets/Editor/BorderExamples/{file}.json";
+            if (!File.Exists(path)) return;
+            menu.AddItem(new GUIContent("Mẫu viền/" + title), false, () =>
+            {
+                if (!CanDiscard()) return;
+                try
+                {
+                    var level = LevelFiles.Parse(File.ReadAllText(path));
+                    level.id = LevelFiles.NextId();
+                    ChangeDocument(level, "", "", true);
+                    editingBorder = true;
+                    Notify("Đã mở bản nháp. Bấm Chơi thử hoặc Lưu JSON để tạo màn mới.");
+                }
+                catch (Exception e) { Notify($"Không mở được mẫu {title}. {e.Message}", true); }
+            });
         }
 
         private void Begin(bool duplicate)
@@ -153,7 +181,11 @@ namespace FerryPop.Editor
                 : new LevelData { rows = Array.Empty<string>(), title = "Bến mới", tip = "" };
             level.id = LevelFiles.NextId();
             if (duplicate) level.title += " (bản sao)";
-            else LevelFiles.Resize(level, 5, 5);
+            else
+            {
+                LevelFiles.Resize(level, 5, 5);
+                editingBorder = false;
+            }
             ChangeDocument(level, "", "", duplicate);
             Notify(duplicate ? "Đã nhân bản. Lưu JSON để tạo tệp mới." : "Chọn xe hoặc vật cản, rồi tô lên lưới.");
         }
@@ -192,6 +224,10 @@ namespace FerryPop.Editor
 
         private void ResizeBoard(int cols, int rows)
         {
+            bool cutsPieces = draft.rows.SelectMany((row, y) => row.Skip(y >= rows ? 0 : cols))
+                .Any(c => c != '.');
+            if (cutsPieces && !EditorUtility.DisplayDialog("Thu lưới",
+                "Phần bị cắt có xe hoặc vật cản. Vẫn thu lưới?", "Thu lưới", "Hủy")) return;
             Remember();
             LevelFiles.Resize(draft, cols, rows);
             Changed();
@@ -313,12 +349,13 @@ namespace FerryPop.Editor
                 else return;
             }
             else if (e.keyCode == KeyCode.Escape) StopPreview();
-            else if (e.keyCode == KeyCode.R && Tiles[brush] == '#' && preview == null)
+            else if (e.keyCode == KeyCode.V) SelectPalette(!editingBorder);
+            else if (e.keyCode == KeyCode.R && !editingBorder && Tiles[brush] == '#' && preview == null)
                 turns = (turns + 1) % 4;
             else if (e.keyCode >= KeyCode.Alpha1 && e.keyCode <= KeyCode.Alpha8)
             {
                 brush = e.keyCode - KeyCode.Alpha1;
-                StopPreview();
+                SelectPalette(false);
             }
             else return;
             e.Use();
