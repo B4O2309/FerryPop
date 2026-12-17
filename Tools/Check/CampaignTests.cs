@@ -68,7 +68,44 @@ internal static class CampaignTests
             }
         }
         CheckLastBerth(new Puzzle(levels[5]), budget);
+        CheckOpeningTree(new Puzzle(levels[5]), budget);
         Console.WriteLine($"PASS  Campaign minimum berths 3/4/5/6/7, capacity sweep {won} solvable, {lost} unsolvable");
+    }
+
+    // Count ordered legal tap sequences, not unique states or player win rates.
+    private static void CheckOpeningTree(Puzzle board, int budget)
+    {
+        int paths = 0, triples = 0, live = 0;
+        void Visit()
+        {
+            foreach (int cell in board.Available())
+            {
+                if (!board.TryMove(cell, out var step))
+                    throw new InvalidOperationException("Campaign 05: listed move was illegal.");
+                if (board.Turns < board.Capacity)
+                {
+                    if (step.Matched)
+                        throw new InvalidOperationException("Campaign 05: early triple bypasses the final berth.");
+                    Visit();
+                }
+                else
+                {
+                    paths++;
+                    if (step.Matched)
+                    {
+                        triples++;
+                        var result = Solver.Solve(board, budget);
+                        if (result.Exhausted) throw new InvalidOperationException("Opening search limit reached.");
+                        if (result.Moves != null) live++;
+                    }
+                }
+                if (!board.Undo()) throw new InvalidOperationException("Opening undo failed.");
+            }
+        }
+        Visit();
+        if (paths != 502 || triples != 25 || live != 10)
+            throw new InvalidOperationException($"Campaign 05: changed openings ({paths}, {triples}, {live}).");
+        Console.WriteLine($"PASS  Campaign 05: {paths} opening sequences, {triples} first triples on move 7, {live} winning continuations");
     }
 
     private static void CheckLastBerth(Puzzle p, int budget)
