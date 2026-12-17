@@ -28,6 +28,8 @@ namespace FerryPop
             Enabled = PlayerPrefs.GetInt(Key,1) == 1;
         }
 
+        public static float Pitch(int streak) => Mathf.Pow(2,Notes[Mathf.Clamp(streak,0,3)] / 12f);
+
         public void Toggle()
         {
             Enabled = !Enabled;
@@ -47,7 +49,7 @@ namespace FerryPop
             // First interaction unlocks browser audio.
             if (!music.isPlaying) music.Play();
             var voice = voices[channel++ % voices.Length];
-            voice.pitch = Mathf.Pow(2,Notes[Mathf.Clamp(streak,0,3)] / 12f);
+            voice.pitch = Pitch(streak);
             voice.clip = sounds[name];
             voice.volume = name == "drive" ? .507f : .78f;
             voice.Play();

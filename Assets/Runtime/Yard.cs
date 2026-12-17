@@ -8,25 +8,30 @@ namespace FerryPop
 {
     internal sealed class Yard
     {
-        readonly Ui ui;
         readonly Puzzle puzzle;
-        readonly RectTransform layer, ferry;
-        readonly RawImage[] cars, spaces;
-        readonly RawImage halo;
+        readonly FerryView vessel;
+        readonly RectTransform ferry;
+        readonly Vector2 home;
+        readonly float exitY;
+        readonly RawImage[] cars;
+        readonly ParkingSlotView[] spaces;
+        RawImage halo;
+        readonly Color dim;
         readonly List<RawImage> parked = new List<RawImage>();
         readonly Spray fx;
         readonly HarborAudio sound;
         readonly float stepX, stepY, carSize;
         readonly Vector2 origin;
-        static readonly Color Dim = Hex("b3bad5");
         static readonly Color Select = Hex("78fcfa");
         static readonly Dictionary<char,Color> Paint = new Dictionary<char,Color> {
             {'R',Hex("ff4a5e")}, {'B',Hex("55caff")}, {'Y',Gold},
             {'G',Hex("5bff50")}, {'P',Hex("ea83ff")}, {'O',Hex("ff9820")}
         };
-        const float FerryY=304;
+        float ParkWidth => vessel.parkedWidth;
         float departure=-1;
-        static Vector2 Bay(int i) => new Vector2(120+110*i,FerryY);
+        Vector2 Bay(int i) => home+vessel.LocalBay(i);
+        void PositionParked(int index,Vector2 local) =>
+            Pos(parked[index].rectTransform,local.x,local.y);
         Vector2 Cell(int i) => origin+new Vector2(i%puzzle.Width*stepX,i/puzzle.Width*stepY);
         public int Index(Vector2 point)
         {
@@ -34,66 +39,81 @@ namespace FerryPop
             int x=Mathf.FloorToInt(d.x/stepX+.5f), y=Mathf.FloorToInt(d.y/stepY+.5f);
             return x<0 || x>=puzzle.Width || y<0 || y>=puzzle.Height ? -1 : y*puzzle.Width+x;
         }
-        public Yard(Ui ui, Puzzle puzzle, RectTransform layer, Spray fx, HarborAudio sound)
+        public Yard(HarborHud hud, Puzzle puzzle, RectTransform layer, Spray fx, HarborAudio sound)
         {
-            this.ui=ui;
-            this.layer=layer;
             this.puzzle=puzzle;
             this.fx=fx;
             this.sound=sound;
-            ferry=Group(layer,"Ferry");
-            ui.Picture(ferry,"Ferry",450,FerryY-4,900,290);
-            ui.Picture(layer,"Dock",450,875,900,890);
-            stepX=Mathf.Min(220,744f/puzzle.Width);
-            stepY=Mathf.Min(238,730f/puzzle.Height);
-            carSize=Mathf.Min(stepX*.92f,stepY*.79f);
-            origin=new Vector2(450-stepX*(puzzle.Width-1)/2,867-stepY*(puzzle.Height-1)/2);
-            spaces=new RawImage[puzzle.Width*puzzle.Height];
+            dim=hud.car.blockedTint;
+            vessel=Object.Instantiate(hud.ferry,layer,false);
+            ferry=(RectTransform)vessel.transform;
+            home=Location(ferry);
+            var dock=Object.Instantiate(hud.dock,layer,false);
+            var center=Location((RectTransform)dock.transform);
+            exitY=center.y+Location(dock.exit).y;
+            stepX=Mathf.Min(dock.maxCell.x,dock.grid.sizeDelta.x/puzzle.Width);
+            stepY=Mathf.Min(dock.maxCell.y,dock.grid.sizeDelta.y/puzzle.Height);
+            carSize=Mathf.Min(stepX*.98f,stepY*.81f)*dock.vehicleScale;
+            origin=center+Location(dock.grid)-new Vector2(stepX*(puzzle.Width-1)/2,stepY*(puzzle.Height-1)/2);
+            spaces=new ParkingSlotView[puzzle.Width*puzzle.Height];
             cars=new RawImage[spaces.Length];
+
             for (int i=0;i<cars.Length;i++)
             {
                 var pos=Cell(i);
-                spaces[i]=ui.Picture(layer,"Space",pos.x,pos.y,stepX*.99f,stepY*.99f);
+                spaces[i]=Spawn(hud.slot,layer,pos,stepX*.985f,stepY*.985f);
                 char tile=puzzle[i];
                 if (tile=='#')
                 {
-                    float size=Mathf.Min(stepX,stepY)*.9f;
-                    ui.Picture(layer,"Crate",pos.x,pos.y,size,size);
+                    float size=Mathf.Min(stepX,stepY)*.92f;
+                    Spawn(hud.obstacle,layer,pos,size,size);
                 }
                 else if (tile!='.')
-                    cars[i]=ui.Picture(layer,tile.ToString(),pos.x,pos.y,carSize,carSize*1.25f);
+                    cars[i]=Spawn(hud.car,layer,pos,carSize,carSize*1.25f).SetPaint(tile);
             }
-            halo=ui.Picture(layer,"Halo",0,0,stepX,stepY);
-            halo.enabled=false;
             foreach (char c in puzzle.Tray)
             {
-                var p=Bay(parked.Count);
-                parked.Add(ui.Picture(ferry,c.ToString(),p.x,p.y,96,120));
+                var p=vessel.LocalBay(parked.Count);
+                parked.Add(Spawn(hud.car,ferry,p,ParkWidth,ParkWidth*1.25f).SetPaint(c));
             }
             Refresh();
         }
-        public void Refresh()
+
+        static Vector2 Location(RectTransform rect) =>
+            new Vector2(rect.anchoredPosition.x,-rect.anchoredPosition.y);
+
+        static T Spawn<T>(T prefab,Transform parent,Vector2 position,float width,float height) where T:Component
         {
-            halo.enabled=false;
+            T instance=Object.Instantiate(prefab,parent,false);
+            var rect=(RectTransform)instance.transform;
+            Pos(rect,position.x,position.y);
+            rect.sizeDelta=new Vector2(width,height);
+            return instance;
+        }
+
+        void Refresh()
+        {
+            halo=null;
             for (int i=0;i<cars.Length;i++)
             {
                 bool available=puzzle.CanMove(i);
-                spaces[i].texture=ui.Texture(available?"Focus":"Space");
+                spaces[i].SetAccess(available);
                 if (cars[i] && puzzle[i]!='.')
-                    cars[i].color=available?Color.white:Dim;
+                    cars[i].color=available?Color.white:dim;
             }
         }
         public void Tick(float time)
         {
             float distance=departure<0?0:Mathf.SmoothStep(0,475,(time-departure)/1.5f);
-            Pos(ferry,0,Mathf.Sin(time*2)*3-distance);
-            if (halo.enabled) Scale(halo.rectTransform,1.02f+.033f*Mathf.Sin(time*8));
+            Pos(ferry,home.x,home.y+Mathf.Sin(time*2)*3-distance);
+            if (halo && halo.enabled) Scale(halo.rectTransform,1.02f+.033f*Mathf.Sin(time*8));
         }
         public void Depart() => departure=Time.time;
         public void Hint(int index)
         {
             var pos=Cell(index);
-            Pos(halo.rectTransform,pos.x,pos.y);
+            if (halo) halo.enabled=false;
+            halo=spaces[index].hint;
             halo.enabled=true;
             fx.Ring(pos,Gold,stepX);
         }
@@ -130,7 +150,7 @@ namespace FerryPop
             sound.Play("drive");
             var path=new List<Vector2>();
             foreach (int index in move.Path) path.Add(Cell(index));
-            path.Add(new Vector2(path[path.Count-1].x,474));
+            path.Add(new Vector2(path[path.Count-1].x,exitY));
             Vector2 target=Bay(move.Slot);
             path.Add(target);
             float length=0;
@@ -156,18 +176,19 @@ namespace FerryPop
                 float lean=segment==path.Count-1 ? 35*jump : 72;
                 tilt=Mathf.Lerp(tilt,-delta.normalized.x*lean,Mathf.Min(1,Time.deltaTime*26));
                 rect.localEulerAngles=new Vector3(0,0,tilt);
-                float size=Mathf.Lerp(carSize,96,Mathf.SmoothStep(0,1,t))*(.88f+.12f*Mathf.Min(1,t*6)+jump*.2f);
+                float size=Mathf.Lerp(carSize,ParkWidth,Mathf.SmoothStep(0,1,t))*(.88f+.12f*Mathf.Min(1,t*6)+jump*.2f);
                 Scale(rect,size/carSize);
                 if (elapsed>=nextPuff) { fx.Trail(pt,color); nextPuff+=.025f; }
                 float shift=Mathf.SmoothStep(0,1,t*1.6f);
                 for (int i=move.Slot;i<parked.Count;i++)
-                    Pos(parked[i].rectTransform,Bay(i).x+110*shift,FerryY);
+                    PositionParked(i,Vector2.Lerp(vessel.LocalBay(i),vessel.LocalBay(i+1),shift));
                 yield return null;
             }
             rect.SetParent(ferry,false);
             rect.localRotation=Quaternion.identity;
-            Pos(rect,target.x,target.y);
-            rect.sizeDelta=new Vector2(96,120);
+            var arrival=vessel.LocalBay(move.Slot);
+            Pos(rect,arrival.x,arrival.y);
+            rect.sizeDelta=new Vector2(ParkWidth,ParkWidth*1.25f);
             Scale(rect,1);
             parked.Insert(move.Slot,car);
             fx.Ring(target,color,100);
@@ -186,21 +207,23 @@ namespace FerryPop
 
             int start=move.Slot-2;
             sound.Play("match",streak);
+            float beat=.085f/HarborAudio.Pitch(streak);
             int burst=0;
             for (float elapsed=0;elapsed<.36f;elapsed+=Time.deltaTime)
             {
-                while (burst<3 && elapsed>=burst*.085f)
+                while (burst<3 && elapsed>=burst*beat)
                 {
                     fx.Pop(Bay(start+burst),color);
                     burst++;
                 }
                 for (int i=0;i<3;i++)
                 {
-                    float t=Mathf.Clamp01((elapsed-i*.085f)/.18f);
+                    float t=Mathf.Clamp01((elapsed-i*beat)/.18f);
                     float scale=1+.42f*Mathf.Sin(Mathf.PI*t)-t*t;
                     var item=parked[start+i].rectTransform;
                     Scale(item,Mathf.Max(0,scale));
-                    Pos(item,Bay(start+i).x,FerryY-70*t*t);
+                    var slot=vessel.LocalBay(start+i);
+                    Pos(item,slot.x,slot.y-70*t*t);
                     item.localEulerAngles=new Vector3(0,0,20*(1-i)*t);
                 }
                 yield return null;
@@ -210,10 +233,10 @@ namespace FerryPop
             for (float t=0;t<1 && start<parked.Count;t+=Time.deltaTime/.12f)
             {
                 for (int i=start;i<parked.Count;i++)
-                    Pos(parked[i].rectTransform,Bay(i).x+330*(1-Mathf.SmoothStep(0,1,t)),FerryY);
+                    PositionParked(i,Vector2.Lerp(vessel.LocalBay(i+3),vessel.LocalBay(i),Mathf.SmoothStep(0,1,t)));
                 yield return null;
             }
-            for (int i=start;i<parked.Count;i++) Pos(parked[i].rectTransform,Bay(i).x,FerryY);
+            for (int i=start;i<parked.Count;i++) PositionParked(i,vessel.LocalBay(i));
         }
     }
 }

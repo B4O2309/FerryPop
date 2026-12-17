@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using static FerryPop.Ui;
@@ -9,29 +10,42 @@ namespace FerryPop
     {
         struct Particle
         {
-            public RawImage art;
+            public RawImage art, source;
             public Vector2 pos, speed;
             public float age, life, spin, gravity, size, grow;
             public Color tint;
         }
-        readonly Ui ui;
+        readonly HarborHud hud;
+        readonly Dictionary<RawImage,Stack<RawImage>> stock =
+            new Dictionary<RawImage,Stack<RawImage>>();
         readonly RectTransform layer;
         readonly Particle[] pool = new Particle[104];
         int next;
         static readonly Color[] Candy = {Gold, Hex("ff6261"), Hex("65ffce"), Color.white, Hex("7bddff")};
 
-        public Spray(Ui ui, RectTransform parent)
+        public Spray(HarborHud hud)
         {
-            this.ui = ui;
-            layer = parent;
+            this.hud=hud;
+            layer=hud.spray;
         }
-        void Emit(string name, Vector2 pos, Vector2 velocity, Color color, float life, float size,
+
+        void Emit(RawImage source, Vector2 pos, Vector2 velocity, Color color, float life, float size,
                   float grow, float gravity=0, float spin=0)
         {
             ref Particle p = ref pool[next++ % pool.Length];
-            if (p.art == null) p.art = ui.Picture(layer,name,0,0,1,1);
+            if (p.source!=source)
+            {
+                if (p.art)
+                {
+                    p.art.enabled=false;
+                    stock[p.source].Push(p.art);
+                }
+                if (!stock.TryGetValue(source,out var available))
+                    stock.Add(source,available=new Stack<RawImage>());
+                p.source=source;
+                p.art=available.Count>0 ? available.Pop() : Object.Instantiate(source,layer,false);
+            }
             p.art.enabled=true;
-            p.art.texture=ui.Texture(name);
             p.pos=pos;
             p.speed=velocity;
             p.life=life;
@@ -76,19 +90,21 @@ namespace FerryPop
             }
         }
         public void Twinkle(float x,float y) =>
-            Emit("Spark",new Vector2(x,y),new Vector2(0,-18),Color.white,.62f,22,-22,0,90);
+            Emit(hud.sparkle,new Vector2(x,y),new Vector2(0,-18),Color.white,.62f,22,-22,0,90);
         public void Trail(Vector2 pos, Color color) =>
-            Emit("Dot",pos,new Vector2(Random.Range(-24,24),72),color,.19f,24,-23);
+            Emit(hud.puff,pos,new Vector2(Random.Range(-24,24),72),color,.19f,24,-23);
         public void Ring(Vector2 pos, Color color, float size=128) =>
-            Emit("Wave",pos,Vector2.zero,color,.32f,24,size);
+            Emit(hud.ripple,pos,Vector2.zero,color,.32f,24,size);
         public void Pop(Vector2 pos, Color color)
         {
             Ring(pos,Color.white,155);
+            Emit(hud.flare,pos,Vector2.zero,color,.26f,226,-180);
+            Emit(hud.flare,pos,Vector2.zero,Color.white,.17f,154,-118);
             for (int i=0;i<15;i++)
             {
                 float a=2*Mathf.PI*i/15;
                 var v=new Vector2(Mathf.Cos(a), Mathf.Sin(a))*Random.Range(155,420);
-                Emit(i%3==0?"Dot":"Spark",pos,v,i%3==0?color:i%2==0?Gold:Color.white,
+                Emit(i%3==0?hud.puff:hud.sparkle,pos,v,i%3==0?color:i%2==0?Gold:Color.white,
                     Random.Range(.32f,.64f),Random.Range(18,46),-16,350,Random.Range(-250,250));
             }
         }
@@ -99,7 +115,7 @@ namespace FerryPop
             {
                 int side=i%2;
                 var v=new Vector2((1-2*side)*Random.Range(30,605),Random.Range(-1440,-860));
-                Emit(i%6==0?"Star":i%3==0?"Dot":"Spark",new Vector2(900*side,789),
+                Emit(i%6==0?hud.confetti:i%3==0?hud.sparkle:hud.streamer,new Vector2(900*side,789),
                     v,Candy[i%Candy.Length],Random.Range(.95f,1.68f),Random.Range(14,39),-12,1460,375);
             }
         }
