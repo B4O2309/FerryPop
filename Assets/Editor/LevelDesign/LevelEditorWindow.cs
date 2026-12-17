@@ -1,0 +1,283 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace FerryPop.Editor
+{
+    public sealed partial class LevelEditorWindow : EditorWindow
+    {
+        [SerializeField] private LevelData draft;
+        [SerializeField] private string source, original, baseline;
+        [SerializeField] private int brush;
+        [SerializeField] private List<string> past = new List<string>();
+        [SerializeField] private List<string> future = new List<string>();
+        [SerializeField] private Vector2 scroll;
+        private LevelAnalysis analysis;
+        private Puzzle preview;
+        private Move nextMove;
+        private bool playing;
+        private double nextStep;
+        private string notice;
+        private bool error;
+        private int field = -1;
+        private int Width => draft.rows[0].Length;
+        private int Height => draft.rows.Length;
+        private bool IsNew => string.IsNullOrEmpty(source);
+        private bool HasRoute => analysis?.Route != null;
+        private int Step => preview?.Turns ?? 0;
+
+        [MenuItem("Ferry Pop/Level Editor", priority = 1)]
+        public static void Open()
+        {
+            var window = GetWindow<LevelEditorWindow>();
+            window.Show();
+            window.Focus();
+        }
+
+        private void OnEnable()
+        {
+            titleContent = new GUIContent("Ferry Pop  /  Level Editor");
+            minSize = new Vector2(414, 470);
+            saveChangesMessage = "Bản thiết kế màn chưa được lưu. Bạn có muốn lưu JSON trước khi đóng?";
+            if (draft?.rows == null || draft.rows.Length == 0)
+            {
+                string first = LevelFiles.Paths().FirstOrDefault();
+                if (first == null) Begin(false);
+                else if (!TryLoad(first))
+                {
+                    string explanation = notice;
+                    Begin(false);
+                    Notify(explanation, true);
+                }
+            }
+            else MarkDirty();
+        }
+
+        private void Notify(string message, bool failed = false)
+        {
+            notice = message;
+            error = failed;
+            Repaint();
+        }
+
+        private void MarkDirty()
+        {
+            hasUnsavedChanges = JsonUtility.ToJson(draft) != baseline;
+        }
+
+        private void ChangeDocument(LevelData level, string path, string json, bool duplicate)
+        {
+            draft = level;
+            source = path;
+            original = json;
+            baseline = duplicate ? "" : JsonUtility.ToJson(level);
+            past.Clear();
+            future.Clear();
+            Changed();
+        }
+
+        private bool CanDiscard() => !hasUnsavedChanges ||
+            EditorUtility.DisplayDialog("Đổi màn", "Các thay đổi chưa lưu sẽ mất. Bỏ bản chỉnh sửa này?",
+                "Bỏ thay đổi", "Tiếp tục chỉnh");
+
+        private bool TryLoad(string path)
+        {
+            try
+            {
+                string raw = File.ReadAllText(path);
+                var level = LevelFiles.Parse(raw);
+                ChangeDocument(level, path, raw, false);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Notify($"Không mở được {Path.GetFileName(path)}. {e.Message}", true);
+                return false;
+            }
+        }
+
+        private void PickLevel(Rect button)
+        {
+            var menu = new GenericMenu();
+            foreach (string path in LevelFiles.Paths())
+            {
+                string label;
+                try
+                {
+                    var level = LevelFiles.Parse(File.ReadAllText(path));
+                    label = $"{level.id:D2}   {level.title}    ·    {Path.GetFileName(path)}";
+                }
+                catch (Exception) { label = "Lỗi dữ liệu   ·   " + Path.GetFileName(path); }
+                menu.AddItem(new GUIContent(label.Replace("/", "–")), path == source, () =>
+                {
+                    if (CanDiscard()) TryLoad(path);
+                });
+            }
+            if (menu.GetItemCount() == 0) menu.AddDisabledItem(new GUIContent("Chưa có màn"));
+            menu.DropDown(button);
+        }
+
+        private void Begin(bool duplicate)
+        {
+            if (!CanDiscard()) return;
+            var level = duplicate ? LevelFiles.Parse(JsonUtility.ToJson(draft))
+                : new LevelData { rows = Array.Empty<string>(), title = "Bến mới", tip = "" };
+            level.id = LevelFiles.NextId();
+            if (duplicate) level.title += " (bản sao)";
+            else LevelFiles.Resize(level, 5, 5);
+            ChangeDocument(level, "", "", duplicate);
+            Notify(duplicate ? "Đã nhân bản. Lưu JSON để tạo tệp mới." : "Chọn xe hoặc thùng, rồi tô lên lưới.");
+        }
+
+        // History belongs to this level only. A continuous stroke is one transaction,
+        // and undo cannot accidentally affect an open scene.
+        private void Remember(int textField = -1)
+        {
+            if (textField < 0 || field != textField)
+            {
+                if (past.Count == 100) past.RemoveAt(0);
+                past.Add(JsonUtility.ToJson(draft));
+            }
+            field = textField;
+            future.Clear();
+        }
+
+        private void Restore(List<string> from, List<string> to)
+        {
+            if (from.Count == 0) return;
+            GUI.FocusControl(null);
+            to.Add(JsonUtility.ToJson(draft));
+            draft = LevelFiles.Parse(from[from.Count - 1]);
+            from.RemoveAt(from.Count - 1);
+            Changed();
+        }
+
+        private void Changed(bool keepField = false)
+        {
+            if (!keepField) field = -1;
+            analysis = null;
+            StopPreview();
+            MarkDirty();
+            Notify(null);
+        }
+
+        private void ResizeBoard(int cols, int rows)
+        {
+            Remember();
+            LevelFiles.Resize(draft, cols, rows);
+            Changed();
+        }
+
+        private void ClearBoard()
+        {
+            Remember();
+            for (int y = 0; y < Height; y++) draft.rows[y] = new string('.', Width);
+            Changed();
+        }
+
+        private bool ValidateLevel()
+        {
+            string problem = LevelFiles.CheckShapeAndColors(draft);
+            if (problem != null) { Notify(problem, true); return false; }
+            try
+            {
+                LevelFiles.CheckIds(draft.id, source, LevelFiles.Paths());
+                analysis ??= LevelAnalysis.Analyze(draft);
+                if (!HasRoute)
+                {
+                    string reason = analysis.Status == LevelAnalysis.Outcome.Unknown
+                        ? "Đã tới giới hạn tìm kiếm. Chưa thể kết luận màn có lời giải."
+                        : "Màn vô nghiệm. Kiểm tra cửa ra, thùng hàng và thứ tự các màu.";
+                    Notify(reason, true);
+                    return false;
+                }
+                Notify($"Đã kiểm tra {analysis.Visited:N0} trạng thái. Có lời giải.");
+                return true;
+            }
+            catch (Exception e) { Notify(e.Message, true); return false; }
+        }
+
+        private bool SaveLevel()
+        {
+            if (!ValidateLevel()) return false;
+            try
+            {
+                string path = LevelFiles.Target(draft, source);
+                string written = LevelFiles.Write(path, draft, IsNew ? null : original);
+                original = written;
+                source = path;
+                baseline = JsonUtility.ToJson(draft);
+                field = -1;
+                MarkDirty();
+                AssetDatabase.ImportAsset(source, ImportAssetOptions.ForceSynchronousImport);
+                Notify("Đã lưu " + Path.GetFileName(path) + ". Mở lại Play để nạp dữ liệu mới.");
+                return true;
+            }
+            catch (Exception e) { Notify(e.Message, true); return false; }
+        }
+
+        public override void SaveChanges()
+        {
+            if (SaveLevel()) base.SaveChanges();
+            else EditorUtility.DisplayDialog("Chưa lưu được màn", notice, "Đóng");
+        }
+
+        private void PlayTest()
+        {
+            if (!ValidateLevel()) return;
+            StopPreview();
+            try { LevelPlayTest.Launch(draft); }
+            catch (Exception e) { Notify(e.Message, true); }
+        }
+
+        private void StopPreview()
+        {
+            playing = false;
+            preview = null;
+            nextMove = null;
+        }
+
+        private void ShowStep(int index, bool auto)
+        {
+            if (!HasRoute) return;
+            int step = Mathf.Clamp(index, 0, analysis.Route.Length);
+            preview = analysis.AtStep(draft, step);
+            nextMove = null;
+            if (step < analysis.Route.Length)
+                preview.Clone().TryMove(analysis.Route[step], out nextMove);
+            playing = auto && nextMove != null;
+            nextStep = EditorApplication.timeSinceStartup + .72;
+            Repaint();
+        }
+
+        private void Update()
+        {
+            if (playing && EditorApplication.timeSinceStartup >= nextStep)
+                ShowStep(Step + 1, true);
+        }
+
+        private void Shortcuts()
+        {
+            Event e = Event.current;
+            if (e.type != EventType.KeyDown || EditorGUIUtility.editingTextField) return;
+            if (e.control || e.command)
+            {
+                if (e.keyCode == KeyCode.Z && !e.shift) Restore(past, future);
+                else if (e.keyCode == KeyCode.Y || e.keyCode == KeyCode.Z && e.shift) Restore(future, past);
+                else if (e.keyCode == KeyCode.S) SaveLevel();
+                else return;
+            }
+            else if (e.keyCode == KeyCode.Escape) StopPreview();
+            else if (e.keyCode >= KeyCode.Alpha1 && e.keyCode <= KeyCode.Alpha8)
+            {
+                brush = e.keyCode - KeyCode.Alpha1;
+                StopPreview();
+            }
+            else return;
+            e.Use();
+        }
+    }
+}
