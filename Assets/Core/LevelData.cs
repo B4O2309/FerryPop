@@ -8,16 +8,21 @@ namespace FerryPop
     {
         public const string Colors = "RBYGPO";
         public const int MaxSide = 7;
+        public const int MinCapacity = 3;
+        public const int MaxCapacity = 7;
 
         public int id;
         public string title;
         public string tip;
+        public int trayCapacity = MaxCapacity;
         public string[] rows;
 
         public void Validate()
         {
             if (id < 1) throw new ArgumentException("Level id must be positive.");
             if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException($"Level {id}: missing title.");
+            if (trayCapacity < MinCapacity || trayCapacity > MaxCapacity)
+                throw new ArgumentException($"Level {id}: trayCapacity must be {MinCapacity}–{MaxCapacity}.");
             if (rows == null || rows.Length < 1 || rows.Length > MaxSide)
                 throw new ArgumentException($"Level {id}: expected 1–{MaxSide} rows.");
 

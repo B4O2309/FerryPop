@@ -14,11 +14,12 @@ namespace FerryPop
     {
         // A win removes exactly one car per move, so all winning routes are equally short.
         // A peak limit restricts the cars left waiting *after* each triple has cleared.
-        public static SolveResult Solve(Puzzle puzzle, int budget = 50000, int peakLimit = Puzzle.Capacity - 1)
+        public static SolveResult Solve(Puzzle puzzle, int budget = 50000, int peakLimit = LevelData.MaxCapacity - 1)
         {
             if (puzzle == null) throw new ArgumentNullException(nameof(puzzle));
             if (budget < 0) throw new ArgumentOutOfRangeException(nameof(budget));
-            if (peakLimit < 0 || peakLimit >= Puzzle.Capacity) throw new ArgumentOutOfRangeException(nameof(peakLimit));
+            if (peakLimit < 0 || peakLimit >= LevelData.MaxCapacity) throw new ArgumentOutOfRangeException(nameof(peakLimit));
+            peakLimit = Math.Min(peakLimit, puzzle.Capacity - 1);
 
             var p = puzzle.Clone();
             var result = new SolveResult();

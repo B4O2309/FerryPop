@@ -6,10 +6,19 @@ namespace FerryPop
 {
     public static class Catalog
     {
+        // Populate an initialized instance so a legacy file keeps the seven-berth
+        // default. An explicit zero still reaches validation as an invalid value.
+        public static LevelData FromJson(string json)
+        {
+            var level = new LevelData();
+            JsonUtility.FromJsonOverwrite(json, level);
+            return level;
+        }
+
         public static LevelData[] Load()
         {
             var levels = Resources.LoadAll<TextAsset>("Levels")
-                .Select(x => JsonUtility.FromJson<LevelData>(x.text))
+                .Select(x => FromJson(x.text))
                 .OrderBy(level => level.id).ToArray();
             if (levels.Length == 0) throw new InvalidOperationException("No levels found.");
             for (int i = 0; i < levels.Length; i++)

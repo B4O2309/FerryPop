@@ -63,7 +63,7 @@ internal static class Program
     {
         var puzzle = new Puzzle(level);
         var solution = Solver.Solve(puzzle, Budget);
-        string name = $"{level.id:00} {level.title} ({puzzle.Width}x{puzzle.Height})";
+        string name = $"{level.id:00} {level.title} ({puzzle.Width}x{puzzle.Height}, {puzzle.Capacity} berths)";
         if (solution.Moves == null)
         {
             string reason = solution.Exhausted ? "UNKNOWN (budget reached)" : "UNSOLVABLE";
@@ -73,8 +73,8 @@ internal static class Program
         RuleTests.Replay(puzzle, solution.Moves);
 
         // Test smaller limits to establish a lower bound even with optimal play.
-        int peak = 2;
-        for (; peak < Puzzle.Capacity - 1; peak++)
+        int peak = LevelData.MinCapacity - 1;
+        for (; peak < puzzle.Capacity - 1; peak++)
         {
             var constrained = Solver.Solve(puzzle, Budget, peak);
             if (constrained.Exhausted)
@@ -89,7 +89,8 @@ internal static class Program
             }
         }
 
-        Console.WriteLine($"PASS  {name}, moves {solution.Moves.Length}, min peak {peak}, visited {solution.Visited}");
+        // One berth must still be open to take the car that completes a triple.
+        Console.WriteLine($"PASS  {name}, moves {solution.Moves.Length}, min peak {peak}, min berths {peak + 1}, visited {solution.Visited}");
         Console.WriteLine("      " + string.Join(" ", solution.Moves));
         if (simulate)
         {

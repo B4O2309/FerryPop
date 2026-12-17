@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using FerryPop;
 
 internal static class RuleTests
@@ -26,6 +27,7 @@ internal static class RuleTests
     public static void Run()
     {
         CheckBoardValidation();
+        CheckCapacity();
         CheckRoads();
         CheckRoutePreview();
         CheckBlockers();
@@ -48,6 +50,51 @@ internal static class RuleTests
         Reject("...");
         Reject("RRX");
         Reject("RR");
+    }
+
+    private static void CheckCapacity()
+    {
+        var options = new JsonSerializerOptions { IncludeFields = true };
+        var level = JsonSerializer.Deserialize<LevelData>(
+            @"{""id"":1,""title"":""Legacy"",""rows"":[""BBYYGGR"",""BGYRR##""]}", options);
+        Expect(new Puzzle(level).Capacity == 7, "Legacy JSON must default to seven berths.");
+        foreach (int invalid in new[] { -1, 0, 1, 2, 8 })
+        {
+            level.trayCapacity = invalid;
+            try { level.Validate(); }
+            catch (ArgumentException) { continue; }
+            throw new InvalidOperationException($"Invalid capacity accepted: {invalid}");
+        }
+
+        // Each prefix of BBYYGGR has a blue pair. With one berth left, the next
+        // top-row car loses, while the blue directly below can clear the pair.
+        for (int capacity = 3; capacity <= 7; capacity++)
+        {
+            level.trayCapacity = capacity;
+            var p = new Puzzle(level);
+            for (int i = 0; i < capacity - 1; i++) Tap(p, i);
+            var copy = p.Clone();
+            Expect(p.Capacity == capacity && copy.Capacity == capacity, "Puzzle lost its berth count.");
+            Tap(copy, capacity - 1);
+            Expect(copy.Status == GameStatus.Lost && copy.Tray.Length == capacity, "Full tray must lose.");
+            Expect(copy.Undo() && copy.Tray == p.Tray && copy.Status == GameStatus.Playing, "Undo full tray.");
+            Expect(Tap(copy, 7).Matched && copy.Status == GameStatus.Playing && copy.Tray.Length == capacity - 3,
+                "Last-slot triple must clear before loss.");
+            Expect(copy.Undo() && copy.Tray == p.Tray && copy.CanMove(7), "Undo last-slot triple.");
+            var hint = Solver.Solve(p);
+            Expect(p.Turns == capacity - 1 && p.Tray.Length == capacity - 1, "Hint changed live tray.");
+            Replay(p, hint.Moves);
+        }
+
+        // This board needs three waiting cars plus a berth for the next one.
+        level.rows = new[] { "RRR", "BYB", "YBY" };
+        level.trayCapacity = 3;
+        var small = new Puzzle(level);
+        level.trayCapacity = 4;
+        var tooSmall = Solver.Solve(small, peakLimit: 6);
+        Expect(tooSmall.Moves == null && !tooSmall.Exhausted, "A loose peak limit must not expand a tray.");
+        var larger = new Puzzle(level);
+        Replay(larger, Solver.Solve(larger).Moves);
     }
 
     private static void CheckRoads()
@@ -145,13 +192,14 @@ internal static class RuleTests
         Replay(p, route.Moves);
     }
 
-    public static void Replay(Puzzle start, int[] route, int peak = Puzzle.Capacity - 1)
+    public static void Replay(Puzzle start, int[] route, int peak = LevelData.MaxCapacity - 1)
     {
         var p = start.Clone();
         Expect(route != null && route.Length == p.Remaining, "Solution length must equal remaining cars.");
         foreach (int index in route)
         {
             var move = Tap(p, index);
+            Expect(move.Slot >= 0 && move.Slot < p.Capacity, "Move selected an unavailable berth.");
             int[] path = move.Path;
             Expect(path[0] == index && path[^1] < p.Width, "Route must reach a top exit.");
             for (int i = 1; i < path.Length; i++)
@@ -160,7 +208,7 @@ internal static class RuleTests
                 int distance = Math.Abs(a % p.Width - b % p.Width) + Math.Abs(a / p.Width - b / p.Width);
                 Expect(distance == 1 && p[b] == '.', "Path crosses a blocked cell or skips a turn.");
             }
-            Expect(p.Tray.Length <= peak, "Route exceeds peak limit.");
+            Expect(p.Tray.Length < p.Capacity && p.Tray.Length <= peak, "Route exceeds peak limit.");
         }
         Expect(p.Status == GameStatus.Won && p.Remaining == 0 && p.Tray == "", "Route did not finish.");
     }

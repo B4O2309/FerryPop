@@ -25,7 +25,6 @@ namespace FerryPop
 
     public sealed class Puzzle
     {
-        public const int Capacity = 7;
         private const int Sea = -1, Unseen = -2;
 
         // At most 7x7 cells. A car keeps its original color until removed.
@@ -35,6 +34,7 @@ namespace FerryPop
         private readonly List<(ulong cars, string tray)> history;
         private ulong reachable;
 
+        public int Capacity { get; }
         public int Width { get; }
         public int Height => layout.Length / Width;
         public int Remaining { get; private set; }
@@ -52,6 +52,7 @@ namespace FerryPop
             if (level == null) throw new ArgumentNullException(nameof(level));
             level.Validate();
             layout = string.Concat(level.rows);
+            Capacity = level.trayCapacity;
             Width = level.rows[0].Length;
             queue = new int[layout.Length];
             parent = new int[layout.Length];
@@ -68,6 +69,7 @@ namespace FerryPop
         private Puzzle(Puzzle source)
         {
             layout = source.layout;
+            Capacity = source.Capacity;
             Width = source.Width;
             queue = new int[layout.Length];
             parent = new int[layout.Length];
@@ -219,7 +221,7 @@ namespace FerryPop
             Cars &= ~Bit(index);
             Remaining--;
 
-            // Matching on slot seven must free space before testing for a full tray.
+            // A triple in the last free berth clears before the full-tray check.
             Tray = matched ? Tray.Remove(slot - 2, 2) : Tray.Insert(slot, layout[index].ToString());
             Refresh();
         }
