@@ -108,7 +108,7 @@ namespace FerryPop
         {
             bool warning=puzzle.Tray.Length==6;
             notePanel.color=Color.white;
-            note.color=warning?Gold:Hex("ffedbb");
+            note.color=warning?Gold:Color.white;
             notePanel.gameObject.SetActive(warning || puzzle.Turns==0 || current==0 && puzzle.Turns<3);
             note.text=warning?"Còn 1 chỗ! Cần ghép bộ ba ngay.":
                 puzzle.Turns==0 && !string.IsNullOrEmpty(Level.tip)?Level.tip:
@@ -118,7 +118,7 @@ namespace FerryPop
         void Message(string text, bool warn=false)
         {
             notePanel.gameObject.SetActive(true);
-            note.color=warn?Gold:Hex("ffedbb");
+            note.color=warn?Gold:Color.white;
             note.text=text;
             messageUntil=Time.time+2.25f;
         }
@@ -129,8 +129,8 @@ namespace FerryPop
             if (time>nextShimmer && mode==ScreenMode.Play)
             {
                 nextShimmer=time+.32f;
-                fx.Twinkle(Random.value<.5f?Random.Range(13,103):Random.Range(795,884),
-                    Random.value<.5f?Random.Range(230,369):Random.Range(1360,1540));
+                fx.Twinkle(Random.value<.5f?Random.Range(22,94):Random.Range(806,878),
+                    Random.value<.5f?Random.Range(153,218):Random.Range(1350,1490));
             }
             yard.Tick(time);
             if (messageUntil>0 && time>=messageUntil) { messageUntil=0; DefaultNote(); }
@@ -185,7 +185,7 @@ namespace FerryPop
             if (!puzzle.TryMove(cell,out var move))
             {
                 sound.Play("block");
-                Message(puzzle[cell]=='#'?"Thùng hàng cố định. Hãy đi vòng.":"Xe bị chắn. Cần một đường trống lên phà.",true);
+                Message(puzzle[cell]=='#'?"Khối chắn cố định. Hãy đi vòng.":"Xe bị chắn. Cần một đường trống lên phà.",true);
                 StartCoroutine(yard.Block(cell));
                 return;
             }
@@ -227,9 +227,9 @@ namespace FerryPop
             popup.text=message;
             for (float t=0;t<1;t+=Time.deltaTime/.53f)
             {
-                Pos(popup.rectTransform,450,529-t*70);
+                Pos(popup.rectTransform,450,482-t*65);
                 Scale(popup.rectTransform,.86f+.22f*Mathf.Sin(t*Mathf.PI));
-                popup.color=new Color(1,.89f,.47f,Mathf.Clamp01(3-3*t));
+                popup.color=new Color(1,.99f,.9f,Mathf.Clamp01(3-3*t));
                 yield return null;
             }
             popup.enabled=false;
@@ -322,7 +322,7 @@ namespace FerryPop
                 yard.Depart();
                 for (int i=0;i<results.stars.Length;i++)
                     StartCoroutine(Reward(results.stars[i],i));
-                results.headline.text=last?"Hết chuyến!":"Phà rời bến!";
+                results.headline.text=last?"Hoàn thành!":"Cất cánh!";
                 results.detail.text=$"{Level.title}  ·  Đã ghép {total/3} bộ xe";
                 results.primaryText.text=last?"Chọn bến":"Màn tiếp theo";
             }

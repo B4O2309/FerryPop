@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ferry Pop • Bến Hội An</title>
+<title>Ferry Pop • Cảng Mây</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;display:grid;place-items:center;height:100vh;height:100dvh;background:radial-gradient(ellipse at 48% 30%,#176962,#0a3738 56%,#041b23);font-family:system-ui,sans-serif;color:#ffedbb}
-main{position:relative;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;box-shadow:0 0 80px #00111488}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;display:grid;place-items:center;height:100vh;height:100dvh;background:radial-gradient(ellipse at 48% 30%,#82d7fa,#6b9ee8 56%,#6476bb);font-family:system-ui,sans-serif;color:#fffdf8}
+main{position:relative;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;box-shadow:0 0 80px #27387833}
 canvas{width:100%;height:100%;display:block;outline:0;touch-action:none}
-section{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 36%,#186e65,#0a4345 66%,#031f2c);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
-section:before{content:"";width:13%;aspect-ratio:1/1.08;border-radius:48%;background:radial-gradient(ellipse at center,#fff9a6,#ffbd23 40%,#f54a15 62%,#9f110b);border:3px solid #5e2115;box-shadow:0 0 52px #ffc43482,0 -10px 0 -4px #febb43,0 10px 0 -4px #febb43;transform-origin:center -20px;animation:sway 2.5s ease-in-out infinite alternate;margin-bottom:12px}
-@keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}@media(prefers-reduced-motion:reduce){section:before{animation:none}}
-b{font-size:min(10vw,6vh);font-weight:1000;letter-spacing:-.035em;text-shadow:0 .07em #461829;transform:rotate(-4deg)}b span{color:#ffb43a}
-small{font-weight:800;letter-spacing:.2em;color:#fff3ca;margin-bottom:18px}progress{width:55%;accent-color:#ffcf32;height:18px}p{font-size:16px;font-weight:700;margin:0 8%;text-align:center}
+section{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 36%,#7adfff,#4fafff 66%,#637dde);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+section:before{content:"";width:27%;aspect-ratio:2.1;border-radius:40% 55% 45% 38%/60% 58% 50% 58%;background:radial-gradient(ellipse at 48% 24%,#fff,#fff9f7 54%,#d8dffe 95%);box-shadow:-.9em .3em 0 -.1em #eeefff,1.5em .2em 0 -.2em #fdf9f8,0 16px 25px #495cc85c;animation:float 2s ease-in-out infinite alternate;margin-bottom:10px}
+@keyframes float{from{transform:translate(-7%,0)}to{transform:translate(7%,-12%)}}@media(prefers-reduced-motion:reduce){section:before{animation:none}}
+b{font-size:min(10vw,6vh);font-weight:1000;letter-spacing:-.035em;text-shadow:0 .07em #334997;transform:rotate(-4deg)}b span{color:#ffdc62}
+small{font-weight:800;letter-spacing:.2em;color:#292f75;margin-bottom:18px}progress{width:55%;accent-color:#ffcf32;height:18px}p{font-size:16px;font-weight:700;margin:0 8%;text-align:center}
 </style>
 </head>
 <body>
 <main>
 <canvas id="unity-canvas" width="900" height="1600" tabindex="0" aria-label="Ferry Pop"></canvas>
-<section><b>FERRY <span>POP!</span></b><small>BẾN HỘI AN</small><progress max="1" value="0"></progress><p>Đang chuẩn bị chuyến phà…</p></section>
+<section><b>FERRY <span>POP!</span></b><small>CẢNG MÂY</small><progress max="1" value="0"></progress><p>Đang chuẩn bị cất cánh…</p></section>
 </main>
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>
@@ -27,7 +27,7 @@ const config = {
   dataUrl: "Build/{{{ DATA_FILENAME }}}",
   frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
   codeUrl: "Build/{{{ CODE_FILENAME }}}",
-  companyName: "Sunny Wharf", productName: "Ferry Pop", productVersion: "3.0.0",
+  companyName: "Sunny Wharf", productName: "Ferry Pop", productVersion: "4.0.0",
   devicePixelRatio: Math.max(1, Math.min(2.5, 900 / canvas.clientWidth))
 };
 createUnityInstance(canvas,config,ratio => document.querySelector("progress").value=ratio)

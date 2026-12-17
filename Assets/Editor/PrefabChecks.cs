@@ -47,6 +47,9 @@ namespace FerryPop.Editor
                 for (int j=0;j<i;j++) Require(!r.Overlaps(frames[j]),"Overlapping fleet UVs.");
             }
             Require(hud.ferry.berths.Length==Puzzle.Capacity,"Seven berths required.");
+            Require(hud.ferry.leftRotor != hud.ferry.rightRotor &&
+                    hud.ferry.leftRotor.parent==hud.ferry.transform &&
+                    hud.ferry.rightRotor.parent==hud.ferry.transform, "Separate airship rotors required.");
             Require(hud.ferry.berths.All(b=>b.parent==hud.ferry.transform),"Berths must be direct children.");
             Require(hud.dock.grid.parent==hud.dock.transform && hud.dock.exit.parent==hud.dock.transform,
                 "Grid and exit must be direct children.");
@@ -61,7 +64,7 @@ namespace FerryPop.Editor
                         "Missing script in "+go.name);
                 foreach (var text in go.GetComponentsInChildren<Text>(true)) Require(text.font,go.name+" font");
             }
-            Debug.Log("[Hoi An] PASS prefab links, palette, UI and ferry anchors.");
+            Debug.Log("[Cloud Port] PASS prefab links, car frames, rotors and ferry anchors.");
         }
     }
 }

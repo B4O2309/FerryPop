@@ -9,13 +9,13 @@ namespace FerryPop.Editor
     public sealed partial class LevelEditorWindow
     {
         private const string Tiles = LevelData.Colors + "#.";
-        private static readonly string[] Palette = { "Đỏ", "Lam", "Vàng", "Lục", "Tím", "Cam", "Thùng", "Tẩy" };
-        private static readonly Color Base = new Color32(10, 32, 37, 255);
-        private static readonly Color Panel = new Color32(18, 54, 60, 255);
-        private static readonly Color Well = new Color32(29, 77, 81, 255);
-        private static readonly Color Ink = new Color32(255, 243, 209, 255);
-        private static readonly Color Muted = new Color32(180, 208, 196, 255);
-        private static readonly Color Mint = new Color32(255, 196, 93, 255);
+        private static readonly string[] Palette = { "Đỏ", "Lam", "Vàng", "Lục", "Tím", "Cam", "Khối", "Tẩy" };
+        private static readonly Color Base = new Color32(24, 32, 68, 255);
+        private static readonly Color Panel = new Color32(41, 53, 96, 255);
+        private static readonly Color Well = new Color32(58, 76, 136, 255);
+        private static readonly Color Ink = new Color32(249, 250, 255, 255);
+        private static readonly Color Muted = new Color32(192, 213, 255, 255);
+        private static readonly Color Mint = new Color32(94, 243, 250, 255);
         private static readonly Color Gold = new Color32(255, 213, 102, 255);
         private static readonly Color Coral = new Color32(255, 149, 130, 255);
         private CarView car;

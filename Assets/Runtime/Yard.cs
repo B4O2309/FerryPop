@@ -22,14 +22,14 @@ namespace FerryPop
         readonly HarborAudio sound;
         readonly float stepX, stepY, carSize, carHeightRatio;
         readonly Vector2 origin;
-        static readonly Color Select = Hex("fff0ac");
+        static readonly Color Select = Hex("93ffff");
         static readonly Dictionary<char,Color> Paint = new Dictionary<char,Color> {
             {'R',Hex("ff4a5e")}, {'B',Hex("55caff")}, {'Y',Gold},
-            {'G',Hex("a0e533")}, {'P',Hex("e184da")}, {'O',Hex("ff9820")}
+            {'G',Hex("71f785")}, {'P',Hex("ca8cff")}, {'O',Hex("ff9832")}
         };
         float ParkWidth => vessel.parkedWidth;
         float departure=-1;
-        Vector2 Bay(int i) => home+vessel.LocalBay(i);
+        Vector2 Bay(int i) => Location(ferry)+vessel.LocalBay(i);
         void PositionParked(int index,Vector2 local) =>
             Pos(parked[index].rectTransform,local.x,local.y);
         Vector2 Cell(int i) => origin+new Vector2(i%puzzle.Width*stepX,i/puzzle.Width*stepY);
@@ -98,15 +98,17 @@ namespace FerryPop
             for (int i=0;i<cars.Length;i++)
             {
                 bool available=puzzle.CanMove(i);
-                spaces[i].SetAccess(available,puzzle[i]=='.');
+                spaces[i].SetAccess(available);
                 if (cars[i] && puzzle[i]!='.')
                     cars[i].color=available?Color.white:dim;
             }
         }
         public void Tick(float time)
         {
-            float distance=departure<0?0:Mathf.SmoothStep(0,475,(time-departure)/1.5f);
-            Pos(ferry,home.x,home.y+Mathf.Sin(time*2)*3-distance);
+            float launch=departure<0 ? 0 : Mathf.Clamp01((time-departure)/1.35f);
+            float settle=vessel.Fly(Time.deltaTime,Mathf.Clamp01(launch*4));
+            float distance=560*launch*launch - 14*Mathf.Sin(Mathf.PI*launch);
+            Pos(ferry,home.x,home.y+Mathf.Sin(time*2.25f)*4+settle-distance);
             if (halo && halo.enabled) Scale(halo.rectTransform,1.02f+.033f*Mathf.Sin(time*8));
         }
         public void Depart() => departure=Time.time;
@@ -192,7 +194,8 @@ namespace FerryPop
             rect.sizeDelta=new Vector2(ParkWidth,ParkWidth*carHeightRatio);
             Scale(rect,1);
             parked.Insert(move.Slot,car);
-            fx.Ring(target,color,100);
+            vessel.TouchDown();
+            fx.Ring(Bay(move.Slot),color,100);
             if (!move.Matched)
             {
                 sound.Play("park");

@@ -8,7 +8,7 @@ namespace FerryPop
     // All coordinates follow the portrait canvas. Positive y points down the screen.
     internal sealed class Spray
     {
-        enum Motion { Burst, Firefly, Paper, Lantern }
+        enum Motion { Burst, Glint, Cloud, Star, Ribbon, Balloon }
 
         struct Particle
         {
@@ -24,8 +24,8 @@ namespace FerryPop
         readonly RectTransform layer;
         readonly Particle[] pool = new Particle[128];
         int next;
-        static readonly Color Ivory=Hex("fff3b9"), Amber=Hex("ffb438");
-        static readonly Color[] Paper = {Ivory, Amber, Hex("ff6547"), Hex("ff9487"), Hex("ffe375")};
+        static readonly Color Sky=Hex("75edff"), Cream=Hex("fffcdd");
+        static readonly Color[] Candy = {Sky, Hex("ff6387"), Hex("ffe54e"), Hex("60ffb9"), Hex("b398ff")};
 
         public Spray(HarborHud hud)
         {
@@ -49,6 +49,7 @@ namespace FerryPop
                     stock.Add(source,available=new Stack<RawImage>());
                 p.source=source;
                 p.art=available.Count>0 ? available.Pop() : Object.Instantiate(source,layer,false);
+                p.art.raycastTarget=false;
             }
             p.art.enabled=delay<=0;
             p.pos=pos;
@@ -61,13 +62,13 @@ namespace FerryPop
             p.size=size;
             p.grow=grow;
             p.motion=motion;
-            if (source==hud.lantern) p.art.rectTransform.SetAsLastSibling();
+            if (source==hud.balloon) p.art.rectTransform.SetAsLastSibling();
             if (delay<=0) Paint(ref p);
         }
 
         static void Paint(ref Particle p)
         {
-            // Evaluate from launch time so delayed lights and their halos stay in sync.
+            // Evaluate from launch time so staggered bursts stay in sync even at low frame rates.
             float t=p.age/p.life;
             var pos=p.pos+p.speed*p.age;
             pos.y+=.5f*p.gravity*p.age*p.age;
@@ -77,20 +78,33 @@ namespace FerryPop
             float alpha=1-t*t;
             switch (p.motion)
             {
-                case Motion.Firefly:
+                case Motion.Glint:
                     alpha=Mathf.Sin(Mathf.PI*t);
-                    pos.x+=Mathf.Sin(t*Mathf.PI*2)*5;
+                    size*=.45f+.55f*alpha;
+                    width=size;
                     break;
-                case Motion.Paper:
-                    // Pieces of paper flutter and turn edge-on as they fall.
-                    pos.x+=Mathf.Sin(p.age*10)*10*t;
-                    width*=.18f+.82f*Mathf.Abs(Mathf.Cos(p.age*11));
+                case Motion.Cloud:
+                    // A small puff swells quickly, then floats apart and dissolves.
+                    size*=.45f+.7f*Mathf.SmoothStep(0,1,t*3);
+                    width=size;
+                    alpha=(1-t)*(1-t);
                     break;
-                case Motion.Lantern:
-                    float sway=Mathf.Sin(3.6f*p.age+p.pos.x);
+                case Motion.Star:
+                    float spring=Mathf.Cos(13*t)*Mathf.Exp(-5*t);
+                    width*=1+.36f*spring;
+                    size*=1-.43f*spring;
+                    alpha=Mathf.SmoothStep(0,1,(1-t)*2.8f);
+                    break;
+                case Motion.Ribbon:
+                    // Tumbling strips narrow as they turn edge-on.
+                    pos.x+=Mathf.Sin(p.age*11)*13*t;
+                    width*=.18f+.82f*Mathf.Abs(Mathf.Cos(p.age*10));
+                    break;
+                case Motion.Balloon:
+                    float sway=Mathf.Sin(3.1f*p.age+p.pos.x);
                     pos.x+=sway*5;
-                    angle=sway*6;
-                    alpha=Mathf.SmoothStep(0,1,t*14)*Mathf.SmoothStep(0,1,(1-t)*4);
+                    angle=sway*5;
+                    alpha=Mathf.SmoothStep(0,1,t*12)*Mathf.SmoothStep(0,1,(1-t)*5);
                     break;
             }
             var rect = p.art.rectTransform;
@@ -125,35 +139,47 @@ namespace FerryPop
         public void Twinkle(float x,float y)
         {
             var pos=new Vector2(x,y);
-            var speed=new Vector2(0,-30);
-            Emit(hud.flare,pos,speed,new Color(1,.58f,.08f,.43f),.9f,50,-10,motion:Motion.Firefly);
-            Emit(hud.sparkle,pos,speed,Ivory,.9f,19,-8,spin:70,motion:Motion.Firefly);
+            var speed=new Vector2(4,-18);
+            Emit(hud.flare,pos,speed,new Color(.65f,.92f,1,.56f),.82f,52,-8,motion:Motion.Glint);
+            Emit(hud.sparkle,pos,speed,Color.white,.82f,29,-4,spin:18,motion:Motion.Glint);
+            Emit(hud.sparkle,pos+new Vector2(14,8),speed,Cream,.47f,14,-3,motion:Motion.Glint,delay:.25f);
         }
-        public void Trail(Vector2 pos, Color color) =>
-            Emit(hud.puff,pos,new Vector2(Random.Range(-28,28),66),Color.Lerp(color,Ivory,.3f),.19f,21,-20);
+        public void Trail(Vector2 pos, Color color)
+        {
+            var mist=Color.Lerp(color,Color.white,.64f);
+            mist.a=.79f;
+            Emit(hud.puff,pos,new Vector2(Random.Range(-85,85),92),mist,.24f,23,7,motion:Motion.Cloud);
+        }
         public void Ring(Vector2 pos, Color color, float size=128) =>
-            Emit(hud.ripple,pos,Vector2.zero,color,.32f,24,size);
+            Emit(hud.ripple,pos,Vector2.zero,color,.31f,24,size);
         public void Pop(Vector2 pos, Color color, int streak=0)
         {
-            // Each note of the triple opens a fan. Higher combos add a second
-            // delayed ripple and more petals without extending the turn.
+            // One star per note of the chord. Later combos add a second ring and
+            // more glints without changing the three arrival times.
             int combo=Mathf.Clamp(streak,0,3);
-            Ring(pos,Ivory,135+combo*10);
-            Emit(hud.flare,pos,Vector2.zero,color,.26f,210,-174);
-            Emit(hud.flare,pos,Vector2.zero,Ivory,.16f,140,-116);
+            Ring(pos,Color.white,128+combo*10);
+            Emit(hud.flare,pos,Vector2.zero,color,.25f,202,-152);
+            Emit(hud.flare,pos,Vector2.zero,Color.white,.16f,134,-108);
             if (combo>0)
-                Emit(hud.ripple,pos,Vector2.zero,Amber,.26f,20,106,delay:.09f);
-            int count=9+2*combo;
+                Emit(hud.ripple,pos,Vector2.zero,Sky,.26f,24,145,delay:.075f);
+            for (int i=-1;i<=1;i++)
+            {
+                var drift=new Vector2(i*122,35+58*Mathf.Abs(i));
+                Emit(hud.puff,pos,drift,Color.Lerp(color,Color.white,.84f),.32f,44,10,motion:Motion.Cloud);
+            }
+            int count=6+2*combo;
             for (int i=0;i<count;i++)
             {
-                float a=Mathf.Lerp(-1.73f,1.73f,(float)i/(count-1));
-                var v=new Vector2(Mathf.Sin(a),-Mathf.Cos(a))*Random.Range(205,370+combo*25);
+                float a=Mathf.Lerp(-1.67f,1.67f,(float)i/(count-1));
+                var v=new Vector2(Mathf.Sin(a),-Mathf.Cos(a))*Random.Range(215,350+combo*24);
                 if (i%2==0)
-                    Emit(hud.sparkle,pos,v,i%4==0?Ivory:Amber,.48f,Random.Range(22,37),-18,440,145);
+                    Emit(hud.sparkle,pos,v,i%4==0?Color.white:Gold,.48f,Random.Range(24,39),-16,440,145);
                 else
-                    Emit(hud.streamer,pos,v,Color.Lerp(color,Ivory,.17f),.58f,36,-13,560,
-                         Random.Range(-310,310),Motion.Paper);
+                    Emit(hud.streamer,pos,v,color,.52f,36,-11,470,Random.Range(-310,310),Motion.Ribbon);
             }
+            var hop=new Vector2(Random.Range(-54,54),-448-26*combo);
+            Emit(hud.confetti,pos,hop,Color.white,.54f,51+combo*4,-18,1200,Random.Range(-95,95),
+                 Motion.Star,.035f);
         }
 
         public void Celebrate()
@@ -162,27 +188,25 @@ namespace FerryPop
             for (int i=0;i<54;i++)
             {
                 int side=i%2;
-                var v=new Vector2((1-2*side)*Random.Range(60,310),Random.Range(-1370,-1110));
-                bool paper=i%3!=0;
-                var art=paper?hud.streamer:(i%6==0?hud.confetti:hud.sparkle);
-                Emit(art,new Vector2(900*side,660),
-                     v,paper?Paper[i%Paper.Length]:Ivory,Random.Range(1.12f,1.65f),Random.Range(18,39),
-                     -12,1490,Random.Range(-380,380),paper?Motion.Paper:Motion.Burst,i%9*.025f);
+                var v=new Vector2((1-2*side)*Random.Range(88,355),Random.Range(-1270,-1040));
+                bool ribbon=i%3!=0, star=i%6==0;
+                var art=ribbon?hud.streamer:(star?hud.confetti:hud.sparkle);
+                var motion=ribbon?Motion.Ribbon:(star?Motion.Star:Motion.Glint);
+                Emit(art,new Vector2(900*side,580),v,ribbon?Candy[i%Candy.Length]:Color.white,
+                     Random.Range(1.09f,1.38f),star?51:Random.Range(20,42),-9,1490,
+                     Random.Range(-310,310),motion,i%9*.026f);
             }
 
-            // The two narrow channels outside the result card leave all actions readable.
-            if (!hud.lantern) return;
+            // Balloons stay in the two 75-unit margins beside the result card.
+            if (!hud.balloon) return;
             for (int i=0;i<6;i++)
             {
                 int wave=i/2;
-                var pos=new Vector2(i%2==0?37.5f:862.5f,1180+wave*46);
-                var speed=new Vector2(0,-450+wave*26);
-                float delay=wave*.54f+i%2*.15f;
-                float size=wave==1?57:48;
-                Emit(hud.flare,pos,speed,new Color(1,.52f,.08f,.65f),2.55f,size*2,-10,
-                     -45,motion:Motion.Lantern,delay:delay);
-                Emit(hud.lantern,pos,speed,Color.white,2.55f,size,-5,
-                     -45,motion:Motion.Lantern,delay:delay);
+                var pos=new Vector2(i%2==0?37.5f:862.5f,1200+wave*38);
+                var speed=new Vector2(0,-393+wave*14);
+                float delay=wave*.51f+i%2*.17f;
+                float size=wave==1?46:56;
+                Emit(hud.balloon,pos,speed,Color.white,2.85f,size,-6,-36,motion:Motion.Balloon,delay:delay);
             }
         }
     }

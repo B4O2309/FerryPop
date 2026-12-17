@@ -9,9 +9,8 @@ namespace FerryPop
         public Texture2D available;
         public Texture2D inactive;
         public RawImage hint;
-        public void SetAccess(bool open, bool empty)
+        public void SetAccess(bool open)
         {
-            pad.enabled = open || empty;
             pad.texture = open ? available : inactive;
             hint.enabled = false;
         }

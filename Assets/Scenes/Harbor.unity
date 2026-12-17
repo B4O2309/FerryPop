@@ -155,7 +155,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.03529412, g: 0.21176471, b: 0.21568628, a: 1}
+  m_BackGroundColor: {r: 0.53333336, g: 0.76862746, b: 0.98039216, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -240,7 +240,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b767817289329044a8a4d938207bd9d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FerryPop.HarborGame
-  hud: {fileID: 1318401318}
+  hud: {fileID: 1519268279}
 --- !u!4 &1044656009
 Transform:
   m_ObjectHideFlags: 0
@@ -256,7 +256,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1318401317
+--- !u!1001 &1519268278
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -353,10 +353,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: facbbb098d5b5e84eaa9e19d1d960cbf, type: 3}
---- !u!114 &1318401318 stripped
+--- !u!114 &1519268279 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6518993819628330571, guid: facbbb098d5b5e84eaa9e19d1d960cbf, type: 3}
-  m_PrefabInstance: {fileID: 1318401317}
+  m_PrefabInstance: {fileID: 1519268278}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -370,4 +370,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 505946473}
   - {fileID: 1044656009}
-  - {fileID: 1318401317}
+  - {fileID: 1519268278}

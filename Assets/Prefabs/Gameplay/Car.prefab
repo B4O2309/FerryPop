@@ -70,10 +70,10 @@ MonoBehaviour:
   m_Texture: {fileID: 2800000, guid: 316b1a7a30bc4879bf0a3dc788648a2f, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.036458332
-    y: 0.5292969
-    width: 0.2825521
-    height: 0.46289062
+    x: 0.071614586
+    y: 0.5488281
+    width: 0.26171875
+    height: 0.42578125
 --- !u!114 &6556162597460824273
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -88,36 +88,36 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FerryPop.CarView
   frames:
   - serializedVersion: 2
-    x: 0.036458332
-    y: 0.5292969
-    width: 0.2825521
-    height: 0.46289062
+    x: 0.071614586
+    y: 0.5488281
+    width: 0.26171875
+    height: 0.42578125
   - serializedVersion: 2
-    x: 0.35677084
-    y: 0.5292969
-    width: 0.2825521
-    height: 0.46289062
+    x: 0.36914062
+    y: 0.5488281
+    width: 0.26171875
+    height: 0.42578125
   - serializedVersion: 2
-    x: 0.6770833
-    y: 0.5292969
-    width: 0.2825521
-    height: 0.46289062
+    x: 0.6666667
+    y: 0.5488281
+    width: 0.26171875
+    height: 0.42578125
   - serializedVersion: 2
-    x: 0.036458332
-    y: 0.029296875
-    width: 0.2825521
-    height: 0.46289062
+    x: 0.071614586
+    y: 0.06640625
+    width: 0.26171875
+    height: 0.42578125
   - serializedVersion: 2
-    x: 0.35677084
-    y: 0.029296875
-    width: 0.2825521
-    height: 0.46289062
+    x: 0.36914062
+    y: 0.06640625
+    width: 0.26171875
+    height: 0.42578125
   - serializedVersion: 2
-    x: 0.6770833
-    y: 0.029296875
-    width: 0.2825521
-    height: 0.46289062
-  blockedTint: {r: 0.93333334, g: 0.92156863, b: 0.93333334, a: 1}
+    x: 0.6666667
+    y: 0.06640625
+    width: 0.26171875
+    height: 0.42578125
+  blockedTint: {r: 0.9490196, g: 0.95686275, b: 0.99607843, a: 1}
   heightRatio: 1.07
 --- !u!114 &1059429008257090997
 MonoBehaviour:
@@ -131,6 +131,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.047058824, g: 0.03529412, b: 0.08235294, a: 0.627451}
-  m_EffectDistance: {x: 1, y: -5}
+  m_EffectColor: {r: 0.11372549, g: 0.1254902, b: 0.36078432, a: 0.5372549}
+  m_EffectDistance: {x: 1, y: -4}
   m_UseGraphicAlpha: 1

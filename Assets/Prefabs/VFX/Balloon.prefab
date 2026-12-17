@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5746177962709747197}
   - component: {fileID: 4343833778634835999}
   m_Layer: 0
-  m_Name: Lantern
+  m_Name: Balloon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
