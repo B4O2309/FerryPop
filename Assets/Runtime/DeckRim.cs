@@ -26,9 +26,7 @@ namespace FerryPop
             float Lip(float cell, int extra) => 7 + cell * (edge.thickness + extra) * .01f;
             // Let the lip meet the original inflated hull. The inset itself
             // is always measured from the playable edge, never from the art.
-            bool garden = puzzle.Width <= 4 && puzzle.Height <= 4;
-            float rail = garden ? 148 : 52;
-            float stern = garden ? (puzzle.Height == 4 ? 1145 : 1125) : 1300;
+            const float rail = 52, stern = 1300;
             float Join(float nominal, float gap) => Clamp(gap, nominal, nominal + 85);
             float left = Join(Lip(step.x, edge.left), start.x - rail);
             float right = Join(Lip(step.x, edge.right), 900 - rail - start.x - puzzle.Width * step.x);
@@ -152,7 +150,32 @@ namespace FerryPop
                 pixels[i] = result;
             }
 
-            // Brass fasteners at end caps and outer elbows only.
+            // Match the brass fasteners already moulded into the hull. Only
+            // wide rails have a flat face clear of the bevel and the red bands.
+            float endX = start.x + cell.x*puzzle.Width;
+            float endY = start.y + cell.y*puzzle.Height;
+            float radius = Min(12 * Density, unit * .09f);
+            void RailStuds(float outer, float inner)
+            {
+                if (Abs(inner - outer) < Max(unit * .62f, 8 * radius)) return;
+                float x = (outer + inner) * .5f;
+                float inset = unit * .38f;
+                if (bandY - start.y > inset + 30 * Density + 2 * radius)
+                    Stud(pixels, w, x, start.y + inset, radius);
+                if (endY - bandY > inset + 30 * Density + 2 * radius)
+                    Stud(pixels, w, x, endY - inset, radius);
+            }
+            RailStuds(Padding, start.x);
+            RailStuds(w - Padding, endX);
+            if (h - Padding - endY >= Max(unit * .62f, 8 * radius) &&
+                endX - start.x >= 2 * unit && endY > bandY + 30 * Density)
+            {
+                float y = (h - Padding + endY) * .5f;
+                Stud(pixels, w, start.x + cell.x * .5f, y, radius);
+                Stud(pixels, w, endX - cell.x * .5f, y, radius);
+            }
+
+            // End caps and outer elbows of painted sections.
             bool Painted(int x,int y) => x >= 0 && y >= 0 && x < puzzle.Width &&
                 y < puzzle.Height && puzzle.IsBorder(y*puzzle.Width+x);
             for (int y=0; y<puzzle.Height; y++)

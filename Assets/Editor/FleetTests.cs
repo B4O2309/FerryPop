@@ -24,6 +24,7 @@ namespace FerryPop.Editor
             {
                 foreach (var level in levels)
                 {
+                    if (level.border != null && level.border.Active) CheckPerimeter(hud, level, scene);
                     var sample = Catalog.FromJson(JsonUtility.ToJson(level));
                     for (int n = LevelData.MinCapacity; n <= LevelData.MaxCapacity; n++)
                     {
@@ -77,8 +78,8 @@ namespace FerryPop.Editor
             Vector2 cell = Vector2.Min(dock.maxCell,
                 new Vector2(dock.grid.sizeDelta.x / puzzle.Width, dock.grid.sizeDelta.y / puzzle.Height));
             Vector2 size = hud.car.SizeFor(cell, ferry);
-            bool garden = puzzle.Width <= 4 && puzzle.Height <= 4;
-            Check((ferry.hull.texture == ferry.garden) == garden, "Deck does not fit board dimensions.");
+            Check(ferry.hull.texture == hud.ferry.hull.texture && ferry.hull.texture.name == "Airship",
+                $"Level {level.id} changed the shared hull.");
             Check(Mathf.Abs(ferry.LocalBay(0).x + ferry.LocalBay(puzzle.Capacity-1).x) < .01f,
                 "Active berths are not centred.");
             Check(size.x > 0 && size.y > 0 && size.x <= cell.x && size.y <= cell.y,
@@ -127,6 +128,16 @@ namespace FerryPop.Editor
             var edge = level.border;
             Check(Mathf.Abs((center.x-450)/cell.x - (edge.left-edge.right)*.005f) < .001f,
                 "Left and right margins shifted the board incorrectly.");
+            var initial = hud.dock.grid;
+            float y0 = -((RectTransform)hud.dock.transform).anchoredPosition.y - initial.anchoredPosition.y;
+            Check(Mathf.Abs((center.y-y0)/cell.y - (edge.top-edge.bottom)*.005f) < .001f,
+                "Top and bottom margins shifted the board incorrectly.");
+            var extent = Vector2.Scale(cell, new Vector2(
+                puzzle.Width + (2*edge.thickness + edge.left + edge.right)*.01f,
+                puzzle.Height + (2*edge.thickness + edge.top + edge.bottom)*.01f));
+            var envelope = Vector2.Min(initial.sizeDelta, Vector2.Scale(hud.dock.maxCell,
+                new Vector2(puzzle.Width, puzzle.Height)));
+            Check(Vector2.Distance(extent, envelope) < .01f, "Insets changed the outer deck dimensions.");
             for (int i = 0; i < level.rows.Length*puzzle.Width; i++)
             {
                 int x = i % puzzle.Width, y = i / puzzle.Width;

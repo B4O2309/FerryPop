@@ -28,7 +28,6 @@ namespace FerryPop
         readonly float stepX, stepY;
         readonly Vector2 carSize;
         readonly Vector2 origin;
-        public float NoteOffset { get; }
         static readonly Color Select = Hex("93ffff");
         static readonly Dictionary<char,Color> Paint = new Dictionary<char,Color> {
             {'R',Hex("ff4a5e")}, {'B',Hex("55caff")}, {'Y',Gold},
@@ -59,7 +58,6 @@ namespace FerryPop
             var dock=Object.Instantiate(hud.dock,layer,false);
             var center=Location((RectTransform)dock.transform);
             var cell=dock.Arrange(puzzle,vessel);
-            NoteOffset=dock.NoteOffset;
             stepX=cell.x;
             stepY=cell.y;
             step=Mathf.Min(stepX,stepY);
@@ -67,7 +65,7 @@ namespace FerryPop
             badgeFont=hud.heading.font;
             carSize=hud.car.SizeFor(new Vector2(stepX,stepY),vessel);
             origin=center+Location(dock.grid)-new Vector2(stepX*(puzzle.Width-1)/2,stepY*(puzzle.Height-1)/2);
-            // On short boards keep turns near the bays, above the curved garden rim.
+            // Keep the shared turning lane between the rim and the active berths.
             float bayY=Bay(0).y;
             exitY=Mathf.Max(center.y+Location(dock.exit).y,
                 Mathf.Min((origin.y+bayY)*.5f,bayY+carSize.y+4));

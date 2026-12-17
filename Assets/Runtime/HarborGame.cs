@@ -25,7 +25,6 @@ namespace FerryPop
         Text heading, count, note, popup;
         RawImage progress, notePanel;
         float progressWidth;
-        Vector2 notePosition;
         RawImage speaker;
         float messageUntil, nextShimmer, lastMatch;
         bool animating;
@@ -53,7 +52,6 @@ namespace FerryPop
             popup=hud.toast;
             progress=hud.progress;
             notePanel=hud.notePanel;
-            notePosition=notePanel.rectTransform.anchoredPosition;
             progressWidth=progress.rectTransform.sizeDelta.x;
             fx=new Spray(hud);
             Load(0);
@@ -94,7 +92,6 @@ namespace FerryPop
             if (world) Destroy(world.gameObject);
             world=Group(surface,"Level "+Level.id);
             yard=new Yard(hud,puzzle,world,fx,sound,deckRim);
-            notePanel.rectTransform.anchoredPosition=notePosition+Vector2.down*yard.NoteOffset;
             heading.text=testing?$"Thử {Level.id}":$"Màn {Level.id}";
             messageUntil=streak=0;
             popup.enabled=false;

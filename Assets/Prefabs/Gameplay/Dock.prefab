@@ -53,9 +53,7 @@ MonoBehaviour:
   grid: {fileID: 8617871277841621237}
   exit: {fileID: 1231957169843932506}
   turnRadius: 0.44
-  maxCell: {x: 136, y: 133}
-  gardenGrid: {x: 512, y: 540}
-  gardenMaxCell: {x: 160, y: 168}
+  maxCell: {x: 250, y: 250}
 --- !u!1 &4024912766716543030
 GameObject:
   m_ObjectHideFlags: 0

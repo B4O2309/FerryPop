@@ -715,7 +715,6 @@ MonoBehaviour:
   - {fileID: 3129370621136602877}
   - {fileID: 9036067948254343223}
   hull: {fileID: 4987221308097893369}
-  garden: {fileID: 2800000, guid: 351ddcebd95945b1bb8a8ef36ecf6151, type: 3}
   maxBerthScale: 1.3
   leftRotor: {fileID: 5996495788823257624}
   rightRotor: {fileID: 3522258222300073804}

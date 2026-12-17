@@ -47,7 +47,6 @@ namespace FerryPop.Editor
                 for (int j=0;j<i;j++) Require(!r.Overlaps(frames[j]),"Overlapping fleet UVs.");
             }
             Require(hud.ferry.berths.Length==LevelData.MaxCapacity,"Missing berth anchor.");
-            Require(hud.ferry.garden.name=="Garden","Missing compact garden artwork.");
             var hull=hud.ferry.transform.Find("Hull");
             Require(hull && hull.GetComponent<RawImage>()==hud.ferry.hull && hud.ferry.hull.texture &&
                 hull.GetComponent<RawImage>().texture.name=="Airship","Missing airship deck.");
