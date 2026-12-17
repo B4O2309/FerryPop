@@ -1,8 +1,8 @@
-# Ferry Pop! · Cảng Mây 5.1
+# Ferry Pop! · Cảng Mây 5.2
 
-**Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe** · [Hai cửa trên boong](Docs/Boarding.png) · [Thứ tự mở lối](Docs/Blockers.png) · [Xe bo cua](Docs/Corner.png)
+**Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe** · [Vườn Mây](Docs/Garden.png) · [Hai cửa trên boong](Docs/Boarding.png) · [Thứ tự mở lối](Docs/Blockers.png) · [Xe bo cua](Docs/Corner.png)
 
-Mở `FerryPop.html` bằng Chrome hoặc Edge trên máy tính. Trong Unity, mở [Harbor.unity](Assets/Scenes/Harbor.unity), chọn khung dọc 9:16 và nhấn **Play**. Chạm xe có đường trống lên phà. Ba xe cùng màu tự rời phà. Nếu cả 7 chỗ vẫn đầy sau khi xét bộ ba, bạn thua. Dọn hết xe để thắng.
+Mở `FerryPop.html` bằng Chrome hoặc Edge trên máy tính. Trong Unity, mở [Harbor.unity](Assets/Scenes/Harbor.unity), chọn khung dọc 9:16 và nhấn **Play**. Chạm xe có đường trống lên phà. Ba xe cùng màu tự rời phà. Nếu phà vẫn đầy sau khi xét bộ ba, bạn thua. Dọn hết xe để thắng.
 
 ### 1. Vì sao chọn Car Match?
 
@@ -10,7 +10,7 @@ Một lần chạm giải quyết hai việc. Nó mở đường cho xe phía sa
 
 ### 2. Đã làm được gì, còn thiếu gì?
 
-Có 5 màn JSON, thắng, thua, chơi lại, hoàn tác, gợi ý theo lời giải và chọn màn ở góc trái. Các cụm đệm và khoang máy chia lối ngay trên boong. Giữ xe để xem [vệt mây qua ô trống](Docs/OrangeTurn.png), thả trên xe để đi hoặc kéo ra ngoài để hủy. Mọi cửa đều dẫn tới hàng đỗ chung. Xe quay đầu theo lối ra, bo cua rồi tự đỗ cạnh xe cùng màu. Xe trên lưới và trên phà có cùng kích thước. Chạm xe bị chắn để xem thứ tự dời các xe cản đường. Sáu ký hiệu trên nóc giúp phân biệt màu xe. Mỗi bộ ba bật thành ba ngôi sao theo nhịp nhạc. Khi thắng, phà cất cánh và khinh khí cầu bay lên. Trong Unity, có thể vẽ vật cản bằng cọ một ô, thanh, đảo, chữ L hoặc U, xoay mẫu, kiểm tra luật, xem từng nước giải và chơi thử trước khi lưu.
+Hai màn đầu có [boong Vườn Mây](Docs/Garden.png) với 5 chỗ, màn 3 có 6 chỗ và hai màn cuối có 7 chỗ. Có 5 màn JSON, thắng, thua, chơi lại, hoàn tác, gợi ý theo lời giải và chọn màn ở góc trái. Các cụm đệm và khoang máy chia lối ngay trên boong. Giữ xe để xem [vệt mây qua ô trống](Docs/OrangeTurn.png), thả trên xe để đi hoặc kéo ra ngoài để hủy. Mọi cửa đều dẫn tới hàng đỗ chung. Xe quay đầu theo lối ra, bo cua rồi tự đỗ cạnh xe cùng màu. Xe trên lưới và trên phà có cùng kích thước. Chạm xe bị chắn để xem thứ tự dời các xe cản đường. Sáu ký hiệu trên nóc giúp phân biệt màu xe. Mỗi bộ ba bật thành ba ngôi sao theo nhịp nhạc. Khi thắng, phà cất cánh và khinh khí cầu bay lên. Trong Unity, có thể chỉnh từ 3 đến 7 chỗ cho từng màn, vẽ vật cản bằng cọ một ô, thanh, đảo, chữ L hoặc U, xoay mẫu, kiểm tra luật, xem từng nước giải và chơi thử trước khi lưu.
 
 Phiên bản này chỉ có lối ra ở mép trên. Chưa có đường hầm hay thang máy. Đã thử bản web trong Chrome trên máy tính. Chưa đo hiệu năng trên điện thoại thật hoặc thử với người chơi mới.
 
@@ -21,7 +21,8 @@ Phiên bản này chỉ có lối ra ở mép trên. Chưa có đường hầm h
 | Màn | 1 | 2 | 3 | 4 | 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Số xe | 9 | 15 | 21 | 30 | 39 |
-| Số xe chờ ít nhất lúc đông nhất, sau khi ghép | 2 | 3 | 4 | 5 | 6 |
+| Số chỗ trên phà | 5 | 5 | 6 | 7 | 7 |
+| Số chỗ tối thiểu để có lời giải | 3 | 4 | 5 | 6 | 7 |
 
 ### 4. Nếu có thêm một tuần?
 

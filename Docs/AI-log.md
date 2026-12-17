@@ -4,8 +4,8 @@ Người làm bài chọn Car Match, Unity, yêu cầu giữ nguyên năm màn c
 
 | Việc | Công cụ | AI làm gì | Vấn đề và cách kiểm tra |
 | --- | --- | --- | --- |
-| Chỗ cuối | Codex, C# | Viết luật đưa xe lên phà và xóa bộ ba. | Phải xét bộ ba trước khi báo thua. Từ 6 xe chờ, thử hai lựa chọn ở lượt 7. Ghép được thì còn 4 xe, chọn sai thì thua. |
-| Độ khó | Codex, .NET | Tìm đường thắng với số chỗ chờ giới hạn. | Bản đầu cần 3, 3, 3, 3, 4 chỗ. Đổi cửa ra và vị trí xe để đạt dãy 2, 3, 4, 5, 6. Chạy lại sau khi đổi giao diện, kết quả giữ nguyên. |
+| Chỗ cuối | Codex, C# | Xét ghép bộ trước khi báo thua. | Đổi số chỗ theo từng màn khiến mốc cảnh báo cũ không còn đúng. Thử phà 5, 6 và 7 chỗ, mỗi lần chọn sai ở ô cuối rồi hoàn tác và ghép đúng. |
+| Độ khó | Codex, .NET | Thử 3–7 chỗ cho từng màn. | Giảm số chỗ có thể khiến màn vô nghiệm. Chạy 25 tổ hợp, tìm được mức tối thiểu 3, 4, 5, 6, 7. Giữ 5, 5, 6, 7, 7 để có chỗ dự phòng ở bốn màn đầu. |
 | Kiểm màn | Codex, Unity | Đưa bộ giải vào trình vẽ màn. | Đủ bộ ba vẫn có thể vô nghiệm. Thử hàng thùng ### chắn hàng xe RRR. Phân biệt bị chặn với trường hợp hết lượt tìm kiếm. |
 | Lưu JSON | Codex, Unity | Thử lưu lại một màn tạm. | Unity hai lần báo lỗi thay tệp. Thêm tối đa ba lần thử lại, đọc lại tệp mỗi lần. Kiểm tra lưu thành công và vẫn chặn ghi đè khi nội dung đã đổi. |
 | Chơi thử | Codex, Unity | Chạy bản nháp trong scene Harbor. | Bàn vẽ phóng to che mất game. Chuyển sang Game View khi Play. Thử lại màn 5 và xác nhận khi dừng, bàn vẽ hiện lại. |
@@ -18,6 +18,6 @@ Người làm bài chọn Car Match, Unity, yêu cầu giữ nguyên năm màn c
 | Bo cua | Codex, C# | Bo góc và xoay xe theo hướng chạy. | Hai góc gần nhau dễ làm xe giật. Giới hạn bán kính theo đoạn ngắn hơn, kiểm tra góc sát chỗ đỗ và điểm cuối hành trình. |
 | Thứ tự xe | Codex, C# | Tìm một cách dời ít xe nhất để mở lối. | Số thứ tự chỉ giúp dọn đường. Phà vẫn có thể đầy. Thử xe bị chặn, giữ xem trước, kéo ra để hủy và kiểm tra bàn không đổi. |
 | Hướng và cỡ xe | ImageGen, Unity | Đặt đèn pha ở đầu ảnh và dùng chung cỡ xe. | Xe trông như chạy lùi và nhỏ đi khi đỗ. Dựng lại sáu hình, xoay theo hướng chạy và đo xe trên lưới, trên phà, sau hoàn tác. |
-| Giữ luật | Codex, Git | So sánh mã và phát lại lời giải trên WebGL. | Giữ nguyên luật và 5 JSON khi đổi boong và cách xe rẽ. Bản HTML báo thắng sau 9, 15, 21, 30 và 39 lượt, tổng cộng 114 xe. |
+| Vườn Mây | ImageGen, Unity | Thu boong nhỏ, căn lại hàng đỗ. | Hai màn đầu trống trải. Dùng vườn cây ở rìa, tăng cỡ xe 30% cả trên lưới và trên phà. Đo lại kích thước sau khi đỗ. |
 
 Xem [các bước thử](QA.md), [hướng dẫn trình vẽ màn](LevelEditor.md), [prompt mỹ thuật](Art.md) và [số liệu âm thanh](Audio.md).

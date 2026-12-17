@@ -1,12 +1,13 @@
-# Mỹ thuật · Cảng Mây 5.1
+# Mỹ thuật · Cảng Mây 5.2
 
 [Phác thảo Hai lối](Concept-Deck.png) · [Bản chơi WebGL](CloudPort.png) · [Khoang dọc ở màn 4](Tower.png) · [Khoang ngang ở màn 5](Boarding.png) · [Tài nguyên trong Unity](../Assets/Resources/Art/Harbor)
 
-Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống giữa các xe và vật cản tạo thành lối đi. Mặt boong tím nhạt chạy liền đến hàng bảy chỗ đỗ dưới buồng lái. Xe có thể ra từ bất kỳ cửa nào còn thông. Khi người chơi giữ xe, vệt mây chỉ dẫn tới khoảng trống chung trước hàng đỗ. Trò chơi tự xếp xe cùng màu cạnh nhau khi xe lên phà.
+Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống giữa các xe và vật cản tạo thành lối đi. Mặt boong tím nhạt chạy liền đến hàng chỗ đỗ dưới buồng lái. Xe có thể ra từ bất kỳ cửa nào còn thông. Khi người chơi giữ xe, vệt mây chỉ dẫn tới khoảng trống chung trước hàng đỗ. Trò chơi tự xếp xe cùng màu cạnh nhau khi xe lên phà.
 
 ## Dựng phà trong Unity
 
-- **Sky** giữ mây và đảo nổi ở rìa màn hình. **Airship** ghép buồng lái, thân phà và sàn thành một hình duy nhất. `Ferry.prefab` đặt riêng bảy chỗ đỗ và hai cánh quạt. Khi phà cất cánh, tốc độ quay tăng từ 155 lên 630 độ mỗi giây.
+- **Sky** giữ mây và đảo nổi ở rìa màn hình. **Airship** ghép buồng lái, thân phà và sàn thành một hình duy nhất. `Ferry.prefab` căn giữa 3–7 chỗ đỗ, đặt hai cánh quạt riêng. Khi phà cất cánh, tốc độ quay tăng từ 155 lên 630 độ mỗi giây.
+- **[Garden](../Assets/Resources/Art/Harbor/Garden.png)** là thân phà Vườn Mây do ImageGen tạo cho [các màn nhỏ](Garden.png). Vườn cây, hoa và cối xay gió lấp phần rìa. Mặt sàn để trống, không vẽ sẵn xe, ô đỗ hoặc đường đi. Hàng đỗ, cánh quạt và xe vẫn là đối tượng riêng trong Unity. Khi một chiều của lưới vượt 4 ô, trò chơi chuyển sang boong rộng **Airship**.
 - `Dock.prefab` xác định vùng đặt xe, vật cản và lối ra. [DeckPath](../Assets/Runtime/DeckPath.cs) bo góc theo các điểm trên đường đi hợp lệ của xe. [Yard](../Assets/Runtime/Yard.cs) cập nhật vị trí và góc xoay của xe khi di chuyển.
 - **[Fleet](../Assets/Resources/Art/Harbor/Fleet.png)** chứa sáu xe trên hai hàng. Từ bản 5.1, đầu xe và hai đèn pha nằm ở mép trên. Đuôi xe có hai đèn đỏ và biển số. Vệt mây chuyển động phát ra phía sau đuôi xe. `Car.prefab` lưu sáu vùng UV theo thứ tự `R B Y G P O`. Game và trình vẽ màn dùng chung thứ tự này. Các biểu tượng nổi màu trắng trên nóc giúp nhận biết nhóm xe khi khó phân biệt màu sơn.
 - **Balloon** là khinh khí cầu xuất hiện hai bên bảng thắng. Các tia sáng, sao và dải giấy đi theo nhịp âm thanh. [Chạm mây](Audio.md) mô tả ba mốc âm khi ghép xe.
