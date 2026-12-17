@@ -1,4 +1,4 @@
-# Thiết kế màn bằng Level Editor · Ferry Pop 5.4
+# Thiết kế màn bằng Level Editor · Ferry Pop 5.5
 
 **[Vẽ viền bản đồ](#vẽ-viền-bản-đồ)** · [Cấu hình viền trong JSON](Levels.md#cấu-hình-viền-trong-json) · [Vẽ vật cản](#chia-lối-trên-boong-bằng-vật-cản)
 

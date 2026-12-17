@@ -1,4 +1,4 @@
-# Mỹ thuật · Cảng Mây 5.4
+# Mỹ thuật · Cảng Mây 5.5
 
 [Phác thảo Hai lối](Concept-Deck.png) · [Bản chơi WebGL](CloudPort.png) · [Khoang dọc ở màn 4](Tower.png) · [Khoang ngang ở màn 5](Boarding.png) · [Tài nguyên trong Unity](../Assets/Resources/Art/Harbor)
 
@@ -7,7 +7,7 @@ Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống
 ## Dựng phà trong Unity
 
 - **Sky** giữ mây và đảo nổi ở rìa màn hình. **Airship** ghép buồng lái, thân phà và sàn thành một hình duy nhất. `Ferry.prefab` căn giữa 3–7 chỗ đỗ, đặt hai cánh quạt riêng. Khi phà cất cánh, tốc độ quay tăng từ 155 lên 630 độ mỗi giây.
-- [Cả năm màn](Campaign.png) dùng cùng nền **Sky** và thân phà **Airship**. Viền dày ôm sát lưới ở [Bến Nắng](SunPier.png) và [Cầu Gió](WindBridge.png). Viền mỏng dần khi lưới tăng lên 7 × 7. Đinh tán chỉ xuất hiện trên những dải viền đủ rộng để tránh đè lên đường bo và vạch đỏ. Bản [Vườn Mây cũ](../ArtSource/CloudPort52/Garden.png) được lưu ngoài thư mục Assets.
+- [Cả năm màn](Campaign.png) dùng cùng nền **Sky** và thân phà **Airship**. Viền dày ôm sát lưới ở [Bến Nắng](SunPier.png) và [Cầu Gió](WindBridge.png). Viền mỏng dần khi lưới tăng lên 7 × 7. Một hàng đinh tán chạy dọc mỗi bên mạn. Các dải đỏ liền nhau từ mép phà đến mặt boong. Bản [Vườn Mây cũ](../ArtSource/CloudPort52/Garden.png) được lưu ngoài thư mục Assets.
 - `Dock.prefab` xác định vùng đặt xe, vật cản và lối ra. [DeckPath](../Assets/Runtime/DeckPath.cs) bo góc theo các điểm trên đường đi hợp lệ của xe. [Yard](../Assets/Runtime/Yard.cs) cập nhật vị trí và góc xoay của xe khi di chuyển.
 - **[Fleet](../Assets/Resources/Art/Harbor/Fleet.png)** chứa sáu xe trên hai hàng. Từ bản 5.1, đầu xe và hai đèn pha nằm ở mép trên. Đuôi xe có hai đèn đỏ và biển số. Vệt mây chuyển động phát ra phía sau đuôi xe. `Car.prefab` lưu sáu vùng UV theo thứ tự `R B Y G P O`. Game và trình vẽ màn dùng chung thứ tự này. Các biểu tượng nổi màu trắng trên nóc giúp nhận biết nhóm xe khi khó phân biệt màu sơn.
 - **Balloon** là khinh khí cầu xuất hiện hai bên bảng thắng. Các tia sáng, sao và dải giấy đi theo nhịp âm thanh. [Chạm mây](Audio.md) mô tả ba mốc âm khi ghép xe.
@@ -16,7 +16,9 @@ Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống
 
 [Viền một cửa](SingleGate.png) · [Viền hai nhánh](TwinGates.png) · [Cọ viền trong editor](LevelEditor.md#vẽ-viền-bản-đồ)
 
-[DeckRim](../Assets/Runtime/DeckRim.cs) ghép các dải viền và ô `X` thành một vùng liên tục. Trò chơi tính khoảng cách từ từng điểm ảnh tới mép gần nhất, làm mềm các góc, tạo sáng tối cho phần nổi và đặt đinh tán ở đầu mút. Các dải màu đỏ nối vào phần thân phà. Các cột thông ở mép trên luôn mở về phía làn đỗ chung. Đổi hình viền không cần vẽ thêm PNG hay prefab.
+[DeckRim](../Assets/Runtime/DeckRim.cs) gộp các dải viền với ô `X` và tính khoảng cách tới mép trong. Hình dạng thay đổi theo lưới và độ dày từng cạnh. Từ dưới buồng lái, hai mạn uốn dần vào trong. Mép trên vẫn thông với làn đỗ chung. Các đầu nhô ra do cọ viền tạo có thể có thêm đinh tán.
+
+[CloudHull](../Assets/Resources/Art/Harbor/CloudHull.shader) dùng trực tiếp ảnh `Airship` trên đối tượng `Hull`. Shader giữ đường bao ngoài, sơn đỏ và đinh tán của phà, thay phần bo bên trong và bóng tiếp xúc ở mép sàn. Các mốc cong ở đuôi phà và vị trí hai dải đỏ được đo trên ảnh này. Nếu đổi hình thân phà, hãy căn lại các mốc đó rồi xem cả màn 1 và màn 5 ở khung 9:16.
 
 ## Vật cản trên boong
 
