@@ -26,6 +26,7 @@ namespace FerryPop
             var bays = ferry.berths;
             for (int i = 0; i < bays.Length; i++)
             {
+                if (!bays[i].gameObject.activeSelf) continue;
                 limit = Vector2.Min(limit, bays[i].rect.size);
                 if (i > 0) limit.x = Mathf.Min(limit.x, ferry.LocalBay(i).x - ferry.LocalBay(i - 1).x);
             }

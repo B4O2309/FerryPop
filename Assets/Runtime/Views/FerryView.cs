@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace FerryPop
 {
@@ -6,12 +7,46 @@ namespace FerryPop
     {
         [Tooltip("Slot centres in order from left to right, direct children of the ferry.")]
         public RectTransform[] berths;
+        public RawImage hull;
+        public Texture2D garden;
+        [Range(1,1.3f)] public float maxBerthScale = 1.3f;
         [Header("Flight")]
         public RectTransform leftRotor, rightRotor;
         [Min(0)] public float idleDegreesPerSecond = 155;
         [Min(0)] public float takeoffDegreesPerSecond = 630;
 
         float angle, lift, velocity;
+
+        // Called once on a fresh prefab instance. The seven original anchors
+        // supply the reference pitch and size, never the game's capacity.
+        internal void Arrange(Puzzle puzzle, bool compact, bool tallGarden)
+        {
+            int count = puzzle.Capacity;
+            // Allow room for the grid plus a transverse lane above row one.
+            int span = Mathf.Max(count, Mathf.Max(puzzle.Width, puzzle.Height + 1));
+            float scale = Mathf.Clamp((float)berths.Length / span, 1, maxBerthScale);
+            Vector2 size = berths[0].sizeDelta * scale;
+            float pitch = (LocalBay(1).x - LocalBay(0).x) * scale;
+            float y = LocalBay(0).y + (compact ? 20 : berths[0].sizeDelta.y * .5f) * (scale - 1);
+            for (int i = 0; i < berths.Length; i++)
+            {
+                berths[i].gameObject.SetActive(i < count);
+                if (i >= count) continue;
+                berths[i].sizeDelta = size;
+                Ui.Pos(berths[i], (i - (count - 1) * .5f) * pitch, y);
+            }
+            if (!compact) return;
+
+            hull.texture = garden;
+            var rect = hull.rectTransform;
+            float top = rect.anchoredPosition.y + rect.sizeDelta.y * .5f;
+            float height = tallGarden ? 1152 : 1132;
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
+            rect.anchoredPosition = new Vector2(0, top - height * .5f);
+            float socket = top - height * .1225f;
+            leftRotor.anchoredPosition = new Vector2(leftRotor.anchoredPosition.x, socket);
+            rightRotor.anchoredPosition = new Vector2(rightRotor.anchoredPosition.x, socket);
+        }
 
         public void TouchDown()
         {

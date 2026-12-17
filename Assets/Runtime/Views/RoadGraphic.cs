@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace FerryPop
 {
-    // A short-lived cloud wake, never a fixed link to any of the seven berths.
+    // A short-lived cloud wake, never a fixed link to a particular berth.
     internal sealed class RoadGraphic : MaskableGraphic
     {
         DeckPath path;

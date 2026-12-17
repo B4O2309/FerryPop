@@ -24,6 +24,7 @@ namespace FerryPop
         Text heading, count, note, popup;
         RawImage progress, notePanel;
         float progressWidth;
+        Vector2 notePosition;
         RawImage speaker;
         float messageUntil, nextShimmer, lastMatch;
         bool animating;
@@ -51,6 +52,7 @@ namespace FerryPop
             popup=hud.toast;
             progress=hud.progress;
             notePanel=hud.notePanel;
+            notePosition=notePanel.rectTransform.anchoredPosition;
             progressWidth=progress.rectTransform.sizeDelta.x;
             fx=new Spray(hud);
             Load(0);
@@ -62,7 +64,7 @@ namespace FerryPop
             string raw=UnityEditor.SessionState.GetString("FerryPop.LevelDesign.PlayTestJson","");
             if (!string.IsNullOrEmpty(raw))
             {
-                var draft=JsonUtility.FromJson<LevelData>(raw);
+                var draft=Catalog.FromJson(raw);
                 draft.Validate();
                 playTest=true;
                 return new[] { draft };
@@ -91,6 +93,7 @@ namespace FerryPop
             if (world) Destroy(world.gameObject);
             world=Group(surface,"Level "+Level.id);
             yard=new Yard(hud,puzzle,world,fx,sound);
+            notePanel.rectTransform.anchoredPosition=notePosition+Vector2.down*yard.NoteOffset;
             heading.text=testing?$"Thử {Level.id}":$"Màn {Level.id}";
             messageUntil=streak=0;
             popup.enabled=false;
@@ -109,14 +112,14 @@ namespace FerryPop
         }
         void DefaultNote()
         {
-            bool warning=puzzle.Tray.Length==6;
+            bool warning=puzzle.Tray.Length==puzzle.Capacity-1;
             notePanel.color=Color.white;
             note.color=warning?Gold:Color.white;
             notePanel.gameObject.SetActive(warning || puzzle.Turns==0 || current==0 && puzzle.Turns<3);
             note.text=warning?"Còn 1 chỗ! Cần ghép bộ ba ngay.":
                 puzzle.Turns==0 && !string.IsNullOrEmpty(Level.tip)?Level.tip:
                 puzzle.Turns<3 && current==0?"Ghép 3 xe cùng màu để giải phóng chỗ.":
-                $"Trên phà có {puzzle.Tray.Length} / 7 xe. Ghép 3 xe cùng màu.";
+                $"Trên phà có {puzzle.Tray.Length} / {puzzle.Capacity} xe. Ghép 3 xe cùng màu.";
         }
         void Message(string text, bool warn=false)
         {
@@ -385,8 +388,8 @@ namespace FerryPop
                 results.detail.text=$"{Level.title}  ·  Đã ghép {total/3} bộ xe";
                 results.primaryText.text=last?"Chọn bến":"Màn tiếp theo";
             }
-            else results.detail.text=puzzle.Tray.Length>=Puzzle.Capacity?
-                "Phà đã đầy cả 7 chỗ.":"Không còn đường lên phà.";
+            else results.detail.text=puzzle.Tray.Length>=puzzle.Capacity?
+                $"Phà đã đầy cả {puzzle.Capacity} chỗ.":"Không còn đường lên phà.";
         }
         IEnumerator Reward(RectTransform star,int number)
         {

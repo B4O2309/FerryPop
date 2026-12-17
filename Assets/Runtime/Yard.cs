@@ -28,6 +28,7 @@ namespace FerryPop
         readonly float stepX, stepY;
         readonly Vector2 carSize;
         readonly Vector2 origin;
+        public float NoteOffset { get; }
         static readonly Color Select = Hex("93ffff");
         static readonly Dictionary<char,Color> Paint = new Dictionary<char,Color> {
             {'R',Hex("ff4a5e")}, {'B',Hex("55caff")}, {'Y',Gold},
@@ -55,14 +56,19 @@ namespace FerryPop
             deck=layer;
             var dock=Object.Instantiate(hud.dock,layer,false);
             var center=Location((RectTransform)dock.transform);
-            exitY=center.y+Location(dock.exit).y;
-            stepX=Mathf.Min(dock.maxCell.x,dock.grid.sizeDelta.x/puzzle.Width);
-            stepY=Mathf.Min(dock.maxCell.y,dock.grid.sizeDelta.y/puzzle.Height);
+            var cell=dock.Arrange(puzzle,vessel);
+            NoteOffset=dock.NoteOffset;
+            stepX=cell.x;
+            stepY=cell.y;
             step=Mathf.Min(stepX,stepY);
             radius=step*dock.turnRadius;
             badgeFont=hud.heading.font;
             carSize=hud.car.SizeFor(new Vector2(stepX,stepY),vessel);
             origin=center+Location(dock.grid)-new Vector2(stepX*(puzzle.Width-1)/2,stepY*(puzzle.Height-1)/2);
+            // On short boards keep turns near the bays, above the curved garden rim.
+            float bayY=Bay(0).y;
+            exitY=Mathf.Max(center.y+Location(dock.exit).y,
+                Mathf.Min((origin.y+bayY)*.5f,bayY+carSize.y+4));
             cars=new RawImage[puzzle.Width*puzzle.Height];
             var rows=new string[puzzle.Height];
             for (int y=0;y<rows.Length;y++)
@@ -197,7 +203,7 @@ namespace FerryPop
                 label.verticalOverflow=VerticalWrapMode.Overflow;
                 label.raycastTarget=false;
             }
-            if(puzzle.Tray.Length==6)return "Còn 1 chỗ! Phải ghép bộ trước.";
+            if(puzzle.Tray.Length==puzzle.Capacity-1)return "Còn 1 chỗ! Phải ghép bộ trước.";
             return blockers.Length==1?"Xe số 1 đang chắn lối.":"Thứ tự mở lối. Nhớ giữ chỗ trên phà.";
         }
         public void Tick(float time)
@@ -288,7 +294,7 @@ namespace FerryPop
             parked.Insert(move.Slot,car);
             for (int i=move.Slot+1;i<parked.Count;i++) PositionParked(i,vessel.LocalBay(i));
             vessel.TouchDown();
-            fx.Ring(Bay(move.Slot),color,100);
+            fx.Ring(Bay(move.Slot),color,carSize.y);
             if (!move.Matched)
             {
                 sound.Play("park");
