@@ -80,7 +80,7 @@ namespace FerryPop.Editor
             return true;
         }
 
-        private void Tile(Rect r, char token)
+        private void Tile(Rect r, char token, Vector2? previewSize = null)
         {
             int i = Tiles.IndexOf(token);
             if (token == '.') return;
@@ -88,8 +88,7 @@ namespace FerryPop.Editor
                 BlockArt(r, new RectInt(0, 0, 1, 1));
             else if (car && fleet && i >= 0 && i < (car.frames?.Length ?? 0))
             {
-                float w = Mathf.Min(r.width, r.height / car.heightRatio);
-                var size = new Vector2(w, w * car.heightRatio);
+                var size = previewSize ?? car.Fit(r.size);
                 GUI.DrawTextureWithTexCoords(new Rect(r.center - size * .5f, size), fleet, car.frames[i], true);
             }
             else Text(r, token.ToString(), i < 0 ? Coral : Ink, center, 16);
@@ -134,10 +133,10 @@ namespace FerryPop.Editor
                 scroll = GUI.BeginScrollView(new Rect(0, 157, position.width, position.height - 157), scroll,
                     new Rect(0, 0, full, total));
                 Metadata(new Rect(12, 0, content, metadata), narrow);
-                Board(new Rect(12, mainTop, left, boardHeight));
+                var previewSize = Board(new Rect(12, mainTop, left, boardHeight), side);
                 float right = narrow ? 12 : 22 + left;
                 PalettePanel(new Rect(right, rightTop, side, paletteHeight));
-                SolverPanel(new Rect(right, rightTop + solverOffset, side, rightHeight - solverOffset));
+                SolverPanel(new Rect(right, rightTop + solverOffset, side, rightHeight - solverOffset), previewSize);
                 GUI.EndScrollView();
             }
         }
@@ -281,7 +280,7 @@ namespace FerryPop.Editor
             return value;
         }
 
-        private void Board(Rect r)
+        private Vector2? Board(Rect r, float solverWidth)
         {
             Fill(r, Panel);
             float x = r.x+12, y = r.y+10, w = r.width-24;
@@ -293,6 +292,13 @@ namespace FerryPop.Editor
             float cell = Mathf.Min(96, body.width / Width, body.height / Height);
             Rect grid = new Rect(body.center.x-cell*Width/2, body.y, cell*Width, cell*Height);
             Fill(new Rect(grid.x+2, grid.y-4, grid.width-4, 3), Mint, 1);
+            // During replay the grid and the seven miniature berths share one size.
+            Vector2? previewSize = null;
+            if (preview != null && car)
+            {
+                var space = new Vector2(BerthStep(solverWidth)-8, 49);
+                previewSize = car.Fit(Vector2.Min(space, Vector2.one * (cell-10)));
+            }
             var mouse = Event.current.mousePosition;
             bool canDraw = GUI.enabled && preview == null;
             bool erasing = canDraw && Paint(grid, cell);
@@ -318,7 +324,7 @@ namespace FerryPop.Editor
                 Fill(Pad(tile, 2), border);
                 if (next || hover || route) Fill(Pad(tile, 4), Well);
                 if (route && c == '.') Fill(new Rect(tile.center.x-3, tile.center.y-3, 6, 6), Mint, 3);
-                if (c != '#') Tile(Pad(tile, 5), c);
+                if (c != '#') Tile(Pad(tile, 5), c, previewSize);
             }
             // The same groups and images as Play mode. Let the thin cursor
             // outline show the individual cells that will be changed or erased.
@@ -350,6 +356,7 @@ namespace FerryPop.Editor
                 stamping ? "Đặt từ góc trên trái. R xoay mẫu. Chuột phải để tẩy." :
                 "Kéo để tô. Chuột phải để xóa. Ctrl+Z để lùi.";
             Text(new Rect(x,dy-29,w,21), hint, hovering && !fits ? Coral : replaced > 0 ? Gold : Muted, center, 11);
+            return previewSize;
         }
 
         private void SizeControl(Rect r, string title, int value, bool horizontal)
@@ -409,7 +416,9 @@ namespace FerryPop.Editor
             return tool == '.';
         }
 
-        private void SolverPanel(Rect r)
+        private static float BerthStep(float panelWidth) => (panelWidth-20)/Puzzle.Capacity;
+
+        private void SolverPanel(Rect r, Vector2? previewSize)
         {
             Fill(r, Panel);
             float x = r.x+12, y = r.y+9, w = r.width-24;
@@ -420,13 +429,13 @@ namespace FerryPop.Editor
             string metric = HasRoute ? $"{analysis.Route.Length} lượt   •   Chờ tối thiểu lúc đông nhất   {peak} / 7" :
                 "Kiểm tra đường đi và sức chứa của phà.";
             Text(new Rect(x,y+28,w,21), metric, Muted, label, 12);
-            float dx = (w+4)/Puzzle.Capacity;
+            float dx = BerthStep(r.width);
             string tray = preview?.Tray ?? "";
             for (int i = 0; i < Puzzle.Capacity; i++)
             {
                 var slot = new Rect(x+i*dx,y+56,dx-4,53);
                 Fill(slot, Base);
-                if (i < tray.Length) Tile(Pad(slot, 2), tray[i]);
+                if (i < tray.Length) Tile(Pad(slot, 2), tray[i], previewSize);
                 else Text(slot, (i+1).ToString(), Well, center, 14);
             }
             string hint = nextMove != null ? $"Chọn hàng {nextMove.Index/Width+1}, cột {nextMove.Index%Width+1}" :
