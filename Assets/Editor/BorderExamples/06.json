@@ -1,0 +1,27 @@
+{
+  "id": 6,
+  "title": "Cổng Mây",
+  "tip": "Chỉ có một lối ra ở giữa.",
+  "trayCapacity": 5,
+  "border": {
+    "thickness": 24,
+    "left": 8,
+    "right": 8,
+    "top": 0,
+    "bottom": 12,
+    "mask": [
+      "XX.XX",
+      "X...X",
+      ".....",
+      ".....",
+      "X...X"
+    ]
+  },
+  "rows": [
+    ".....",
+    ".R.B.",
+    "PYRGP",
+    "BGYRB",
+    ".YGP."
+  ]
+}

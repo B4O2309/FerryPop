@@ -1,0 +1,31 @@
+{
+  "id": 7,
+  "title": "Cánh Buồm Đôi",
+  "tip": "Đi vòng qua hai đầu khoang máy.",
+  "trayCapacity": 7,
+  "border": {
+    "thickness": 18,
+    "left": 0,
+    "right": 14,
+    "top": 0,
+    "bottom": 6,
+    "mask": [
+      "X..X..X",
+      "X..X..X",
+      ".......",
+      ".......",
+      ".......",
+      "X.....X",
+      "XX...XX"
+    ]
+  },
+  "rows": [
+    "..P.B..",
+    ".Y...Y.",
+    "BPORGPY",
+    "P.###.B",
+    "ORYBPGO",
+    ".BY.PR.",
+    "..GYB.."
+  ]
+}
