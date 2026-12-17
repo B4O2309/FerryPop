@@ -10,11 +10,13 @@ Người làm bài chọn Car Match, Unity, yêu cầu giữ nguyên năm màn c
 | Lưu JSON | Codex, Unity | Thử lưu lại một màn tạm. | Unity hai lần báo lỗi thay tệp. Thêm tối đa ba lần thử lại, đọc lại tệp mỗi lần. Kiểm tra lưu thành công và vẫn chặn ghi đè khi nội dung đã đổi. |
 | Chơi thử | Codex, Unity | Chạy bản nháp trong scene Harbor. | Bàn vẽ phóng to che mất game. Chuyển sang Game View khi Play. Thử lại màn 5 và xác nhận khi dừng, bàn vẽ hiện lại. |
 | Phà bay | ImageGen, Unity | Tách phà, cánh quạt và vị trí đỗ. | Ảnh mẫu có cánh quạt và 7 ô cố định. Vẽ thân phà trống, cho hai cánh quạt quay ngược chiều và kiểm tra đủ 7 điểm đỗ trong prefab. |
-| Sáu xe | Codex, Unity | Tạo một ảnh chung cho sáu màu xe. | Ở lưới 7 × 7, viền xe nhỏ bị răng cưa. Bật mipmap cho xe và thùng. Bàn vẽ dùng chung vùng ảnh với game để khớp màu. |
+| Khoang máy | ImageGen, Unity | Dựng hai phiên bản ngang và dọc. | Dùng ảnh 3 × 2 cho khối 2 × 3 ở màn 4 làm ngôi sao bị kéo dài. Dựng riêng khoang dọc, đổi hướng đai và so ảnh chơi thật với màn 5. |
 | Phối âm | Codex, NumPy | Viết nhạc Chạm mây và 10 âm thao tác. | Các lớp âm thanh cộng lại vượt ngưỡng 1,0. Chỉnh âm lượng và thử 408 điểm bắt đầu. Đỉnh giảm từ 1,014 còn 0,638. |
 | Chạm nhanh | Codex, Chrome | Xếp hàng hoạt ảnh theo thứ tự chạm. | Chạm nhanh ba xe đỏ rồi hoàn tác lúc xe đang chạy. Còn hai xe trên phà. Thử hoàn tác sau khi thua, phà trở về 6 xe. |
-| Lối lên phà | Codex, Unity | Dùng cùng một tuyến cho hình đường và xe chạy. | Người làm bài thấy viền sáng và đường tới cổng còn khó hiểu. Nối thêm đường ngang tới đúng ô trên phà. Kiểm tra xe cam rẽ phải ở màn 5. |
+| Lối lên phà | Codex, Unity | Gộp bãi và phà thành một boong. | Đường kẻ khiến người chơi dễ hiểu nhầm mỗi lối dẫn tới một ô riêng. Giữ xe chỉ hiện vệt mây tới khu chung. Kiểm tra xe đang đỗ đứng yên. |
+| Vật cản | Codex, Unity | Vẽ cụm bằng cọ xoay, lưu theo ô. | Ghép theo khung bao có thể bít miệng chữ U. Chỉ ghép các ô đặc. Thử bốn hướng xoay, tẩy một ô giữa đảo và đọc lại JSON. |
+| Bo cua | Codex, C# | Bo góc và xoay xe theo hướng chạy. | Hai góc gần nhau dễ làm xe giật. Giới hạn bán kính theo đoạn ngắn hơn, kiểm tra góc sát chỗ đỗ và điểm cuối hành trình. |
 | Thứ tự xe | Codex, C# | Tìm một cách dời ít xe nhất để mở lối. | Số thứ tự chỉ giúp dọn đường. Phà vẫn có thể đầy. Thử xe bị chặn, giữ xem trước, kéo ra để hủy và kiểm tra bàn không đổi. |
-| Giữ luật | Codex, Git | So sánh mã và phát lại lời giải trên WebGL. | Giữ nguyên luật và 5 JSON khi thêm chức năng xem trước. Bản HTML báo thắng sau 9, 15, 21, 30 và 39 lượt, tổng cộng 114 xe. |
+| Giữ luật | Codex, Git | So sánh mã và phát lại lời giải trên WebGL. | Giữ nguyên luật và 5 JSON khi đổi boong và cách xe rẽ. Bản HTML báo thắng sau 9, 15, 21, 30 và 39 lượt, tổng cộng 114 xe. |
 
 Xem [các bước thử](QA.md), [hướng dẫn trình vẽ màn](LevelEditor.md), [prompt mỹ thuật](Art.md) và [số liệu âm thanh](Audio.md).

@@ -4,7 +4,7 @@
 
 1. Dùng Unity Hub thêm thư mục chứa `Assets`, `Packages` và `ProjectSettings`. Phiên bản đã kiểm tra là Unity 6000.3.12f1, đi kèm Web Build Support.
 2. Mở `Assets/Scenes/Harbor.unity`. Trong Game View chọn 9:16 và nhấn **Play**. Scene chứa một bản thể của prefab GameplayHUD. HarborGame lấy các tham chiếu từ HUD và nạp màn đầu tiên khi vào Play.
-3. Chạm nhanh để đưa xe lên phà. Giữ để xem trước toàn bộ tuyến, trượt ra khỏi ô để hủy. Nếu xe bị chặn, các số chỉ một thứ tự dọn đường. Thứ tự đó không xét sức chứa phà. Dùng **Gợi ý** để tính nước đi theo lời giải. **Z** hoàn tác, **H** gợi ý, **R** chơi lại. Nút bốn ô mở danh sách màn. Mỗi ngôi sao ghi nhận một màn đã thắng, lưu trên thiết bị. Khi mở game lại, màn đầu tiên luôn sẵn sàng cho người chơi mới.
+3. Chạm nhanh để đưa xe lên phà. Giữ để xem các ô trống dẫn tới khoảng chung dưới hàng đỗ, trượt ra khỏi ô để hủy. Nếu xe bị chặn, các số chỉ một thứ tự dọn đường. Thứ tự đó không xét sức chứa phà. Dùng **Gợi ý** để tính nước đi theo lời giải. **Z** hoàn tác, **H** gợi ý, **R** chơi lại. Nút bốn ô mở danh sách màn. Mỗi ngôi sao ghi nhận một màn đã thắng, lưu trên thiết bị. Khi mở game lại, màn đầu tiên luôn sẵn sàng cho người chơi mới.
 
 ## Xuất WebGL
 
@@ -26,26 +26,28 @@ Mở [địa chỉ cục bộ](http://127.0.0.1:8080/). Muốn mở trực tiế
 | [Catalog](../Assets/Runtime/Catalog.cs) | Đọc tất cả màn, sắp xếp và kiểm tra mã trùng. |
 | [HarborGame](../Assets/Runtime/HarborGame.cs) | Nhận thao tác, quản lý trạng thái giao diện, xếp hàng các chuyển động. |
 | [Yard](../Assets/Runtime/Yard.cs) | Lấy đường ngắn nhất từ logic, di chuyển xe, chèn xe cạnh màu cùng loại và thu gọn hàng. |
-| [RoadGraphic](../Assets/Runtime/Views/RoadGraphic.cs) | Vẽ đường theo tọa độ di chuyển. Lớp dưới xe gồm nhánh từ các ô có đường ra, trục ngang và cầu lên phà. Lớp trên là mũi tên ở cạnh xe. |
+| [RoadGraphic](../Assets/Runtime/Views/RoadGraphic.cs) | Vẽ vệt mây khi giữ xe hoặc xin gợi ý. Vệt mây kết thúc trước hàng đỗ. |
+| [DeckPath](../Assets/Runtime/DeckPath.cs) | Bo góc theo chiều dài đoạn, lấy vị trí và tiếp tuyến theo quãng đường. |
+| [DeckBlocks](../Assets/Runtime/DeckBlocks.cs) | Ghép vật cản, chọn ảnh và vùng UV cho cả trình vẽ lẫn game. |
 | [Spray](../Assets/Runtime/Spray.cs) và [HarborAudio](../Assets/Runtime/HarborAudio.cs) | Tái sử dụng hạt, phát âm thanh theo lớp và nâng cao độ khi ghép liên tiếp. |
 | [Prefabs](../Assets/Prefabs) và [Views](../Assets/Runtime/Views) | Các thành phần hiển thị và những tham chiếu chỉnh được trong Inspector. |
 | [Editor](../Assets/Editor) | [Vẽ và chơi thử màn](LevelEditor.md), thiết lập nhập tài nguyên, kiểm tra liên kết, phát lại lời giải và dựng WebGL. |
 | [Tools/Check](../Tools/Check) | Kiểm thử luật, kiểm tra màn và mô phỏng hai chiến thuật bằng .NET 10. |
 
-**Điểm cần lưu ý khi sửa game**. Nhấn vào xe gọi `Puzzle.TryPlan` để xem trước đường và vị trí ghép. Thả trong cùng ô mới gọi `TryMove`. Rời ô hoặc mất tiêu điểm hủy lượt xem trước. Hàng đợi chỉ phát hoạt ảnh theo thứ tự. Hoàn tác khi xe đang chạy sẽ dừng hoạt ảnh, xóa hàng đợi và vẽ lại từ trạng thái vừa khôi phục.
+**Điểm cần lưu ý khi sửa game**. Nhấn vào xe gọi `Puzzle.TryPlan` để kiểm tra đường đi. Game chỉ xếp lại xe trên phà sau khi xác nhận. Thả trong cùng ô mới gọi `TryMove`. Rời ô hoặc mất tiêu điểm hủy lượt xem trước. Hàng đợi chỉ phát hoạt ảnh theo thứ tự. Hoàn tác khi xe đang chạy sẽ dừng hoạt ảnh, xóa hàng đợi và vẽ lại từ trạng thái vừa khôi phục.
 
 ## Chỉnh 16 prefab
 
-Mở prefab trong Project để sửa các màn cùng lúc. Thay đổi vị trí từng xe và thùng trên một màn riêng trong **Ferry Pop → Design workspace**. JSON lưu ký hiệu theo ô. Khi vào game, `Yard` đặt các bản thể từ prefab dựa theo lưới và số hàng, cột.
+Mở prefab trong Project để sửa các màn cùng lúc. Thay đổi vị trí từng xe và vật cản trên một màn riêng trong **Ferry Pop → Design workspace**. JSON lưu ký hiệu theo ô. Khi vào game, `Yard` đặt các bản thể từ prefab dựa theo lưới và số hàng, cột.
 
 | Nhóm | Tệp | Cách chỉnh |
 | --- | --- | --- |
-| [Gameplay](../Assets/Prefabs/Gameplay) | Car, Obstacle, ParkingSlot | Chỉnh các vùng UV trên ảnh Fleet.png theo thứ tự `R B Y G P O` trong CarView, màu xe bị chặn, ảnh thùng và viền gợi ý. |
-| [Gameplay](../Assets/Prefabs/Gameplay) | Dock, Ferry | DockView định nghĩa vùng lưới, kích thước ô tối đa, tỉ lệ xe, vị trí đường ngang (`Exit`) và bề rộng đường (`Road Width`). FerryView có 7 vị trí đỗ từ trái sang phải và hai trục cánh quạt. Giữ các điểm này là con trực tiếp của phà. Chỉnh tốc độ quay khi chờ và khi cất cánh trong Inspector. |
+| [Gameplay](../Assets/Prefabs/Gameplay) | Car, Obstacle, ParkingSlot | Chỉnh các vùng UV trên ảnh Fleet.png theo thứ tự `R B Y G P O` trong CarView, màu xe bị chặn, bóng dưới các cụm chắn và viền gợi ý. |
+| [Gameplay](../Assets/Prefabs/Gameplay) | Dock, Ferry | DockView định nghĩa vùng lưới, kích thước ô tối đa, tỉ lệ xe, vị trí vùng đón xe (`Exit`) và bán kính bo góc theo kích thước ô (`Turn Radius`, mặc định 0,44). FerryView có 7 vị trí đỗ từ trái sang phải và hai trục cánh quạt. Giữ các điểm này là con trực tiếp của phà. Chỉnh tốc độ quay khi chờ và khi cất cánh trong Inspector. |
 | [UI](../Assets/Prefabs/UI) | GameplayHUD, LevelPicker, WinPopup, LosePopup | Điều chỉnh nút và nhãn ở RectTransform tương ứng. HarborHud giữ liên kết tới các prefab còn lại. Khi thay hình nút, kiểm tra lại cả vùng nhận chạm. |
 | [VFX](../Assets/Prefabs/VFX) | Confetti, Flash, MatchSpark, Ripple, Streamer, Trail, Balloon | Sửa ảnh của mỗi hạt. `Spray` quản lý chuyển động và tái sử dụng hạt. `Yard.Sail` phát ba đợt nổ theo cao độ của âm ghép. |
 
-Sau khi chỉnh, chạy **Ferry Pop → Tests → Prefab links** để phát hiện liên kết thiếu, font bị mất hoặc sai số vị trí đỗ. Chọn **Ferry Pop → Check all levels** để kiểm tra các màn đã lưu. Xem thêm [các ca kiểm thử](QA.md).
+Sau khi chỉnh, chạy **Ferry Pop → Tests → Prefab links** để phát hiện liên kết thiếu, font bị mất hoặc sai số vị trí đỗ. Dùng **Ferry Pop → Tests → Deck paths** để thử đường có góc cua và hai chỗ đỗ gần thẳng hàng. Chọn **Ferry Pop → Check all levels** để kiểm tra các màn đã lưu. Xem thêm [các ca kiểm thử](QA.md).
 
 ## Dựng lại tài nguyên
 
@@ -58,4 +60,4 @@ python Tools/Sound/render.py
 python Tools/Sound/render.py --check
 ```
 
-Sáu ảnh môi trường, xe và đạo cụ được lưu trực tiếp trong dự án, xem [mô tả và prompt ImageGen](Art.md). Công cụ Harbor xuất phần giao diện và hạt. [Hướng dẫn âm thanh](Audio.md) có số liệu kiểm tra phối âm. Hai tệp font là các bản tĩnh ở trọng lượng 750 và 900 tạo từ Nunito bằng fontTools. Dự án không tải dữ liệu từ mạng khi chơi.
+Các ảnh môi trường, xe và đạo cụ được lưu trực tiếp trong dự án, xem [mô tả và prompt ImageGen](Art.md). Công cụ Harbor xuất phần giao diện và hạt. [Hướng dẫn âm thanh](Audio.md) có số liệu kiểm tra phối âm. Hai tệp font là các bản tĩnh ở trọng lượng 750 và 900 tạo từ Nunito bằng fontTools. Dự án không tải dữ liệu từ mạng khi chơi.

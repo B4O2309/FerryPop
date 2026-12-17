@@ -49,6 +49,26 @@ Con trỏ đặt tại góc trên trái của khung bao mẫu. Di chuột để 
 
 JSON chỉ lưu `#` cho các ô bị chắn. Khi vẽ, xem lời giải và chạy game, các ô liền nhau được ghép thành từng khối chữ nhật. Hai lần đặt liền nhau có thể tạo thành một khối lớn. Tẩy một ô có thể tách khối hoặc mở thêm lối, không cần chỉnh prefab. Sau khi sửa, bấm **Kiểm tra** để xác nhận số xe từng màu và khả năng giải màn.
 
+## Thử hai lối khác bằng cùng bộ cọ
+
+Hai sơ đồ này chỉ là mẫu trong hướng dẫn. Để thử, bấm **+ Mới**, chỉnh lưới 7 × 7 rồi tô theo một trong hai cột dưới đây. Mỗi dòng là một hàng tính từ trên xuống. Dấu chấm là ô trống.
+
+```text
+Chữ S         Vòng đảo
+.......       ###.###
+######.       .R...B.
+.......       ..###..
+.######       ..###..
+......R       .Y...G.
+R.B.Y.G       B..R..Y
+YBGRYBG       G.BRG.Y
+```
+
+- **Chữ S** dùng hai thanh ngang dài 6 ô. Đặt thanh trên ở hàng 2, cột 1 và thanh dưới ở hàng 4, cột 2. Giữ xe đỏ ngoài cùng bên phải ở hàng 5 khi chơi thử. Xe phải đi qua cửa trái trước rồi mới vòng sang phải.
+- **Vòng đảo** dùng một đảo 3 × 2 tại hàng 3, cột 3 và hai thanh dài 3 ở hàng trên cùng. Hai lối quanh đảo cùng đổ về cửa ở cột 4. Thử tẩy một ô ở đầu thanh để quan sát cửa ra thay đổi.
+
+Trước khi tẩy, mỗi mẫu có 12 xe và bộ giải tìm được lời giải 12 lượt. Mức chờ tối thiểu của chữ S là 2, của vòng đảo là 3. Dùng **Kiểm tra → Lời giải → Chạy** để đối chiếu. Bấm **Chơi thử** thay cho **Lưu JSON** nếu muốn giữ nguyên danh sách năm màn.
+
 ## Đọc kết quả kiểm tra
 
 - **Số màu đỏ ở bảng vẽ** báo số xe của màu đó chưa chia hết cho 3. ID phải là số nguyên dương duy nhất, tên bến không được trống, bàn phải là hình chữ nhật tối đa 7 × 7. Mỗi màn cần ít nhất một bộ ba.

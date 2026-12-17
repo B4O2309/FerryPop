@@ -1,19 +1,50 @@
-# Mỹ thuật · Cảng Mây
+# Mỹ thuật · Cảng Mây 5.0
 
-[Concept 02](Concept-CloudPort.png) · [Ảnh chụp WebGL trên màn 3](CloudPort.png) · [Tài nguyên trong Unity](../Assets/Resources/Art/Harbor)
+[Phác thảo Hai lối](Concept-Deck.png) · [Bản chơi WebGL](CloudPort.png) · [Khoang dọc ở màn 4](Tower.png) · [Khoang ngang ở màn 5](Boarding.png) · [Tài nguyên trong Unity](../Assets/Resources/Art/Harbor)
 
-Bối cảnh là một bến phà đồ chơi giữa các đảo nổi. Nền trời để trống phần giữa cho phà và bảng chơi. Mây trắng, thành khay màu kem và các ô lõm tím nhạt tạo khung cho sáu màu xe. Các ký hiệu nổi màu trắng giúp nhận ra từng nhóm khi không phân biệt được màu sơn.
+Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống giữa các xe và vật cản tạo thành lối đi. Mặt boong tím nhạt chạy liền đến hàng bảy chỗ đỗ dưới buồng lái. Xe có thể ra từ bất kỳ cửa nào còn thông. Khi người chơi giữ xe, vệt mây chỉ dẫn tới khoảng trống chung trước hàng đỗ. Trò chơi tự xếp xe cùng màu cạnh nhau khi xe lên phà.
 
-## Tách hình thành prefab
+## Dựng phà trong Unity
 
-- **Sky** là lớp nền dọc. **Dock** là khay trống. `DockView` định nghĩa vùng chơi 746 × 746 trên khung 900 × 1600. Từng ô lấy trạng thái từ dữ liệu màn. Đường băng chạy ngang phía trên khay. Mũi tên xanh lục đánh dấu hướng nhập làn của từng xe. Khi giữ xe hoặc dùng gợi ý, vạch vàng chạy liền tới vị trí nhận xe trên phà.
-- **Fleet** chứa sáu xe trên hai hàng, mỗi hàng ba xe. `Car.prefab` lưu sáu vùng UV theo thứ tự `R B Y G P O`. Game và trình vẽ màn dùng chung thứ tự này. **Crate** là khối chữ X. Bật mipmap để hình thu nhỏ vẫn rõ ở màn 5.
-- **Ferry** chỉ chứa thân phà. Bảy chỗ đỗ và hai cánh quạt được đặt riêng trên prefab. [RoadGraphic](../Assets/Runtime/Views/RoadGraphic.cs) ghép mặt đường, vạch đứt, lối rẽ và cầu dẫn ngay trong Unity. Khi xe đến nơi, phà nhún xuống và trở về vị trí cân bằng. Tốc độ quay của hai cánh quạt tăng từ 155 lên 630 độ mỗi giây khi phà cất cánh.
+- **Sky** giữ mây và đảo nổi ở rìa màn hình. **Airship** ghép buồng lái, thân phà và sàn thành một hình duy nhất. `Ferry.prefab` đặt riêng bảy chỗ đỗ và hai cánh quạt. Khi phà cất cánh, tốc độ quay tăng từ 155 lên 630 độ mỗi giây.
+- `Dock.prefab` xác định vùng đặt xe, vật cản và lối ra. [DeckPath](../Assets/Runtime/DeckPath.cs) bo góc theo các điểm trên đường đi hợp lệ của xe. [Yard](../Assets/Runtime/Yard.cs) cập nhật vị trí và góc xoay của xe khi di chuyển.
+- **Fleet** chứa sáu xe trên hai hàng. `Car.prefab` lưu sáu vùng UV theo thứ tự `R B Y G P O`. Game và trình vẽ màn dùng chung thứ tự này. Các biểu tượng nổi màu trắng trên nóc giúp nhận biết nhóm xe khi khó phân biệt màu sơn.
 - **Balloon** là khinh khí cầu xuất hiện hai bên bảng thắng. Các tia sáng, sao và dải giấy đi theo nhịp âm thanh. [Chạm mây](Audio.md) mô tả ba mốc âm khi ghép xe.
+
+## Vật cản trên boong
+
+[DeckBlocks](../Assets/Runtime/DeckBlocks.cs) gom các ô `#` thành hình chữ nhật. [Level Editor](LevelEditor.md) và bản chơi dùng chung cách chọn hình và vùng UV để bỏ phần đệm trong suốt khi hiển thị. PNG gốc được giữ nguyên. Bảng dưới đây dùng kích thước **cột × hàng**.
+
+| Hình | Điều kiện | Ví dụ | Dấu hiệu nhận biết |
+| --- | --- | --- | --- |
+| [Pod](../Assets/Resources/Art/Harbor/Pod.png) | 1 hàng, 1 hoặc 2 cột | 1 × 1 ở màn 3 | Đệm ngắn có một đinh tán vàng ở giữa. |
+| [Fender](../Assets/Resources/Art/Harbor/Fender.png) | 1 cột, từ 2 hàng | 1 × 2 ở hai mép màn 5 | Đệm dọc, một đai đỏ và hai đinh tán. |
+| [Engine](../Assets/Resources/Art/Harbor/Engine.png) | Rộng bằng hoặc hơn chiều cao, mỗi cạnh từ 2 ô | 3 × 2 ở giữa màn 5 | Hộp động cơ có ngôi sao vàng giữa hai cửa gió tím. |
+| [Tower](../Assets/Resources/Art/Harbor/Tower.png) | Cao hơn chiều rộng, từ 2 cột | 2 × 3 ở màn 4 | Hai đai ngang, ngôi sao nằm giữa cửa gió trên và dưới. |
+| [Vent](../Assets/Resources/Art/Harbor/Vent.png) | 1 hàng, từ 3 cột | Thanh ngang 5 × 1 trong trình vẽ | Dãy cửa gió tím, hai đầu có đai đỏ và đinh tán. |
+
+Để tránh kéo méo đinh tán và ngôi sao ở các mẫu tự vẽ, một cột chắn dài hơn ba ô sẽ chia thành vài đệm. Khối đặc nhiều hàng và cột có tỉ lệ trên 2:1 cũng chia thành nhiều cụm. Mọi ô thuộc cụm vẫn giữ ký hiệu `#`.
+
+Bản phác thảo **Hai lối** là mẫu cho màn 5. Hai đệm dọc và hộp động cơ ở giữa chừa lối ra ở cột 2 và cột 6. **Chữ S** và **Vòng đảo** minh họa cách bố trí vật cản trong trình vẽ. Chiến dịch vẫn gồm năm màn.
 
 ## Nguồn hình
 
-Sáu tệp in đậm ở trên do ImageGen tích hợp tạo từ bản phác thảo Cảng Mây. Ảnh phác thảo dùng làm tham chiếu. Khi chơi, Unity dựng lại từng xe, vật cản, chỗ đỗ, nút bấm và hiệu ứng theo trạng thái thật. [render.cjs](../Tools/Harbor/render.cjs) dựng 30 PNG bổ sung từ hình vector bằng Sharp, gồm cánh quạt, viền ô, bảng mây, nút và hiệu ứng. Các lệnh xuất lại nằm trong [hướng dẫn build](Build.md). Chữ hiển thị bằng Nunito theo [SIL OFL](Nunito-OFL.txt).
+ImageGen tích hợp tạo `Airship`, `Pod`, `Fender`, `Engine`, `Tower` và `Vent` theo các phác thảo boong phà. Từ [concept 02 ban đầu](Concept-CloudPort.png), bản 5.0 tiếp tục dùng `Sky`, `Fleet` và `Balloon`. Ảnh cũ được lưu tại [ArtSource/CloudPort4](../ArtSource/CloudPort4) ngoài thư mục Resources. Các prompt trước đây cho thân phà rời `Ferry`, khay `Dock` và thùng `Crate` được lưu bên dưới để đối chiếu.
+
+[render.cjs](../Tools/Harbor/render.cjs) dựng 30 PNG bổ sung từ hình vector bằng Sharp, gồm cánh quạt, viền ô, bảng mây, nút và hiệu ứng. Các lệnh xuất lại nằm trong [hướng dẫn build](Build.md). Chữ hiển thị bằng Nunito theo [SIL OFL](Nunito-OFL.txt).
+
+## Prompt tham khảo để dựng lại hình 5.0
+
+Đây là bản viết lại theo phác thảo và hình đã chọn. Khi tạo từng tệp, dùng đoạn chung kèm một dòng mô tả bên dưới.
+
+> Dựng một chi tiết đồ chơi Cảng Mây nhìn từ trên cao, đặt thẳng trục, hơi lộ cạnh dưới. Chất liệu vinyl mờ bo tròn, ánh nắng dịu từ góc trên trái, bóng tiếp xúc tím đậm, thân màu kem và đai đỏ san hô. Giữ trọn hình trong khung PNG nền trong suốt. Loại bỏ chữ, giao diện, xe và cảnh nền.
+
+- **Airship** — Khung dọc 3:4. Sàn tím nhạt rộng, liền mạch, tối dần ngay dưới buồng lái. Viền phao kem, đáy đỏ. Buồng lái chính giữa phía trên có cửa kính xanh, mái đỏ, cờ vàng. Chừa hai trục tròn cho cánh quạt. Để trống sàn và hàng chỗ đỗ.
+- **Pod** — Đệm vuông bo tròn, hai đai đỏ dọc sát hai đầu, một đinh tán vàng ở giữa, đế tím mỏng.
+- **Fender** — Đệm dọc cao gấp đôi chiều ngang, hai đầu tròn, một đai đỏ ngang giữa thân, mỗi đầu một đinh tán vàng.
+- **Tower** — Dùng Engine làm mẫu. Dựng nắp máy dọc cao bằng một lần rưỡi chiều ngang. Giữ ngôi sao thẳng đứng, chuyển hai bộ cửa gió lên trên và xuống dưới ngôi sao, hai đai đỏ ngang. Giữ chân đế tím ở cạnh dưới.
+- **Engine** — Hộp động cơ rộng ba ô, sâu hai ô. Ngôi sao vàng nổi ở giữa, mỗi bên một cửa gió ba nan tím. Hai đai đỏ dọc sát hai đầu.
+- **Vent** — Thanh chắn ngang dài năm ô. Năm cụm cửa gió cách đều, mỗi cụm ba nan tím. Mỗi đầu có một đai đỏ và một đinh tán vàng.
 
 ## Prompt cho concept 02
 
