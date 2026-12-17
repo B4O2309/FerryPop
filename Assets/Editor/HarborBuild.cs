@@ -32,6 +32,26 @@ namespace FerryPop.Editor
 
         public static void Setup()
         {
+            // UI is spawned after scene load. The WebGL stripper cannot infer the shaders.
+            var asset = AssetDatabase.LoadMainAssetAtPath("ProjectSettings/GraphicsSettings.asset");
+            var settings = new SerializedObject(asset);
+            var included = settings.FindProperty("m_AlwaysIncludedShaders");
+            foreach (string name in new[] { "UI/Default", "UI/Default Font" })
+            {
+                Shader shader = Shader.Find(name);
+                if (!shader && name=="UI/Default") throw new BuildFailedException("UI/Default missing");
+                if (!shader) continue;
+                bool found=false;
+                for (int i=0;i<included.arraySize;i++)
+                    if (included.GetArrayElementAtIndex(i).objectReferenceValue==shader) found=true;
+                if (!found)
+                {
+                    int index=included.arraySize++;
+                    included.GetArrayElementAtIndex(index).objectReferenceValue=shader;
+                }
+            }
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            settings.Dispose();
             if (!File.Exists(Scene))
             {
                 Directory.CreateDirectory("Assets/Scenes");
