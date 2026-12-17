@@ -1,13 +1,14 @@
-# Kiểm thử bản Bến Hội An 3.0
+# Kiểm thử bản Cảng Mây 4.0
 
 Ngày 17/12/2026, Unity 6000.3.12f1, Chrome trên Windows. Các lượt chơi được điều khiển tự động bằng Playwright. Kết quả dưới đây không thay thế cho việc thử trên thiết bị di động thật.
 
 ## Unity Editor
 
-- Đối chiếu `Assets/Core` và `Assets/Resources/Levels` với commit `18ff80c` bằng Git. Nội dung toàn bộ thư mục luật và năm tệp JSON giữ nguyên. Bộ kiểm thử .NET xác nhận mức chờ tối thiểu 2, 3, 4, 5, 6.
+- Đối chiếu `Assets/Core` và `Assets/Resources/Levels` với commit `b239da7` bằng Git. Nội dung toàn bộ thư mục luật và năm tệp JSON giữ nguyên. Bộ kiểm thử .NET xác nhận mức chờ tối thiểu 2, 3, 4, 5, 6.
 - **Ferry Pop → Tests → Level Editor** kiểm tra ID trùng, chống ghi đè tệp đã thay đổi, đọc lại tiếng Việt, màn vô nghiệm, mẫu màn 6 trong thư mục tạm và phát lại 114 lượt. Không thêm màn 6 vào trò chơi.
-- **Ferry Pop → Tests → Prefab links** chạy trước khi build. Đã kiểm tra các liên kết của HUD, sáu vùng ảnh xe trên cùng một tệp, điểm đặt xe trên phà, script và font trong 16 prefab.
-- Mở **Design workspace** và chọn **Chơi thử** trên màn 5. Game View hiển thị **Thử 5** với 39 xe. Lặp lại trên màn 3 sau khi thay nền, kiểm tra 21 xe, ba thùng và ô trống chính giữa. Dừng Play trả về màn đang vẽ. Bộ giải trong cửa sổ báo 21 lượt, mức chờ tối thiểu 4 trên 7.
+- **Ferry Pop → Tests → Prefab links** chạy trước khi build. Đã kiểm tra các liên kết của HUD, sáu vùng ảnh xe trên cùng một tệp, hai trục cánh quạt độc lập, bảy điểm đặt xe trên phà, script và font trong 16 prefab.
+- Lần chạy đầu và lần chạy lại gặp lỗi `IOException` ở `File.Replace` trên tệp JSON tạm. Bổ sung tối đa ba lần thử lại, chờ lần lượt 30, 60 và 120 mili giây, mỗi lần đều so sánh nội dung với bản ban đầu. Bộ kiểm thử đã chạy qua cả trường hợp ghi thành công và trường hợp từ chối ghi đè tệp có thay đổi.
+- Dựng WebGL trong bản sao dự án để tránh xung đột với Unity Editor. Đối chiếu 234 tệp thuộc `Assets`, `Packages` và `ProjectSettings` của dự án với bản dựng bằng SHA-256. Tất cả trùng khớp. Mã tạm dùng để bố trí các prefab không cần thiết để mở, chỉnh sửa hay dựng lại game.
 
 ## Bản WebGL
 
@@ -20,9 +21,9 @@ Ngày 17/12/2026, Unity 6000.3.12f1, Chrome trên Windows. Các lượt chơi đ
 | Chạm nhanh 3 xe đỏ rồi hoàn tác lúc xe đang chạy | Còn hai xe đỏ trên phà và một xe đỏ ở hàng đầu. Không có hoạt ảnh cũ chen vào lượt tiếp. |
 | Màn 5, chạm ô 1, 5, 8, 12, 15, 22, 16 theo chỉ số từ 0 | Bảy xe chờ, không có bộ ba. Hiện Kẹt bến. Hoàn tác trả lại 6 xe chờ, chơi lại trả về 39 xe trên bãi. |
 | Cùng 6 lượt đầu nhưng chọn ô 29 ở lượt thứ 7 | Bộ xanh lá rời phà. Ván tiếp tục với 4 xe chờ. |
-| Video demo | Bản ghi canvas và âm thanh trò chơi được chỉnh tốc độ nhẹ để vừa 60 giây. 720 × 1280, 30 hình/giây. |
+| Video demo | Bản ghi canvas và âm thanh trò chơi được phát ở tốc độ 1,094× để vừa 60 giây. 720 × 1280, 30 hình/giây. |
 
-Ở Chrome chạy tự động, Unity có thể in thông báo truy vấn độ dài âm thanh khi các mẫu đang được giải mã lúc khởi động. Bản ghi thu được cả nhạc và hiệu ứng. Đỉnh đo sau mã hóa là −3,6 dB. Sau lần chạm đầu không có đoạn nào dưới −55 dB kéo dài từ 0,2 giây trở lên. Không có ngoại lệ C# làm gián đoạn 5 màn.
+Chrome chạy tự động với SwiftShader có cảnh báo `INVALID_ENUM` khi truy vấn định dạng WebGL lúc khởi động. Unity cũng báo truy vấn độ dài âm thanh trong lúc tải mẫu. Bản ghi thu được cả nhạc và hiệu ứng. Đỉnh đo sau mã hóa là −4,4 dB. Sau lần chạm đầu không có đoạn nào dưới −55 dB kéo dài từ 0,2 giây trở lên. Không có ngoại lệ C# làm gián đoạn 5 màn.
 
 ## Kiểm tra sau khi sửa màn
 
