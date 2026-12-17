@@ -69,7 +69,7 @@ namespace FerryPop
             float bayY=Bay(0).y;
             exitY=Mathf.Max(center.y+Location(dock.exit).y,
                 Mathf.Min((origin.y+bayY)*.5f,bayY+carSize.y+4));
-            rim.Attach(layer,puzzle,origin-cell*.5f,cell,exitY+carSize.x*.5f);
+            rim.Attach(vessel.hull,puzzle,origin-cell*.5f,cell,exitY+carSize.x*.5f);
             cars=new RawImage[puzzle.Width*puzzle.Height];
             var rows=new string[puzzle.Height];
             for (int y=0;y<rows.Length;y++)

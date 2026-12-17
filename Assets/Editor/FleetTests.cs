@@ -119,8 +119,12 @@ namespace FerryPop.Editor
             using var rim = new DeckRim();
             var yard = new Yard(hud, puzzle, (RectTransform)root.transform, null, null, rim);
             var dock = root.GetComponentInChildren<DockView>();
-            var frame = root.transform.Find("Deck perimeter").GetComponent<UnityEngine.UI.RawImage>();
-            Check(frame.texture && !frame.raycastTarget, "Rim texture or hit testing.");
+            var hull = root.GetComponentInChildren<FerryView>().hull;
+            Check(!root.transform.Find("Deck perimeter") && !hull.raycastTarget,
+                "The contour belongs to the hull and must not capture input.");
+            Check(hull.material.shader.name == "FerryPop/Cloud Hull" && hull.material.GetTexture("_Face"),
+                "Missing integrated contour on the airship.");
+            Check(!ShaderUtil.ShaderHasError(hull.material.shader), "Hull shader failed to compile.");
             var cell = new Vector2(dock.grid.rect.width / puzzle.Width, dock.grid.rect.height / puzzle.Height);
             var center = ((RectTransform)dock.transform).anchoredPosition + dock.grid.anchoredPosition;
             center.y *= -1;
