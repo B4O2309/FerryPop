@@ -26,6 +26,7 @@ namespace FerryPop.Editor
             var a = (AudioImporter)assetImporter;
             var s = a.defaultSampleSettings;
             s.loadType = AudioClipLoadType.DecompressOnLoad;
+            s.preloadAudioData = true;
             s.compressionFormat = AudioCompressionFormat.Vorbis;
             s.quality = 0.75f;
             a.defaultSampleSettings = s;

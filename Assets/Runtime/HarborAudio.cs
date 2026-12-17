@@ -15,7 +15,11 @@ namespace FerryPop
 
         public HarborAudio(GameObject host)
         {
-            foreach (var sound in Resources.LoadAll<AudioClip>("Audio")) sounds.Add(sound.name,sound);
+            foreach (var sound in Resources.LoadAll<AudioClip>("Audio"))
+            {
+                if (sound.loadState == AudioDataLoadState.Unloaded) sound.LoadAudioData();
+                sounds.Add(sound.name,sound);
+            }
             music = host.AddComponent<AudioSource>();
             music.loop = true;
             music.volume = .38f;
