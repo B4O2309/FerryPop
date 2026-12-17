@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ferry Pop • Bến xe sắc màu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;display:grid;place-items:center;height:100vh;height:100dvh;background:radial-gradient(ellipse at 48% 30%,#168cb3,#07508c 64%,#073260);font-family:system-ui,sans-serif;color:white}
+main{position:relative;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;box-shadow:0 0 80px #03224970}
+canvas{width:100%;height:100%;display:block;outline:0;touch-action:none}
+section{position:absolute;inset:0;background:linear-gradient(#0285dd,#16c7d8);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+b{font-size:min(10vw,6vh);font-weight:1000;letter-spacing:-.035em;text-shadow:0 .07em #16528b;transform:rotate(-4deg)}b span{color:#ffe14b}
+progress{width:55%;accent-color:#ffcf32;height:18px}p{font-size:16px;font-weight:700;margin:0 8%;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<canvas id="unity-canvas" width="900" height="1600" tabindex="0" aria-label="Ferry Pop"></canvas>
+<section><b>FERRY <span>POP!</span></b><progress max="1" value="0"></progress><p>Đang chuẩn bị chuyến phà…</p></section>
+</main>
+<script src="Build/{{{ LOADER_FILENAME }}}"></script>
+<script>
+const canvas = document.querySelector("canvas");
+const config = {
+  dataUrl: "Build/{{{ DATA_FILENAME }}}",
+  frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+  codeUrl: "Build/{{{ CODE_FILENAME }}}",
+  companyName: "Sunny Wharf", productName: "Ferry Pop", productVersion: "1.0.0",
+  devicePixelRatio: Math.max(1, Math.min(2.5, 900 / canvas.clientWidth))
+};
+createUnityInstance(canvas,config,ratio => document.querySelector("progress").value=ratio)
+.then(() => { document.querySelector("section").remove(); canvas.focus(); })
+.catch(error => { document.querySelector("p").textContent = "Không mở được game. Hãy thử Chrome hoặc Edge có WebGL 2."; console.error(error); });
+</script>
+</body>
+</html>
