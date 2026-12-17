@@ -1,6 +1,6 @@
-# Ferry Pop! · Cảng Mây 4.0
+# Ferry Pop! · Cảng Mây 4.1
 
-**Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe** · [Ảnh trong game](Docs/CloudPort.png)
+**Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe** · [Đường lên phà](Docs/Boarding.png) · [Thứ tự mở lối](Docs/Blockers.png)
 
 Mở `FerryPop.html` bằng Chrome hoặc Edge trên máy tính. Trong Unity, mở [Harbor.unity](Assets/Scenes/Harbor.unity), chọn khung dọc 9:16 và nhấn **Play**. Chạm xe có đường trống lên phà. Ba xe cùng màu tự rời phà. Nếu cả 7 chỗ vẫn đầy sau khi xét bộ ba, bạn thua. Dọn hết xe để thắng.
 
@@ -10,7 +10,7 @@ Một lần chạm giải quyết hai việc. Nó mở đường cho xe phía sa
 
 ### 2. Đã làm được gì, còn thiếu gì?
 
-Có 5 màn JSON, thắng, thua, chơi lại, hoàn tác, gợi ý theo lời giải và chọn màn ở góc trái. Xe tự rẽ qua ô trống. Viền xanh báo xe đi được. Sáu ký hiệu trên nóc giúp phân biệt màu xe. Mỗi bộ ba bật thành ba ngôi sao theo nhịp nhạc. Khi thắng, phà cất cánh và khinh khí cầu bay lên. Trong Unity, có thể vẽ màn mới, kiểm tra luật, xem từng nước giải và chơi thử trước khi lưu.
+Có 5 màn JSON, thắng, thua, chơi lại, hoàn tác, gợi ý theo lời giải và chọn màn ở góc trái. Từ mỗi xe có mũi tên, đường chạy liên tục qua bãi tới phà. Giữ xe để xem trước chỗ đỗ, thả trên xe để đi, kéo ra ngoài để hủy. Chạm xe bị chắn để xem thứ tự dời các xe cản đường. Sáu ký hiệu trên nóc giúp phân biệt màu xe. Mỗi bộ ba bật thành ba ngôi sao theo nhịp nhạc. Khi thắng, phà cất cánh và khinh khí cầu bay lên. Trong Unity, có thể vẽ màn mới, kiểm tra luật, xem từng nước giải và chơi thử trước khi lưu.
 
 Phiên bản này chỉ có lối ra ở mép trên. Chưa có đường hầm hay thang máy. Đã thử bản web trong Chrome trên máy tính. Chưa đo hiệu năng trên điện thoại thật hoặc thử với người chơi mới.
 
@@ -25,7 +25,7 @@ Phiên bản này chỉ có lối ra ở mép trên. Chưa có đường hầm h
 
 ### 4. Nếu có thêm một tuần?
 
-Việc đầu tiên là mời 5 người mới chơi trên điện thoại, ghi lại lượt đầu tiên họ chạm nhầm, lúc họ cần gợi ý và vị trí thua ở màn 4–5. Sau đó thử hai cách đánh dấu đường thoát, so sánh số lần chạm nhầm và chạy lại bộ giải sau mỗi lần chỉnh màn.
+Việc đầu tiên là mời 5 người mới chơi trên điện thoại, ghi lại lượt đầu tiên họ chạm nhầm, lúc họ cần gợi ý và vị trí thua ở màn 4–5. Sau đó so sánh số lần chạm nhầm giữa bản chỉ có viền sáng và bản có đường lên phà. Kiểm tra xem người chơi có hiểu số thứ tự trên xe hay nhầm với gợi ý giải màn.
 
 **Thiết kế màn** · Trong Unity chọn **Ferry Pop → Design workspace**. [Hướng dẫn Level Editor](Docs/LevelEditor.md) · [Định dạng JSON và độ khó](Docs/Levels.md) · [Prefab và build](Docs/Build.md) · [Kiểm thử](Docs/QA.md) · [Nhật ký AI](Docs/AI-log.md)
 

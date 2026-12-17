@@ -13,6 +13,8 @@ Người làm bài chọn Car Match, Unity, yêu cầu giữ nguyên năm màn c
 | Sáu xe | Codex, Unity | Tạo một ảnh chung cho sáu màu xe. | Ở lưới 7 × 7, viền xe nhỏ bị răng cưa. Bật mipmap cho xe và thùng. Bàn vẽ dùng chung vùng ảnh với game để khớp màu. |
 | Phối âm | Codex, NumPy | Viết nhạc Chạm mây và 10 âm thao tác. | Các lớp âm thanh cộng lại vượt ngưỡng 1,0. Chỉnh âm lượng và thử 408 điểm bắt đầu. Đỉnh giảm từ 1,014 còn 0,638. |
 | Chạm nhanh | Codex, Chrome | Xếp hàng hoạt ảnh theo thứ tự chạm. | Chạm nhanh ba xe đỏ rồi hoàn tác lúc xe đang chạy. Còn hai xe trên phà. Thử hoàn tác sau khi thua, phà trở về 6 xe. |
-| Giữ luật | Codex, Git | So sánh mã và phát lại lời giải trên WebGL. | So với bản đầu, luật và 5 JSON không đổi. Bản HTML báo thắng sau 9, 15, 21, 30 và 39 lượt, tổng cộng 114 xe. |
+| Lối lên phà | Codex, Unity | Dùng cùng một tuyến cho hình đường và xe chạy. | Người làm bài thấy viền sáng và đường tới cổng còn khó hiểu. Nối thêm đường ngang tới đúng ô trên phà. Kiểm tra xe cam rẽ phải ở màn 5. |
+| Thứ tự xe | Codex, C# | Tìm một cách dời ít xe nhất để mở lối. | Số thứ tự chỉ giúp dọn đường. Phà vẫn có thể đầy. Thử xe bị chặn, giữ xem trước, kéo ra để hủy và kiểm tra bàn không đổi. |
+| Giữ luật | Codex, Git | So sánh mã và phát lại lời giải trên WebGL. | Giữ nguyên luật và 5 JSON khi thêm chức năng xem trước. Bản HTML báo thắng sau 9, 15, 21, 30 và 39 lượt, tổng cộng 114 xe. |
 
 Xem [các bước thử](QA.md), [hướng dẫn trình vẽ màn](LevelEditor.md), [prompt mỹ thuật](Art.md) và [số liệu âm thanh](Audio.md).

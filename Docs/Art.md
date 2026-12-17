@@ -6,9 +6,9 @@ Bối cảnh là một bến phà đồ chơi giữa các đảo nổi. Nền tr
 
 ## Tách hình thành prefab
 
-- **Sky** là lớp nền dọc. **Dock** là khay trống. `DockView` định nghĩa vùng chơi 746 × 746 trên khung 900 × 1600. Từng ô lấy trạng thái từ dữ liệu màn. Viền xanh sáng chỉ xe đi được, viền vàng chỉ xe được gợi ý.
+- **Sky** là lớp nền dọc. **Dock** là khay trống. `DockView` định nghĩa vùng chơi 746 × 746 trên khung 900 × 1600. Từng ô lấy trạng thái từ dữ liệu màn. Đường băng chạy ngang phía trên khay. Mũi tên xanh lục đánh dấu hướng nhập làn của từng xe. Khi giữ xe hoặc dùng gợi ý, vạch vàng chạy liền tới vị trí nhận xe trên phà.
 - **Fleet** chứa sáu xe trên hai hàng, mỗi hàng ba xe. `Car.prefab` lưu sáu vùng UV theo thứ tự `R B Y G P O`. Game và trình vẽ màn dùng chung thứ tự này. **Crate** là khối chữ X. Bật mipmap để hình thu nhỏ vẫn rõ ở màn 5.
-- **Ferry** chỉ chứa thân phà. Bảy chỗ đỗ và hai cánh quạt được đặt riêng trên prefab. Khi xe đến nơi, phà nhún xuống và trở về vị trí cân bằng. Tốc độ quay của hai cánh quạt tăng từ 155 lên 630 độ mỗi giây khi phà cất cánh.
+- **Ferry** chỉ chứa thân phà. Bảy chỗ đỗ và hai cánh quạt được đặt riêng trên prefab. [RoadGraphic](../Assets/Runtime/Views/RoadGraphic.cs) ghép mặt đường, vạch đứt, lối rẽ và cầu dẫn ngay trong Unity. Khi xe đến nơi, phà nhún xuống và trở về vị trí cân bằng. Tốc độ quay của hai cánh quạt tăng từ 155 lên 630 độ mỗi giây khi phà cất cánh.
 - **Balloon** là khinh khí cầu xuất hiện hai bên bảng thắng. Các tia sáng, sao và dải giấy đi theo nhịp âm thanh. [Chạm mây](Audio.md) mô tả ba mốc âm khi ghép xe.
 
 ## Nguồn hình
