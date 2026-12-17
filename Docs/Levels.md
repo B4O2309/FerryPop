@@ -1,4 +1,4 @@
-# Thiết kế và kiểm tra màn
+# Thiết kế và kiểm tra màn · Ferry Pop 5.2
 
 ## Thêm màn 6
 
@@ -9,6 +9,7 @@ Lưu ví dụ dưới đây thành [`Assets/Resources/Levels/06.json`](../Assets
   "id": 6,
   "title": "Cảng Trăng",
   "tip": "Mở lối ở giữa để đón xe bên dưới.",
+  "trayCapacity": 5,
   "rows": [
     "BB#YR",
     "G...B",
@@ -20,6 +21,8 @@ Lưu ví dụ dưới đây thành [`Assets/Resources/Levels/06.json`](../Assets
 
 Mỗi màn cần `id` nguyên dương duy nhất, tên ngắn và các hàng dài bằng nhau. Tối đa 7 hàng và 7 cột. Hàng đầu giáp bến. Một xe đi được khi có đường lên mép trên qua các ô trống, chỉ rẽ ngang hoặc dọc. Hai cạnh bên và mép dưới không phải lối ra.
 
+Trường `trayCapacity` là số chỗ trên phà của riêng màn đó. Chọn số nguyên từ **3 đến 7**. Tệp cũ thiếu trường này mặc định có 7 chỗ. Giá trị ghi rõ như `0`, `2` hoặc `8` sẽ bị từ chối khi kiểm tra. Trong [Level Editor](LevelEditor.md), chỉnh **Số chỗ trên phà** rồi bấm **Kiểm tra** trước khi lưu.
+
 | Ký hiệu | Ý nghĩa |
 | --- | --- |
 | `R B Y G P O` | Đỏ, xanh dương, vàng, xanh lá, tím, cam |
@@ -27,6 +30,12 @@ Mỗi màn cần `id` nguyên dương duy nhất, tên ngắn và các hàng dà
 | `#` | Chướng ngại cố định |
 
 Mỗi màu xuất hiện theo bội số của 3. Điều kiện này chưa đủ để bảo đảm có lời giải. Chẳng hạn, `["###", "RRR"]` đủ ba xe đỏ nhưng bị chặn hết lối ra.
+
+## Bố cục theo kích thước lưới
+
+[DockView](../Assets/Runtime/Views/DockView.cs) chọn boong Vườn Mây khi cả hai chiều của lưới đều không quá 4 ô. Lưới lớn hơn dùng boong rộng. Cùng một lưới quyết định vị trí xe, vật cản, vùng nhận chạm và đường chạy. Đổi sức chứa giữ nguyên mảng `rows` và các lối ra.
+
+[FerryView](../Assets/Runtime/Views/FerryView.cs) căn giữa đúng số ô đỗ, chừa một làn để xe rẽ phía trên lưới. [CarView](../Assets/Runtime/Views/CarView.cs) tính một cỡ xe vừa cả ô lưới lẫn ô đỗ. So với màn 4 và 5, xe ở màn 1 và 2 lớn hơn 30%, xe ở màn 3 lớn hơn khoảng 17%. Trong cùng một màn, xe giữ nguyên cỡ từ lúc rời lưới đến khi đỗ, kể cả khi hoàn tác.
 
 ## Kiểm tra
 
@@ -40,27 +49,32 @@ dotnet run --project Tools/Check -c Release -- Assets/Resources/Levels/05.json
 dotnet run --project Tools/Check -c Release -- --simulate
 ```
 
-Công cụ trả về mã lỗi khác 0 nếu dữ liệu sai, màn vô nghiệm hoặc hết ngân sách tìm kiếm. `UNKNOWN` nghĩa là chưa đủ dữ kiện. `UNSOLVABLE` nghĩa là đã duyệt hết các trạng thái có thể đến mà không tìm được đường thắng. Ví dụ màn 6 ở trên có lời giải 12 lượt.
+Công cụ trả về mã lỗi khác 0 nếu dữ liệu sai, màn vô nghiệm hoặc hết ngân sách tìm kiếm. `UNKNOWN` nghĩa là chưa đủ dữ kiện. `UNSOLVABLE` nghĩa là đã duyệt hết các trạng thái có thể đến với số chỗ đã chọn mà không tìm được đường thắng. Ví dụ màn 6 ở trên có lời giải 12 lượt với 5 chỗ và chỉ cần tối thiểu 3 chỗ.
 
 ## Đo độ khó
 
-Mỗi lượt lấy đúng một xe nên mọi lời giải thắng của một màn đều dài bằng số xe. Để đo việc giữ chỗ, công cụ tính **số xe chờ tối thiểu ở thời điểm đông nhất**. Sau mỗi lượt, ba xe cùng màu rời bến ngay, rồi mới đếm số xe chờ. Công cụ thử giải với tối đa 2 xe chờ, sau đó tăng dần giới hạn đến khi tìm được lời giải.
+Mỗi lượt lấy đúng một xe nên mọi cách thắng đều cần số lượt bằng số xe. Công cụ đo thêm hai đại lượng để đánh giá độ khó khi giữ chỗ.
 
-| Màn | Thử thách mới | Xe | Số xe chờ tối thiểu lúc đông nhất | Thắng khi chọn đều | Thắng khi ưu tiên ghép |
-| --- | --- | ---: | ---: | ---: | ---: |
-| 1 · Bến Nắng | Học ghép 3 xe đỏ ngay hàng đầu | 9 | 2 | 1.000 | 1.000 |
-| 2 · Cầu Gió | Rẽ qua đường trống để lấy xe cùng màu | 15 | 3 | 504 | 1.000 |
-| 3 · Vịnh San Hô | Đi vòng qua chướng ngại | 21 | 4 | 72 | 584 |
-| 4 · Đảo Vẹt | Phối hợp sáu màu giữa hai nhánh | 30 | 5 | 1 | 182 |
-| 5 · Eo Song Đảo | Chỉ có hai lối hẹp, phải tính trước bộ cứu chỗ cuối | 39 | 6 | 0 | 89 |
+- **Số xe chờ lúc đông nhất** (`min peak`) được tính theo cách thắng tiết kiệm chỗ nhất. Mỗi lượt, nếu đủ bộ ba thì xóa bộ trước khi đếm. Công cụ thử giải với tối đa 2 xe chờ, sau đó tăng dần giới hạn đến khi có lời giải.
+- **Số chỗ tối thiểu** (`min berths`) bằng số xe chờ lúc đông nhất cộng 1. Phải chừa một chỗ để nhận xe tiếp theo, kể cả khi xe đó hoàn thành bộ ba. Đây là chỉ số **Cần ít nhất … chỗ** trong Level Editor.
+
+| Màn | Lưới | Xe | Chỗ trên phà | Xe chờ lúc đông nhất | Chỗ tối thiểu | Thắng khi chọn đều | Thắng khi ưu tiên ghép |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 · Bến Nắng | 3 × 3 | 9 | 5 | 2 | 3 | 636 | 1.000 |
+| 2 · Cầu Gió | 4 × 4 | 15 | 5 | 3 | 4 | 18 | 895 |
+| 3 · Vịnh San Hô | 5 × 5 | 21 | 6 | 4 | 5 | 1 | 384 |
+| 4 · Đảo Vẹt | 6 × 6 | 30 | 7 | 5 | 6 | 1 | 182 |
+| 5 · Eo Song Đảo | 7 × 7 | 39 | 7 | 6 | 7 | 0 | 89 |
 
 Hai cột cuối là số ván thắng trên 1.000 ván mô phỏng cho từng chiến thuật và từng màn. Mỗi lượt, chiến thuật chọn đều rút ngẫu nhiên một xe có đường đi. Chiến thuật ưu tiên ghép chọn màu đang có nhiều xe chờ nhất trong các màu đi được, rồi rút ngẫu nhiên khi hòa. Cả hai dùng `System.Random(2026 + id)` trên .NET 10 và không hoàn tác. Các số liệu đánh giá hai chiến thuật tự động, chưa đo hành vi người chơi thật.
 
-Màn 5 buộc người chơi có lúc giữ sáu xe. Khi đó, xe thứ bảy chỉ an toàn nếu tạo thành bộ ba. Ví dụ một mở đầu hợp lệ là chạm lần lượt vào các ô `1, 5, 8, 12, 15, 22, 29`. Xe ở ô 29 hoàn thành bộ xanh lá và giải phóng ba chỗ.
+Màn 1 dạy ghép ba xe đỏ ngay hàng đầu. Màn 2 cho người chơi rẽ qua ô trống để lấy xe cùng màu. Dù cả hai phà đều có 5 chỗ, màn 2 chỉ dư một chỗ so với mức tối thiểu. Màn 3 yêu cầu đi vòng qua vật cản. Màn 4 có sáu màu chia thành hai nhánh.
+
+Màn 5 có hai cửa hẹp và buộc người chơi có lúc giữ sáu xe. Khi đó, xe thứ bảy chỉ an toàn nếu tạo thành bộ ba. Ví dụ một mở đầu hợp lệ là chạm lần lượt vào các ô `1, 5, 8, 12, 15, 22, 29`. Xe ở ô 29 hoàn thành bộ xanh lá và giải phóng ba chỗ.
 
 ## Vì sao có thể kiểm tra nhanh?
 
 - [Puzzle](../Assets/Core/Puzzle.cs) tìm đường theo chiều rộng từ tất cả ô ở mép trên. Khi gặp xe, thuật toán đánh dấu xe đó rồi dừng nhánh. Dãy ô nối ngược về mép trên cũng chính là đường cho hoạt ảnh.
 - [Solver](../Assets/Core/Solver.cs) thử theo chiều sâu, ưu tiên màu có sẵn hai xe chờ. Khi gặp ngõ cụt, thuật toán hoàn tác và thử lựa chọn khác. Bản sao bàn chơi bảo đảm gợi ý không thay đổi ván hiện tại.
 - Tối đa 49 ô vừa trong một số 64 bit. Mỗi bit đánh dấu còn xe hay không. Cùng bố cục ban đầu và cùng tập xe còn lại thì số xe mỗi màu trên bến bằng số xe đã lấy của màu đó chia dư cho 3. Thứ tự trên bến không ảnh hưởng lượt hợp lệ. Nhờ vậy việc bỏ qua trạng thái đã thăm không làm mất lời giải.
-- [Bộ kiểm thử](../Tools/Check/RuleTests.cs) phát lại đường giải, kiểm tra từng ô đi qua, trường hợp ghép vào chỗ thứ bảy, hoàn tác lúc thắng hoặc thua, đường bị chặn và giới hạn tìm kiếm.
+- [Bộ kiểm thử](../Tools/Check/RuleTests.cs) phát lại đường giải, kiểm tra từng ô đi qua, các sức chứa từ 3 đến 7, trường hợp ghép vào chỗ cuối, hoàn tác lúc thắng hoặc thua, đường bị chặn và giới hạn tìm kiếm.
