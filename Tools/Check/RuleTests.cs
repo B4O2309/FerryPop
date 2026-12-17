@@ -14,7 +14,12 @@ internal static class RuleTests
 
     private static Move Tap(Puzzle p, int index)
     {
+        var before = (p.Cars, p.Tray, p.Turns, p.Remaining, p.Status);
+        Expect(p.TryPlan(index, out Move plan), $"No preview for legal move at {index}.");
+        Expect(before == (p.Cars, p.Tray, p.Turns, p.Remaining, p.Status), "Preview changed puzzle state.");
         Expect(p.TryMove(index, out Move move), $"Rejected legal move at {index}.");
+        Expect(plan.Index == move.Index && plan.Color == move.Color && plan.Slot == move.Slot &&
+            plan.Matched == move.Matched && plan.Path.SequenceEqual(move.Path), "Preview and committed move differ.");
         return move;
     }
 
@@ -22,6 +27,8 @@ internal static class RuleTests
     {
         CheckBoardValidation();
         CheckRoads();
+        CheckRoutePreview();
+        CheckBlockers();
         CheckGrouping();
         CheckLastSlot();
         CheckSearch();
@@ -52,6 +59,42 @@ internal static class RuleTests
         Tap(p, 5);
         Expect(Tap(p, 7).Path.SequenceEqual(new[] { 7, 8, 5, 2 }), "Expected a turn through a vacant lane.");
         Expect(!Board("#..", "R#R", "R##").CanMove(3), "Row wrap or diagonal escape.");
+    }
+
+    private static void CheckRoutePreview()
+    {
+        // The two lanes on Eo Song Đảo after seven moves of the campaign solution.
+        var p = Board("#Y###P#", "#B###G#", "PGRYOBY", "YROOYRR", "RGRBGPO", "RBOBYRP", "GPPORBG");
+        foreach (int i in new[] { 1, 5, 8, 12, 15, 22, 29 }) Tap(p, i);
+        int[] before = p.Available();
+        foreach (int i in new[] { -1, 0, 5, 18, 49 })
+            Expect(!p.TryPlan(i, out Move invalid) && invalid == null, "Invalid car has a route.");
+        Expect(p.TryPlan(19, out Move blue) && blue.Path.SequenceEqual(new[] { 19, 12, 5 }) &&
+            blue.Color == 'B' && blue.Slot == 3 && !blue.Matched, "Blue must enter beside the first blue.");
+        Expect(p.Blockers(18).SequenceEqual(new[] { 19 }), "Blue blocks the right turn from orange.");
+        Expect(p.Turns == 7 && p.Tray == "YPBR" && before.SequenceEqual(p.Available()), "Preview opened a lane.");
+        Tap(p, 19);
+        Expect(p.Blockers(18).Length == 0, "An open route should have no blockers.");
+        Expect(p.Available().Except(before).SequenceEqual(new[] { 18, 20, 26 }), "Expected three new entrances.");
+        Expect(p.TryPlan(18, out Move orange) && orange.Path.SequenceEqual(new[] { 18, 19, 12, 5 }) &&
+            orange.Color == 'O' && orange.Slot == 5 && !orange.Matched, "Orange must turn into the right lane.");
+        Tap(p, 18);
+        Expect(p.Undo() && p.Undo() && !p.TryPlan(18, out _) && before.SequenceEqual(p.Available()),
+            "Undo must close the branch and invalidate the preview.");
+    }
+
+    private static void CheckBlockers()
+    {
+        var lane = Board("R", "R", "R");
+        Expect(lane.Blockers(2).SequenceEqual(new[] { 0, 1 }), "Clear cars from the exit first.");
+        var detour = Board("R#.", "R#.", "R.B", "#BB");
+        Expect(detour.Blockers(6).SequenceEqual(new[] { 8 }), "Prefer a longer path with fewer blockers.");
+        foreach (int i in new[] { -1, 0, 1, 2, 12 })
+            Expect(detour.Blockers(i).Length == 0, "No blockers for open, empty or invalid cells.");
+        Expect(Board("R#B", ".#.", "R..", "RBB").Blockers(6).SequenceEqual(new[] { 0 }),
+            "Break blocker ties by distance.");
+        Expect(Board("###", "RRR").Blockers(4).Length == 0, "Cannot route through crates.");
+        Expect(detour.Turns == 0 && !detour.Undo() && detour.Remaining == 6, "Blockers changed game state.");
     }
 
     private static void CheckGrouping()

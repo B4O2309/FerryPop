@@ -114,6 +114,54 @@ namespace FerryPop
         public bool CanMove(int index) =>
             index >= 0 && index < layout.Length && (reachable & Bit(index)) != 0;
 
+        // Display only. Find one route by clearing the fewest cars, then the fewest
+        // grid steps. This does not consider tray capacity or promise a winning move.
+        public int[] Blockers(int index)
+        {
+            int size = layout.Length;
+            if (index < 0 || index >= size || (Cars & Bit(index)) == 0 || CanMove(index))
+                return Array.Empty<int>();
+
+            // Dijkstra from the selected car. One blocker costs more than any
+            // simple path on the board. Walking back from the exit gives tap order.
+            var cost = new int[size];
+            var previous = new int[size];
+            for (int i = 0; i < size; i++) cost[i] = int.MaxValue;
+            cost[index] = 0;
+            ulong visited = 0;
+
+            void Relax(int from, int to)
+            {
+                if (layout[to] == '#') return;
+                int candidate = cost[from] + 1 + ((Cars & Bit(to)) != 0 ? size : 0);
+                if (candidate >= cost[to]) return;
+                cost[to] = candidate;
+                previous[to] = from;
+            }
+
+            while (true)
+            {
+                int next = -1;
+                for (int i = 0; i < size; i++)
+                    if ((visited & Bit(i)) == 0 && cost[i] < (next < 0 ? int.MaxValue : cost[next]))
+                        next = i;
+                if (next < 0) return Array.Empty<int>();
+                if (next < Width)
+                {
+                    var result = new List<int>();
+                    for (int i = next; i != index; i = previous[i])
+                        if ((Cars & Bit(i)) != 0) result.Add(i);
+                    return result.ToArray();
+                }
+
+                visited |= Bit(next);
+                Relax(next, next - Width);
+                if (next + Width < size) Relax(next, next + Width);
+                if (next % Width > 0) Relax(next, next - 1);
+                if (next % Width + 1 < Width) Relax(next, next + 1);
+            }
+        }
+
         public int[] Available()
         {
             var result = new List<int>();
@@ -121,7 +169,9 @@ namespace FerryPop
             return result.ToArray();
         }
 
-        public bool TryMove(int index, out Move move)
+        // Read the current route and insertion berth without reserving the car.
+        // A plan is a snapshot. Another tap or undo can change both values.
+        public bool TryPlan(int index, out Move move)
         {
             move = null;
             if (!CanMove(index)) return false;
@@ -137,24 +187,40 @@ namespace FerryPop
             }
 
             char color = layout[index];
-            Apply(index, out int slot, out bool matched);
+            PlanBerth(color, out int slot, out bool matched);
             move = new Move(index, slot, color, matched, path);
             return true;
+        }
+
+        public bool TryMove(int index, out Move move)
+        {
+            if (!TryPlan(index, out move)) return false;
+            Commit(index, move.Slot, move.Matched);
+            return true;
+        }
+
+        private void PlanBerth(char color, out int slot, out bool matched)
+        {
+            int last = Tray.LastIndexOf(color);
+            slot = last < 0 ? Tray.Length : last + 1;
+            matched = last >= 1 && Tray[last - 1] == color;
         }
 
         // The solver uses the same transition without allocating an animation path.
         internal void Apply(int index, out int slot, out bool matched)
         {
+            PlanBerth(layout[index], out slot, out matched);
+            Commit(index, slot, matched);
+        }
+
+        private void Commit(int index, int slot, bool matched)
+        {
             history.Add((Cars, Tray));
             Cars &= ~Bit(index);
             Remaining--;
 
-            char color = layout[index];
-            int last = Tray.LastIndexOf(color);
-            slot = last < 0 ? Tray.Length : last + 1;
-            matched = last >= 1 && Tray[last - 1] == color;
             // Matching on slot seven must free space before testing for a full tray.
-            Tray = matched ? Tray.Remove(last - 1, 2) : Tray.Insert(slot, color.ToString());
+            Tray = matched ? Tray.Remove(slot - 2, 2) : Tray.Insert(slot, layout[index].ToString());
             Refresh();
         }
 
