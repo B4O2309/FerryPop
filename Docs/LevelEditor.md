@@ -1,4 +1,4 @@
-# Thiết kế màn bằng Level Editor · Ferry Pop 5.3
+# Thiết kế màn bằng Level Editor · Ferry Pop 5.4
 
 **[Vẽ viền bản đồ](#vẽ-viền-bản-đồ)** · [Cấu hình viền trong JSON](Levels.md#cấu-hình-viền-trong-json) · [Vẽ vật cản](#chia-lối-trên-boong-bằng-vật-cản)
 
@@ -7,6 +7,14 @@ Chọn **Ferry Pop → Design workspace** để mở bàn vẽ lớn trong Unity
 ## Vẽ viền bản đồ
 
 Nhấn **V** hoặc chọn **Viền bản đồ** cạnh **Xe và vật cản**. Dùng thanh trượt để chỉnh bề rộng mép boong. Dùng cọ để quy định ô nào xe được đi qua. Hai thao tác này có thể kết hợp trên cùng một màn.
+
+### Cân bố cục mà vẫn giữ đường đi
+
+Cả năm màn dùng chung nền Cảng Mây. Để thu gọn một lưới nhỏ hoặc nới rộng lưới đông xe, hãy chỉnh năm thanh trượt và giữ nguyên các ô trên bàn. Xem [thông số viền của từng màn](Levels.md#bố-cục-theo-kích-thước-lưới).
+
+1. Mở **Bến Nắng**, nhấn **V**. Hai cạnh trái và phải cùng dày 65% một ô, gồm **Toàn viền** 50 và mỗi bên cộng 15.
+2. Thử giảm **Toàn viền** xuống 30. Các xe cách nhau xa hơn. Giữ **Trái** và **Phải** bằng nhau để lưới nằm giữa boong. Tăng **Dưới** nếu muốn đẩy lưới lên gần phà hơn.
+3. Bấm **Chơi thử** để xem tỉ lệ thật. Chạm xe đỏ đầu tiên rồi so cỡ xe trên phà với hai xe đỏ còn lại. Dừng Play và nhấn **Ctrl+Z** để hoàn tác lần chỉnh gần nhất. Nút **Đặt lại** đưa mọi thanh về 0, kể cả khi tệp gốc có viền.
 
 ### Chơi thử một mẫu
 
@@ -42,7 +50,7 @@ Trong mục **Số chỗ trên phà** cạnh tên bến, chọn từ **3 đến 
 
 Màn mới mặc định có 7 chỗ. **Nhân bản** giữ sức chứa của màn gốc. **Lưu JSON** ghi số chỗ vào `trayCapacity`. Khi mở tệp cũ thiếu trường này, công cụ dùng 7 chỗ. Nếu tệp ghi số ngoài khoảng cho phép, hãy chọn lại một giá trị hợp lệ trước khi lưu.
 
-**Chơi thử** cho thấy bố cục thật. Lưới có tối đa 4 hàng và 4 cột dùng boong Vườn Mây với cây xanh dọc hai bên. Từ 5 hàng hoặc 5 cột, boong mở rộng để xe có chỗ đi vòng. Các ô đỗ nằm giữa phà. Xe trên lưới, khi rẽ và khi đỗ dùng chung một kích thước trong từng màn. Với lưới lớn, bớt chỗ đỗ có thể tăng độ khó mà cỡ xe vẫn giữ nguyên vì xe còn phải vừa ô lưới.
+Các ô đỗ nằm giữa phà. Xe trên lưới, khi rẽ và khi đỗ dùng chung một kích thước trong từng màn. Cỡ xe phải vừa cả ô lưới và chỗ đỗ. Nếu viền quá dày làm ô lưới hẹp lại, xe trên phà cũng có thể nhỏ đi. Với lưới lớn, bớt chỗ đỗ có thể tăng độ khó mà cỡ xe vẫn giữ nguyên.
 
 ## Tạo màn 6 mà vẫn giữ nguyên năm màn gốc
 

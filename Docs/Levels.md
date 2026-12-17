@@ -1,4 +1,4 @@
-# Thiết kế và kiểm tra màn · Ferry Pop 5.3
+# Thiết kế và kiểm tra màn · Ferry Pop 5.4
 
 **[Cấu hình viền trong JSON](#cấu-hình-viền-trong-json)** · [Vẽ trực tiếp trong Unity](LevelEditor.md#vẽ-viền-bản-đồ) · [Đo độ khó](#đo-độ-khó)
 
@@ -69,7 +69,19 @@ Chỉ đặt `X` lên dấu `.` trong `rows`. Mỗi cụm `X` phải nối theo 
 
 ## Bố cục theo kích thước lưới
 
-[DockView](../Assets/Runtime/Views/DockView.cs) chọn boong Vườn Mây khi cả hai chiều của lưới đều không quá 4 ô. Lưới lớn hơn dùng boong rộng. Cùng một lưới quyết định vị trí xe, vật cản, vùng nhận chạm và đường chạy. Đổi sức chứa giữ nguyên mảng `rows` và các lối ra.
+Cả năm màn dùng chung nền Cảng Mây (`Airship`). Viền dày gom chín xe của Bến Nắng vào giữa boong. Viền mỏng ở Eo Song Đảo dành chỗ cho bảy cột xe và hai lối ra. Các màn đều dùng `"mask": []` để giữ nguyên đường đi qua các ô trống trong `rows`.
+
+Năm cột từ **Toàn viền** đến **Dưới** ghi đúng giá trị thanh trượt trong [Level Editor](LevelEditor.md#cân-bố-cục-mà-vẫn-giữ-đường-đi). Bốn cạnh ghi phần cộng thêm, theo phần trăm cạnh một ô. Kích thước ô tính theo chiều rộng × chiều cao trên canvas 900 × 1600.
+
+| Màn | Toàn viền | Trái | Phải | Trên | Dưới | Kích thước ô |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [1 · Bến Nắng](../Assets/Resources/Levels/01.json) | 50 | 15 | 15 | 2 | 17 | 173,49 × 178,04 |
+| [2 · Cầu Gió](../Assets/Resources/Levels/02.json) | 42 | 8 | 8 | 0 | 8 | 149,20 × 151,63 |
+| [3 · Vịnh San Hô](../Assets/Resources/Levels/03.json) | 30 | 2 | 2 | 0 | 4 | 132,27 × 132,27 |
+| [4 · Đảo Vẹt](../Assets/Resources/Levels/04.json) | 17 | 1 | 1 | 0 | 2 | 117,30 × 117,30 |
+| [5 · Eo Song Đảo](../Assets/Resources/Levels/05.json) | 6 | 2 | 2 | 0 | 4 | 104,19 × 104,19 |
+
+[DockView](../Assets/Runtime/Views/DockView.cs) chia khung 746 × 746 cho số ô và phần viền của từng trục. Ví dụ, Bến Nắng có ba cột và mỗi bên dành 0,65 ô cho viền. Mỗi ô rộng `746 / (3 + 0,65 + 0,65) ≈ 173,49`. Xe, vật cản, vùng nhận chạm và đường chạy dùng chung lưới sau khi trừ viền.
 
 [FerryView](../Assets/Runtime/Views/FerryView.cs) căn giữa đúng số ô đỗ, chừa một làn để xe rẽ phía trên lưới. [CarView](../Assets/Runtime/Views/CarView.cs) tính một cỡ xe vừa cả ô lưới lẫn ô đỗ. So với màn 4 và 5, xe ở màn 1 và 2 lớn hơn 30%, xe ở màn 3 lớn hơn khoảng 17%. Trong cùng một màn, xe giữ nguyên cỡ từ lúc rời lưới đến khi đỗ, kể cả khi hoàn tác.
 
