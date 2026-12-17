@@ -1,6 +1,40 @@
-# Thiết kế màn bằng Level Editor · Ferry Pop 5.2
+# Thiết kế màn bằng Level Editor · Ferry Pop 5.3
+
+**[Vẽ viền bản đồ](#vẽ-viền-bản-đồ)** · [Cấu hình viền trong JSON](Levels.md#cấu-hình-viền-trong-json) · [Vẽ vật cản](#chia-lối-trên-boong-bằng-vật-cản)
 
 Chọn **Ferry Pop → Design workspace** để mở bàn vẽ lớn trong Unity, hoặc **Ferry Pop → Level Editor** để đặt tab cạnh Scene. Nhấn **Shift+Space** khi trỏ vào tab để đổi giữa chế độ phóng to và bố cục thông thường. Khi cửa sổ hẹp, bảng vẽ và bộ giải nằm bên dưới lưới, cuộn xuống để xem. Hàng trên cùng sát phà. Chỉ những xe có đường trống tới hàng đó mới đi được.
+
+## Vẽ viền bản đồ
+
+Nhấn **V** hoặc chọn **Viền bản đồ** cạnh **Xe và vật cản**. Dùng thanh trượt để chỉnh bề rộng mép boong. Dùng cọ để quy định ô nào xe được đi qua. Hai thao tác này có thể kết hợp trên cùng một màn.
+
+### Chơi thử một mẫu
+
+1. Bấm tên màn ở góc trên trái, mở **Mẫu viền** rồi chọn [Cổng Mây](../Assets/Editor/BorderExamples/06.json) hoặc [Cánh Buồm Đôi](../Assets/Editor/BorderExamples/07.json). Editor mở bản nháp với ID còn trống và chọn sẵn tab viền.
+2. Bấm **Chơi thử**, giữ một xe có đường ra và quan sát vệt mây. Dừng Play để quay về bản nháp. Các mẫu nằm trong thư mục Editor nên vẫn chỉ có năm màn khi chơi bình thường.
+3. Thay đổi một cạnh hoặc tô thêm viền, bấm **Kiểm tra → Lời giải → Chạy** để xem đường mới. Bấm **Lưu JSON** nếu muốn thêm bản nháp vào danh sách màn chơi. Tệp mẫu gốc vẫn được giữ nguyên.
+
+| Mẫu | Bố cục | Thử thay đổi |
+| --- | --- | --- |
+| **Cổng Mây** | 5 × 5, 15 xe, 5 chỗ, một cửa ở cột 3 | Tẩy ô viền hàng 1, cột 2 để mở thêm một cửa ngay trên xe đỏ. Xem lại đường đi của xe này. |
+| **Cánh Buồm Đôi** | 7 × 7, 27 xe, 7 chỗ, hai lối quanh khoang máy | Đổi **Phải** từ 14 về 0 để cân hai cạnh. Giữ nguyên các ô viền và so vị trí xe trước và sau khi chỉnh. |
+
+### Chỉnh độ dày và giới hạn đường đi
+
+| Thao tác | Kết quả |
+| --- | --- |
+| Kéo **Toàn viền** | Đặt độ dày chung cho bốn cạnh, từ 0 đến 50% cạnh một ô. Lưới co lại để vừa boong, số hàng và cột giữ nguyên. |
+| Kéo **Trái**, **Phải**, **Trên**, **Dưới** | Cộng thêm 0–50% cho từng cạnh. Với **Toàn viền** 10 và **Trái** 25, cạnh trái dày 35% một ô. Mép trên chừa lối lên phà. |
+| Chọn **Tô viền** rồi kéo từ mép vào ô trống | Các ô màu kem nối thành viền. Xe, gợi ý và bộ giải tránh các ô này. Tô một phần hàng đầu để thu hẹp cửa ra. Vạch xanh cho biết cửa còn mở. |
+| Chọn **Tẩy viền** hoặc kéo chuột phải trong tab viền | Tẩy từ đầu nét ở trong lưới về phía mép. Nếu thao tác làm một mảng viền bị tách rời, editor giữ nguyên ô đó. |
+| **Xóa nét** | Xóa các ô đã tô, giữ nguyên năm thanh trượt. |
+| **Đặt lại** | Xóa các ô viền và đưa cả năm giá trị về 0. Xe và vật cản vẫn ở nguyên vị trí. |
+
+Mỗi mảng viền phải nối ngang hoặc dọc tới ít nhất một mép lưới. Hai ô chỉ chạm góc chưa tạo thành một nét liền. Để đặt một đảo độc lập ở giữa, nhấn **7** để chuyển sang cọ vật cản. Muốn đổi một ô có xe hoặc vật cản thành viền, hãy dời hoặc tẩy nội dung ô trước. Cọ xe và mẫu vật cản cũng không thể đè lên viền.
+
+Hãy chừa ít nhất một ô ở hàng trên cùng cho xe ra. Nếu vật cản chặn nốt cửa còn lại, **Kiểm tra** sẽ báo màn vô nghiệm. Khi chỉnh một màn đang có, dùng **Nhân bản** để thử các biến thể mà vẫn giữ tệp cũ.
+
+**Ctrl+Z** hoàn tác một nét kéo hoặc một lần chỉnh thanh trượt. Khi mở rộng lưới, phần viền chạm cạnh phải hoặc cạnh dưới được nối tới mép mới. Thu lưới sẽ cắt lớp viền cùng các ô tương ứng. Editor hỏi trước nếu phần bị cắt có xe hoặc vật cản.
 
 ## Chọn số chỗ và bố cục
 
@@ -36,6 +70,7 @@ YRGYG
 | 6 | Cam | O |
 | 7 | Vật cản, giữ mẫu đang chọn | # |
 | 8 | Tẩy | . |
+| V | Đổi giữa **Xe và vật cản** và **Viền bản đồ** | `border.mask` dùng `X` hoặc `.` |
 
 Khi con trỏ nằm ngoài ô nhập chữ, dùng **Ctrl+Z** để hoàn tác, **Ctrl+Y** hoặc **Ctrl+Shift+Z** để làm lại, **Ctrl+S** để lưu và **Esc** để thoát xem lời giải. Trên macOS dùng phím Command. Mỗi nét kéo là một bước hoàn tác. Thu nhỏ lưới giữ góc trên bên trái và cắt phần thừa. Có thể hoàn tác thay đổi kích thước hoặc xóa lưới.
 
@@ -51,7 +86,7 @@ Chọn một mẫu ngay dưới bảng màu. Mẫu đã chọn trở thành cọ
 | **Chữ L** | Dài 2–7 ô, sâu 2–7 ô | Tạo một góc khuất. Chừa xe và ô trống trong lòng chữ L. |
 | **Chữ U** | Dài 3–7 ô, sâu 2–7 ô | Tạo ngõ cụt. Xoay để đổi hướng miệng ngõ. |
 
-Con trỏ đặt tại góc trên trái của khung bao mẫu. Di chuột để xem các ô sắp thay đổi. Viền xanh đánh dấu vị trí đặt, viền vàng báo xe sẽ bị thay, viền đỏ báo vượt lưới. Mẫu vượt lưới sẽ không được đặt. Nhấp trái để đóng một mẫu hoặc kéo để tô liên tục. Chuột phải luôn tẩy từng ô, kể cả khi đang chọn một mẫu lớn.
+Con trỏ đặt tại góc trên trái của khung bao mẫu. Di chuột để xem các ô sắp thay đổi. Viền xanh đánh dấu vị trí đặt, viền vàng báo xe sẽ bị thay. Viền đỏ báo mẫu vượt lưới hoặc chạm ô viền. Cả mẫu sẽ được giữ lại trên cọ nếu có ô không đặt được. Nhấp trái để đặt một mẫu hoặc kéo để tô liên tục. Chuột phải luôn tẩy từng ô, kể cả khi đang chọn một mẫu lớn.
 
 **Thử bố cục hai cửa của màn 5.** Trên lưới 7 × 7, đặt **Thanh** dài 2 ô theo chiều dọc tại hàng 1, cột 1 và cột 7. Đặt **Đảo** dài 3 ô, sâu 2 ô tại hàng 1, cột 3. Hai hàng đầu cùng có dạng `#.###.#`. Xe sẽ đi được qua hai cửa ở cột 2 và cột 6 khi các ô đó trống.
 
@@ -90,4 +125,4 @@ Trước khi tẩy, mỗi mẫu có 12 xe và một đường thắng 12 lượt
 
 Cửa sổ luôn chỉnh bản sao trong bộ nhớ. Chọn lại tên tệp ở góc trái để nạp lại từ đĩa. Nếu đổi màn khi còn thay đổi chưa lưu, cửa sổ sẽ hỏi trước khi bỏ bản nháp. Khi chỉnh trực tiếp một màn đã nạp, **Lưu JSON** ghi vào đúng tệp đó và giữ nguyên GUID, kể cả khi đổi ID. Để tạo tệp khác, dùng **Nhân bản**. Nếu tệp đã bị sửa bên ngoài kể từ lần tải, thao tác lưu bị chặn để tránh ghi đè.
 
-Dùng **Ferry Pop → Tests → Level Editor** để kiểm tra sức chứa 3–7, tệp cũ, số chỗ sai và trường hợp ghép ở chỗ cuối. Bộ kiểm thử còn kiểm tra mẫu vật cản, thao tác xoay, tẩy, giới hạn lưới, cách ghép khối, đọc và ghi UTF-8 trong thư mục tạm, phát hiện trùng ID, bảo vệ tệp đã đổi, mẫu màn 6 và phát lại từng bước của chiến dịch. [Thiết kế và kiểm tra màn](Levels.md) giải thích thuật toán và cách chạy kiểm thử bằng .NET.
+Dùng **Ferry Pop → Tests → Level Editor** để kiểm tra cọ viền, độ dày từng cạnh, xung đột với xe và vật cản, đổi kích thước lưới và phát lại lời giải qua một cửa duy nhất. Bộ kiểm thử còn kiểm tra sức chứa 3–7, mẫu vật cản, xoay, tẩy, ghép khối, đọc và ghi UTF-8 trong thư mục tạm, phát hiện trùng ID, bảo vệ tệp đã đổi và phát lại từng bước của chiến dịch. [Thiết kế và kiểm tra màn](Levels.md) giải thích thuật toán và cách chạy kiểm thử bằng .NET.
