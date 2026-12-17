@@ -18,6 +18,6 @@ Người làm bài chọn Car Match, Unity, yêu cầu giữ nguyên năm màn c
 | Bo cua | Codex, C# | Bo góc và xoay xe theo hướng chạy. | Hai góc gần nhau dễ làm xe giật. Giới hạn bán kính theo đoạn ngắn hơn, kiểm tra góc sát chỗ đỗ và điểm cuối hành trình. |
 | Vẽ viền | Codex, Unity | Cho chỉnh độ dày và tô viền trong editor. | Viền có thể thu hẹp cửa ra. Cho bộ giải và thao tác chạm dùng chung lớp ô cấm. Thử 20 ô viền và phát lại 42 lượt trên hai bản nháp. |
 | Hướng và cỡ xe | ImageGen, Unity | Đặt đèn pha ở đầu ảnh và dùng chung cỡ xe. | Xe trông như chạy lùi và nhỏ đi khi đỗ. Dựng lại sáu hình, xoay theo hướng chạy và đo xe trên lưới, trên phà, sau hoàn tác. |
-| Vườn Mây | ImageGen, Unity | Thu boong nhỏ, căn lại hàng đỗ. | Hai màn đầu trống trải. Dùng vườn cây ở rìa, tăng cỡ xe 30% cả trên lưới và trên phà. Đo lại kích thước sau khi đỗ. |
+| Một nền | Codex, Unity | Dùng chung thân phà, chỉnh từng cạnh viền. | Hai màn đầu đổi hẳn kiểu phà. Giảm dần độ dày viền từ 50% xuống 6% một ô. So với bản cũ, cả 114 lượt giải giữ nguyên. |
 
 Xem [các bước thử](QA.md), [hướng dẫn trình vẽ màn](LevelEditor.md), [prompt mỹ thuật](Art.md) và [số liệu âm thanh](Audio.md).

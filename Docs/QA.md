@@ -1,10 +1,10 @@
-# Kiểm thử bản Cảng Mây 5.3
+# Kiểm thử bản Cảng Mây 5.4
 
-Ngày 17/12/2026, Unity 6000.3.12f1, Chrome trên Windows. Các lượt chơi được điều khiển tự động bằng Playwright. Kết quả dưới đây không thay thế cho việc thử trên thiết bị di động thật.
+Ngày 18/12/2026, Unity 6000.3.12f1, Chrome trên Windows. Các lượt chơi được điều khiển tự động bằng Playwright. Kết quả dưới đây không thay thế cho việc thử trên thiết bị di động thật.
 
 ## Unity Editor
 
-- Năm tệp JSON giữ nguyên so với bản 5.2 tại `23796c8`. Số chỗ lần lượt là 5, 5, 6, 7, 7. Thử 25 tổ hợp màn và số chỗ bằng mã C# của dự án. 15 trường hợp có lời giải và 10 trường hợp không đủ chỗ. Số chỗ tối thiểu để thắng lần lượt là 3, 4, 5, 6, 7.
+- So với bản 5.3 tại `8adc10e`, cả năm JSON chỉ thêm `border`. Không có ô nào được tô `X`. Đối chiếu hai lần chạy bộ giải trong Unity cho thấy cả 114 chỉ số ô trùng khớp theo thứ tự. Số chỗ lần lượt là 5, 5, 6, 7, 7. Đã kiểm tra 25 tổ hợp màn và số chỗ bằng mã C# của dự án. 15 trường hợp có lời giải và 10 trường hợp không đủ chỗ. Số chỗ tối thiểu để thắng lần lượt là 3, 4, 5, 6, 7.
 - **Ferry Pop → Tests → Level Editor** kiểm tra ID trùng, chống ghi đè tệp đã thay đổi, đọc lại tiếng Việt, màn vô nghiệm, sức chứa 3–7, tệp cũ thiếu trường sức chứa, giá trị sai 0, 2, 8, mẫu màn 6 trong thư mục tạm và phát lại 114 lượt. Không thêm màn 6 vào trò chơi.
 - Thử đóng hai thanh dọc và một đảo 3 × 2. Kiểm tra đúng ba cụm, hai cửa và không có ô chồng nhau. Xoay chữ L, chữ U, tẩy ô giữa, tô lặp, đặt vượt biên và đọc lại JSON. Thử cả trường hợp giữ xe nằm trong lòng chữ U. Kiểm tra mọi kích thước khối đặc từ 1 × 1 tới 7 × 7.
 - **Ferry Pop → Tests → Deck paths** kiểm tra bán kính bằng 0, đoạn thẳng, điểm trùng, hai góc liên tiếp và đích lệch 4 đơn vị. Kiểm tra hướng, tốc độ theo quãng đường và điểm đầu cuối.
@@ -16,31 +16,32 @@ Ngày 17/12/2026, Unity 6000.3.12f1, Chrome trên Windows. Các lượt chơi đ
 ## Viền bản đồ
 
 - **Level Editor** thử cọ viền, cọ xe và vật cản ở ô trùng nhau, thử tách mảng viền khỏi mép, chặn nốt cửa cuối, thay kích thước, kiểm tra JSON và phát lại các bước ra khỏi một cửa.
-- **Fleet** kiểm tra mức lề tối đa, lề lệch hai bên, kích thước xe và tâm ô chạm. Với hai mẫu, kiểm tra vị trí trên các đường cong mỗi 2 đơn vị canvas từ lúc rời ô đến khi ra khỏi lưới. Không có tâm xe nào đi vào ô viền hoặc khối chắn.
-- **Bản thử riêng trên WebGL** có [Cổng Mây](SingleGate.png) và [Cánh Buồm Đôi](TwinGates.png). Chạm cả 8 và 12 ô viền rồi kiểm tra hàng đỗ vẫn trống. Giữ xe để xem đường gợi ý, thả xe, đo phần sơn trước và sau khi đỗ. Phát lại lần lượt 15 và 27 nước đều thắng. Hai bản nháp nằm ngoài bộ năm màn chơi chính.
+- **Fleet** kiểm tra mức lề tối đa, lề lệch hai bên, kích thước xe và tâm ô chạm. Với cả năm màn chính và hai mẫu, kiểm tra vị trí trên các đường cong mỗi 2 đơn vị canvas từ lúc rời ô đến khi ra khỏi lưới. Không có tâm xe nào đi vào ô viền hoặc khối chắn.
+- **Bản thử riêng trên WebGL 5.3** có [Cổng Mây](SingleGate.png) và [Cánh Buồm Đôi](TwinGates.png). Chạm cả 8 và 12 ô viền rồi kiểm tra hàng đỗ vẫn trống. Giữ xe để xem đường gợi ý, thả xe, đo phần sơn trước và sau khi đỗ. Phát lại lần lượt 15 và 27 nước đều thắng. Hai bản nháp nằm ngoài bộ năm màn chơi chính.
 
-## Bản WebGL
+## Bản WebGL 5.4
 
 | Phép thử | Kết quả quan sát |
 | --- | --- |
 | Mở tệp HTML trực tiếp từ ổ đĩa | Hiện Màn 1 (Bến Nắng), có đủ 9 xe, 5 chỗ trống, chữ tiếng Việt và âm thanh sau tương tác. |
 | Phát lại từng lời giải bằng chuột | Nhận trạng thái thắng sau 9, 15, 21, 30 và 39 lượt. Tổng cộng 114 xe và 38 bộ ba. |
 | Giải nén gói web và chạy máy chủ cục bộ | Chrome ở khung 390 × 844 nhận thao tác cảm ứng, mở được danh sách màn, đi lượt đầu và hoàn tác ở cả năm màn. |
+| Chạm ngoài lưới | Mỗi màn thử chạm vào viền trái, phải, dưới và khoảng trống trước cửa lên phà. Sau 20 lần chạm, không xe nào bị chọn nhầm. |
 | Chạm xe bị chắn | [Các số trên xe](Blockers.png) gợi ý thứ tự dọn đường từ cổng vào. Kiểm tra đường ít xe nhất, đi vòng, chặn bởi vật cản và lối đã mở trong `Tools/Check`. |
-| So xe trước và sau khi đỗ | Chụp xe đầu tiên trên lưới và khi đỗ trong cả 5 màn. Ở khung 540 × 960, phần sơn xe đỏ [màn 1](Garden.png) là 68 × 74 pixel và xe vàng màn 3 là 61 × 66 pixel ở cả hai vị trí. Trên hai cỡ màn hình thử nghiệm, sai lệch đo bằng ngưỡng màu nhiều nhất một pixel theo mỗi chiều. Trong Unity, kích thước các khung xe trùng nhau trong cùng màn. |
-| [Vườn Mây màn 2](Garden-4x4.png) | Lưới 4 × 4 có 15 xe, chừa một ô trống. Hàng cuối nằm trong đường bo của phà. Xe và ô đỗ dùng cùng tỉ lệ như màn 1. |
-| Giữ xe rồi kéo ra ngoài | Màn 1 dùng cảm ứng mô phỏng. Vùng đo trên vệt mây có 242 pixel trắng khi giữ và 0 khi hủy. Không có xe lên phà. Gợi ý sau đó hiện đường màu vàng. |
+| So xe trước và sau khi đỗ | Đo xe đầu tiên trong [cả năm màn](Campaign.png). Unity kiểm tra khung xe với sai số cho phép dưới 0,01 đơn vị canvas. Trên ảnh chụp, so điểm ảnh đủ màu sơn ở 540 × 960 và 390 × 844. Chênh lệch tối đa lần lượt là 1 và 2 pixel theo mỗi chiều. |
+| [Cầu Gió](WindBridge.png) | Lưới 4 × 4 có 15 xe, chừa một ô trống. Hàng cuối nằm trong đường bo của phà. Xe và ô đỗ dùng cùng tỉ lệ như màn 1. |
+| Giữ xe rồi kéo ra ngoài | Màn 1 dùng cảm ứng mô phỏng. Vùng đo trên vệt mây có 295 pixel trắng khi giữ và 0 khi hủy. Không có xe lên phà. Gợi ý sau đó hiện đường màu vàng. |
 | Màn 1, chạm 0, 1, 3, 4 rồi chọn ô 5 | Phà đầy 5 chỗ. Hoàn tác về 4 xe, chọn ô 2 để ghép đỏ, còn 2 xe chờ. |
 | Màn 3, chạm 0, 1, 3, 6, 8 rồi chọn ô 4 | Phà đầy 6 chỗ. Hoàn tác về 5 xe, chọn ô 13 để ghép vàng, còn 3 xe chờ. |
 | Màn 5, chạm ô 1, 5, 8, 12, 15, 22, 16 theo chỉ số từ 0 | Bảy xe chờ, không có bộ ba. Hiện Kẹt bến. Hoàn tác trả lại 6 xe chờ, chơi lại trả về 39 xe trên bãi. |
 | Cùng 6 lượt đầu nhưng chọn ô 29 ở lượt thứ 7 | Bộ xanh lá rời phà. Ván tiếp tục với 4 xe chờ. |
 | Sau 7 lượt trên, giữ xe lam ô 19 | [Hai lối ra](Boarding.png) đều thông. Vệt mây dẫn qua các ô 12 và 5 rồi dừng ở khoảng trống dưới bảy chỗ đỗ. Xe đỏ đứng yên cho tới khi thả xe lam. |
-| Đưa xe lam lên phà rồi giữ xe cam ô 18 | [Vệt mây của xe cam](OrangeTurn.png) rẽ phải qua 19, 12, 5. Xe tự vào chỗ thứ 6 sau khi thả tay. [Ảnh giữa lượt đi](Corner.png) cho thấy đầu xe quay về bên phải rồi hướng lên, đèn hậu và vệt mây ở phía sau. Hoàn tác hai lần đưa xe lam về chỗ, chặn xe cam như cũ. |
+| Đưa xe lam lên phà rồi giữ xe cam ô 18 | [Vệt mây của xe cam](OrangeTurn.png) rẽ phải qua 19, 12, 5. Xe tự vào chỗ thứ 6 sau khi thả tay. [Ảnh giữa lượt đi](Corner.png) cho thấy đầu xe hướng lên sau khi rẽ phải, đèn hậu và vệt mây ở phía sau. Hoàn tác hai lần đưa xe lam về chỗ, chặn xe cam như cũ. |
 | [Khoang dọc](Tower.png) và [khoang ngang](Boarding.png) | So ảnh màn 4 và 5 sau khi tách hai phiên bản. Hai cửa màn 5 vẫn ở cột 2 và 6. |
-| Clip bo cua, ghi ở bản 5.2 | Giữ tốc độ chơi thật, 19,67 giây. Thử xe cam khi bị chặn, mở cửa bên phải, đưa xe qua cửa, hoàn tác rồi dùng cửa trái. |
-| Video demo 5 màn, ghi ở bản 5.2 | Bản ghi canvas và âm thanh trò chơi được phát ở tốc độ 1,48×, dài 59,57 giây. 720 × 1280, 30 hình/giây. |
+| Clip bo cua, ghi ở bản 5.4 | Giữ tốc độ chơi thật, 20,74 giây. Thử xe cam khi bị chặn, mở cửa bên phải, đưa xe qua cửa, hoàn tác rồi dùng cửa trái. |
+| Video demo 5 màn, ghi ở bản 5.4 | Bản ghi canvas và âm thanh trò chơi được phát ở tốc độ 1,53×, dài 59,56 giây. 720 × 1280, 30 hình/giây. |
 
-Khi khởi động trong Chrome, Unity báo truy vấn độ dài âm thanh trong lúc tải mẫu. Bản ghi 5.2 thu được cả nhạc và hiệu ứng. Đỉnh đo sau mã hóa là −4,6 dB. Sau lần chạm đầu không có đoạn nào dưới −55 dB kéo dài từ 0,2 giây trở lên. Không có ngoại lệ C# làm gián đoạn 5 màn.
+Khi khởi động trong Chrome, Unity báo truy vấn độ dài âm thanh trong lúc tải mẫu. Đã kiểm tra tín hiệu âm thanh trong lúc chơi, khi tắt tiếng và sau khi bật lại. Đỉnh đo sau mã hóa video 5 màn là −4,8 dB. Sau lần chạm đầu không có đoạn nào dưới −55 dB kéo dài từ 0,2 giây trở lên. Không có ngoại lệ C# làm gián đoạn 5 màn.
 
 Hai mẫu trong [hướng dẫn vẽ màn](LevelEditor.md) được kiểm tra riêng bằng `Tools/Check` trong thư mục tạm. Lối chữ S và vòng đảo đều có lời giải 12 lượt, lần lượt cần 2 và 3 chỗ chờ. Các ví dụ này không nằm trong `Resources/Levels`.
 
