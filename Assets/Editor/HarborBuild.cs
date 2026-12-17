@@ -3,7 +3,6 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace FerryPop.Editor
@@ -52,22 +51,12 @@ namespace FerryPop.Editor
             }
             settings.ApplyModifiedPropertiesWithoutUndo();
             settings.Dispose();
-            if (!File.Exists(Scene))
-            {
-                Directory.CreateDirectory("Assets/Scenes");
-                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
-                camera.clearFlags = CameraClearFlags.SolidColor;
-                camera.backgroundColor = new Color32(12, 69, 112, 255);
-                camera.tag = "MainCamera";
-                camera.orthographic = true;
-                new GameObject("Ferry Pop", typeof(HarborGame));
-                if (!EditorSceneManager.SaveScene(scene, Scene)) throw new IOException(Scene);
-            }
+            if (!File.Exists(Scene)) throw new BuildFailedException("Missing playable scene " + Scene);
+            PrefabChecks.Run();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
             PlayerSettings.productName = "Ferry Pop";
             PlayerSettings.companyName = "Sunny Wharf";
-            PlayerSettings.bundleVersion = "1.0.0";
+            PlayerSettings.bundleVersion = "2.0.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.WebGL, "com.sunnywharf.ferrypop");
             PlayerSettings.defaultWebScreenWidth = 900;
             PlayerSettings.defaultWebScreenHeight = 1600;
