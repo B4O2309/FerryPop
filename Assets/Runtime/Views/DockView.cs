@@ -31,8 +31,22 @@ namespace FerryPop
             }
             else if (puzzle.Height <= 5) grid.anchoredPosition += Vector2.up * 5;
 
-            return Vector2.Min(maxCell, new Vector2(grid.sizeDelta.x / puzzle.Width,
-                                                    grid.sizeDelta.y / puzzle.Height));
+            var step = Vector2.Min(maxCell, new Vector2(grid.sizeDelta.x / puzzle.Width,
+                                                         grid.sizeDelta.y / puzzle.Height));
+            var edge = puzzle.Border;
+            if (!edge.Active) return step;
+
+            // The envelope stays centred. Each inset consumes a fraction of
+            // the FINAL cell, just as it does on the designer's canvas.
+            Vector2 count = new Vector2(puzzle.Width, puzzle.Height);
+            Vector2 outer = Vector2.Scale(step, count);
+            float cols = count.x + (2 * edge.thickness + edge.left + edge.right) * .01f;
+            float rows = count.y + (2 * edge.thickness + edge.top + edge.bottom) * .01f;
+            step = new Vector2(outer.x / cols, outer.y / rows);
+            grid.sizeDelta = Vector2.Scale(step, count);
+            grid.anchoredPosition += new Vector2((edge.left - edge.right) * step.x,
+                                                 (edge.bottom - edge.top) * step.y) * .005f;
+            return step;
         }
     }
 }

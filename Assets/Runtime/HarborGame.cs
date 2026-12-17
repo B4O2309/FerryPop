@@ -19,6 +19,7 @@ namespace FerryPop
         int current, page, total, streak, displayed;
         Puzzle puzzle;
         Yard yard;
+        readonly DeckRim deckRim = new DeckRim();
         Spray fx;
         RectTransform world, surface, modal, actionUndo, actionHint, actionRestart;
         Text heading, count, note, popup;
@@ -92,7 +93,7 @@ namespace FerryPop
             Close();
             if (world) Destroy(world.gameObject);
             world=Group(surface,"Level "+Level.id);
-            yard=new Yard(hud,puzzle,world,fx,sound);
+            yard=new Yard(hud,puzzle,world,fx,sound,deckRim);
             notePanel.rectTransform.anchoredPosition=notePosition+Vector2.down*yard.NoteOffset;
             heading.text=testing?$"Thử {Level.id}":$"Màn {Level.id}";
             messageUntil=streak=0;
@@ -166,6 +167,7 @@ namespace FerryPop
         void OnApplicationFocus(bool focused) { if (!focused) CancelPress(); }
         void OnApplicationPause(bool paused) { if (paused) CancelPress(); }
         void OnDisable() => CancelPress();
+        void OnDestroy() => deckRim.Dispose();
 
         void ReadPointer()
         {

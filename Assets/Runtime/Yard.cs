@@ -43,9 +43,11 @@ namespace FerryPop
         {
             Vector2 d=point-origin;
             int x=Mathf.FloorToInt(d.x/stepX+.5f), y=Mathf.FloorToInt(d.y/stepY+.5f);
-            return x<0 || x>=puzzle.Width || y<0 || y>=puzzle.Height ? -1 : y*puzzle.Width+x;
+            if (x<0 || x>=puzzle.Width || y<0 || y>=puzzle.Height) return -1;
+            int index=y*puzzle.Width+x;
+            return puzzle.IsBorder(index) ? -1 : index;
         }
-        public Yard(HarborHud hud, Puzzle puzzle, RectTransform layer, Spray fx, HarborAudio sound)
+        public Yard(HarborHud hud, Puzzle puzzle, RectTransform layer, Spray fx, HarborAudio sound, DeckRim rim)
         {
             this.puzzle=puzzle;
             this.fx=fx;
@@ -69,6 +71,7 @@ namespace FerryPop
             float bayY=Bay(0).y;
             exitY=Mathf.Max(center.y+Location(dock.exit).y,
                 Mathf.Min((origin.y+bayY)*.5f,bayY+carSize.y+4));
+            rim.Attach(layer,puzzle,origin-cell*.5f,cell,exitY+carSize.x*.5f);
             cars=new RawImage[puzzle.Width*puzzle.Height];
             var rows=new string[puzzle.Height];
             for (int y=0;y<rows.Length;y++)
@@ -119,7 +122,7 @@ namespace FerryPop
 
         // Only a committed move continues into a berth. Holding a car never
         // rearranges other cars or implies that an exit owns a particular bay.
-        DeckPath Route(Move move, bool boarding=false)
+        internal DeckPath Route(Move move, bool boarding=false)
         {
             int n=move.Path.Length;
             var route=new Vector2[n+(boarding ? 3 : 1)];

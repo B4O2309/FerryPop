@@ -31,6 +31,20 @@ namespace FerryPop.Editor
                         CheckSizes(hud, sample, scene);
                     }
                 }
+                foreach (string name in new[] { "06", "07" })
+                {
+                    var asset = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/Editor/BorderExamples/{name}.json");
+                    Check(asset, "Missing perimeter example " + name);
+                    var level = Catalog.FromJson(asset.text);
+                    CheckSizes(hud, level, scene);
+                    CheckPerimeter(hud, level, scene);
+                }
+                var limits = new LevelData { id = 8, title = "Insets", rows = new[] { "R..", ".R.", "..R" },
+                    border = new MapBorder { left = 50, bottom = 50, thickness = 50 } };
+                CheckPerimeter(hud, limits, scene);
+                limits.border = new MapBorder { right = 37, top = 21 };
+                CheckPerimeter(hud, limits, scene);
+                Debug.Log("[Fleet] PASS asymmetric and maximum insets, painted walls, hit tests and curved paths.");
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
 
@@ -56,7 +70,8 @@ namespace FerryPop.Editor
             Check(moves.Length > 0 && puzzle.TryMove(moves[0], out _), $"Level {level.id} needs an opening move.");
             var root = new GameObject("Fleet test", typeof(RectTransform));
             SceneManager.MoveGameObjectToScene(root, scene);
-            var yard = new Yard(hud, puzzle, (RectTransform)root.transform, null, null);
+            using var rim = new DeckRim();
+            var yard = new Yard(hud, puzzle, (RectTransform)root.transform, null, null, rim);
             var ferry = root.GetComponentInChildren<FerryView>();
             var dock = root.GetComponentInChildren<DockView>();
             Vector2 cell = Vector2.Min(dock.maxCell,
@@ -93,6 +108,48 @@ namespace FerryPop.Editor
             }
             Check(parked == puzzle.Tray.Length && board == puzzle.Remaining && parked > 0 && board > 0,
                 $"Level {level.id} must compare both parked and waiting cars.");
+        }
+
+        static void CheckPerimeter(HarborHud hud, LevelData level, Scene scene)
+        {
+            var root = new GameObject("Bounds test", typeof(RectTransform));
+            SceneManager.MoveGameObjectToScene(root, scene);
+            var puzzle = new Puzzle(level);
+            using var rim = new DeckRim();
+            var yard = new Yard(hud, puzzle, (RectTransform)root.transform, null, null, rim);
+            var dock = root.GetComponentInChildren<DockView>();
+            var frame = root.transform.Find("Deck perimeter").GetComponent<UnityEngine.UI.RawImage>();
+            Check(frame.texture && !frame.raycastTarget, "Rim texture or hit testing.");
+            var cell = new Vector2(dock.grid.rect.width / puzzle.Width, dock.grid.rect.height / puzzle.Height);
+            var center = ((RectTransform)dock.transform).anchoredPosition + dock.grid.anchoredPosition;
+            center.y *= -1;
+            var start = center - dock.grid.rect.size * .5f;
+            var edge = level.border;
+            Check(Mathf.Abs((center.x-450)/cell.x - (edge.left-edge.right)*.005f) < .001f,
+                "Left and right margins shifted the board incorrectly.");
+            for (int i = 0; i < level.rows.Length*puzzle.Width; i++)
+            {
+                int x = i % puzzle.Width, y = i / puzzle.Width;
+                var point = start + Vector2.Scale(cell,new Vector2(x+.5f,y+.5f));
+                Check(yard.Index(point) == (edge.Contains(x,y) ? -1 : i), "Wrong hit at " + i);
+            }
+            Check(yard.Index(start - Vector2.one) == -1 && yard.Index(start + dock.grid.rect.size + Vector2.one) == -1,
+                "Hit outside the inner rectangle.");
+            var solution = Solver.Solve(puzzle);
+            Check(solution.Moves != null, "Missing perimeter solution.");
+            foreach (int index in solution.Moves)
+            {
+                Check(puzzle.TryMove(index,out var move), "Illegal example move.");
+                var path = yard.Route(move, true);
+                for (float distance=0; distance<path.Length; distance+=2)
+                {
+                    Vector2 p = path.Sample(distance, out _);
+                    if (p.y < start.y) continue; // Ferry and transverse lane
+                    int hit = yard.Index(p);
+                    Check(hit >= 0 && puzzle[hit] != '#', "Curve crosses a wall on move " + index);
+                }
+            }
+            Check(puzzle.Status == GameStatus.Won, "Incomplete perimeter solution.");
         }
 
         static void CheckHeading(Vector2[] points)
