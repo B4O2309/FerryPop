@@ -5,5 +5,7 @@
 *.jpg binary
 *.unity text
 *.meta text
+# Unity serializes empty TextureImporter fields with a space after the key.
+*.png.meta whitespace=-blank-at-eol
 *.asset text
 *.cs text

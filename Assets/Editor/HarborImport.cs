@@ -15,12 +15,13 @@ namespace FerryPop.Editor
             t.npotScale = TextureImporterNPOTScale.None;
             t.alphaIsTransparency = true;
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
-            bool tile = file == "Fleet" || file == "Crate";
+            bool small = file == "Pod" || file == "Fender";
+            bool large = file == "Engine" || file == "Vent" || file == "Tower";
+            bool tile = file == "Fleet" || small || large;
             t.mipmapEnabled = tile;
             t.wrapMode = TextureWrapMode.Clamp;
             t.filterMode = tile ? FilterMode.Trilinear : FilterMode.Bilinear;
-            t.maxTextureSize = file == "Balloon" ? 128 : file == "Crate" ? 512 :
-                file == "Dock" ? 1024 : 2048;
+            t.maxTextureSize = file == "Balloon" ? 128 : small ? 512 : large ? 1024 : 2048;
         }
 
         void OnPreprocessAudio()
