@@ -130,11 +130,70 @@ namespace FerryPop.Editor
             Debug.Log("[Level Editor] PASS legacy, invalid and per-level capacities, minimum and replay.");
         }
 
+        private static void CheckBorder()
+        {
+            var old = LevelFiles.Parse("{\"id\":1,\"title\":\"Bến cũ\",\"rows\":[\"RRR\"]}");
+            Expect(!old.border.Active, "legacy board has no additional rim");
+            var level = Board(".....", ".#...", "RRR..", ".....");
+            level.border = new MapBorder { thickness = 10, left = 25, right = 5, top = 18, bottom = 30 };
+            var grid = LevelEditorWindow.FitGrid(new Rect(0, 0, 500, 400), 5, 4, level.border,
+                out var outer, out float cell);
+            Expect(Mathf.Abs((grid.x-outer.x)/cell - .35f) < .001f &&
+                Mathf.Abs((outer.xMax-grid.xMax)/cell - .15f) < .001f &&
+                Mathf.Abs((grid.y-outer.y)/cell - .28f) < .001f &&
+                Mathf.Abs((outer.yMax-grid.yMax)/cell - .4f) < .001f, "live editor rim insets");
+            string Paint(int x, int y, bool erase = false)
+            {
+                level.border = BorderBrush.Paint(level.border, level.rows, x, y, erase, out string issue);
+                return issue;
+            }
+
+            var initial = level.border;
+            Expect(Paint(0, 2) != null && Paint(1, 1) != null && Paint(2, 1) != null &&
+                initial == level.border, "rim may not overwrite cars, obstacles, or start inside");
+            Expect(Paint(4, 1) == null && Paint(3, 1) == null && !initial.Contains(4, 1),
+                "grow the perimeter without mutating the previous snapshot");
+            Expect(Paint(4, 1, true) != null && level.border.Contains(4, 1), "refuse detached islands");
+            var bar = new ObstacleStamp(StampShape.Bar, 2);
+            Expect(bar.Paint(level.rows, 2, 1, '#', level.border) == level.rows &&
+                ObstacleStamp.Single.Paint(level.rows, 4, 1, 'B', level.border) == level.rows,
+                "no partial stamp or vehicle on the border");
+            Expect(Paint(3, 1, true) == null && Paint(4, 1, true) == null, "peel back the contour");
+            for (int x = 0; x < 4; x++) Expect(Paint(x, 0) == null, "narrow the top exit");
+            Expect(Paint(4, 0) != null && !level.border.Contains(4, 0), "keep at least one exit");
+
+            var copy = LevelFiles.Parse(JsonUtility.ToJson(level));
+            Expect(copy.border.mask.SequenceEqual(level.border.mask) && copy.border.left == 25 &&
+                copy.border.thickness == 10 && copy.border.top == 18, "border JSON round trip");
+            var solution = LevelAnalysis.Analyze(copy);
+            Expect(solution.Route?.Length == 3, "solver through a single door");
+            for (int i = 0; i < 3; i++)
+            {
+                var step = solution.AtStep(copy, i);
+                Expect(step.TryPlan(solution.Route[i], out var move) &&
+                    move.Path.Last() == 4 && !move.Path.Any(step.IsBorder), "replay follows the open door");
+            }
+            copy.border.mask = new[] { "..." };
+            Expect(LevelFiles.CheckShapeAndColors(copy) != null &&
+                BorderBrush.Paint(copy.border, copy.rows, 0, 0, false, out _) == copy.border,
+                "malformed imported rim remains safe to preview and reset");
+            var grow = Board("....", "....", "RRR.", "....");
+            grow.border.mask = new[] { "....", "..XX", "....", ".X.." };
+            LevelFiles.Resize(grow, 5, 5);
+            Expect(grow.border.mask[1] == "..XXX" && grow.border.mask[4] == ".X..." &&
+                LevelFiles.CheckShapeAndColors(grow) == null, "keep right and bottom edges attached");
+            LevelFiles.Resize(grow, 3, 3);
+            Expect(grow.border.mask.SequenceEqual(new[] { "...", "..X", "..." }) &&
+                LevelFiles.CheckShapeAndColors(grow) == null, "crop mask with the board");
+            Debug.Log("[Level Editor] PASS border brush, insets, resize, conflicts, JSON and constrained replay.");
+        }
+
         [MenuItem("Ferry Pop/Tests/Level Editor")]
         public static void Run()
         {
             CheckObstacleStamps();
             CheckCapacity();
+            CheckBorder();
             var sample = Board("BB#YR", "G...B", "YRGYG", "##R##");
             LevelFiles.CheckIds(sample.id, "", Array.Empty<string>());
             Expect(LevelFiles.CheckShapeAndColors(sample) == null, "valid sample");
@@ -176,11 +235,12 @@ namespace FerryPop.Editor
                 Reject(() => LevelFiles.Write(file, check, null), "target already exists");
                 check.title = "Bến thử";
                 check.trayCapacity = 5;
+                check.border.thickness = 12;
                 LevelFiles.Write(file, check, saved);
                 Reject(() => LevelFiles.Write(file, sample, saved), "stale overwrite");
                 var edited = LevelFiles.Parse(File.ReadAllText(file));
-                Expect(edited.title == check.title && edited.trayCapacity == check.trayCapacity,
-                    "preserve newer title and capacity");
+                Expect(edited.title == check.title && edited.trayCapacity == check.trayCapacity &&
+                    edited.border.thickness == 12, "preserve newer title, capacity and rim");
             }
             finally
             {
