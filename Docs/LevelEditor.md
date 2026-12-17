@@ -1,4 +1,4 @@
-# Thiết kế màn bằng Level Editor · Ferry Pop 5.5
+# Thiết kế màn bằng Level Editor · Ferry Pop 5.6
 
 **[Vẽ viền bản đồ](#vẽ-viền-bản-đồ)** · [Cấu hình viền trong JSON](Levels.md#cấu-hình-viền-trong-json) · [Vẽ vật cản](#chia-lối-trên-boong-bằng-vật-cản)
 
@@ -12,9 +12,9 @@ Nhấn **V** hoặc chọn **Viền bản đồ** cạnh **Xe và vật cản**.
 
 Cả năm màn dùng chung nền Cảng Mây. Để thu gọn một lưới nhỏ hoặc nới rộng lưới đông xe, hãy chỉnh năm thanh trượt và giữ nguyên các ô trên bàn. Xem [thông số viền của từng màn](Levels.md#bố-cục-theo-kích-thước-lưới).
 
-1. Mở **Bến Nắng**, nhấn **V**. Hai cạnh trái và phải cùng dày 65% một ô, gồm **Toàn viền** 50 và mỗi bên cộng 15.
-2. Thử giảm **Toàn viền** xuống 30. Các xe cách nhau xa hơn. Giữ **Trái** và **Phải** bằng nhau để lưới nằm giữa boong. Tăng **Dưới** nếu muốn đẩy lưới lên gần phà hơn.
-3. Bấm **Chơi thử** để xem tỉ lệ thật. Chạm xe đỏ đầu tiên rồi so cỡ xe trên phà với hai xe đỏ còn lại. Dừng Play và nhấn **Ctrl+Z** để hoàn tác lần chỉnh gần nhất. Nút **Đặt lại** đưa mọi thanh về 0, kể cả khi tệp gốc có viền.
+1. Mở **Bến Nắng**, nhấn **V**. Hai cạnh trái và phải cùng dày 22% một ô, gồm **Toàn viền** 16 và mỗi bên cộng 6. Phần kem chiếm thêm một số ô ở bốn góc do cọ viền tạo.
+2. Thử giảm **Toàn viền** xuống 6. Các xe cách nhau xa hơn, cửa giữa vẫn rộng một ô. Giữ **Trái** và **Phải** bằng nhau để lưới nằm giữa boong. Tăng **Dưới** nếu muốn đẩy lưới lên gần phà hơn.
+3. Bấm **Chơi thử** để xem tỉ lệ thật. Chạm xe đỏ đầu tiên rồi so cỡ xe trên phà với hai xe đỏ còn lại. Dừng Play và nhấn **Ctrl+Z** để hoàn tác lần chỉnh gần nhất. **Đặt lại** đưa cả năm thanh về 0 và xóa mọi ô viền đã tô.
 
 ### Chơi thử một mẫu
 
@@ -96,7 +96,14 @@ Chọn một mẫu ngay dưới bảng màu. Mẫu đã chọn trở thành cọ
 
 Con trỏ đặt tại góc trên trái của khung bao mẫu. Di chuột để xem các ô sắp thay đổi. Viền xanh đánh dấu vị trí đặt, viền vàng báo xe sẽ bị thay. Viền đỏ báo mẫu vượt lưới hoặc chạm ô viền. Cả mẫu sẽ được giữ lại trên cọ nếu có ô không đặt được. Nhấp trái để đặt một mẫu hoặc kéo để tô liên tục. Chuột phải luôn tẩy từng ô, kể cả khi đang chọn một mẫu lớn.
 
-**Thử bố cục hai cửa của màn 5.** Trên lưới 7 × 7, đặt **Thanh** dài 2 ô theo chiều dọc tại hàng 1, cột 1 và cột 7. Đặt **Đảo** dài 3 ô, sâu 2 ô tại hàng 1, cột 3. Hai hàng đầu cùng có dạng `#.###.#`. Xe sẽ đi được qua hai cửa ở cột 2 và cột 6 khi các ô đó trống.
+### Thử cửa giữa và hai nhánh của màn 5
+
+1. Mở **Eo Song Đảo**, bấm **Nhân bản** để giữ nguyên màn gốc. Trong tab **Viền bản đồ**, kiểm tra hàng đầu. Ba ô màu kem bên trái và ba ô bên phải chừa đúng cột 4 cho xe đi qua.
+2. Bấm **7**, dùng chuột phải tẩy ba ô chắn ở hàng 3, cột 3–5. Chọn **Thanh** dài 3 ô, nằm ngang. Đặt cọ ở hàng 3, cột 3 để khôi phục khối chắn. Thử **Kiểm tra** với 6 chỗ rồi 7 chỗ. Chỉ cấu hình 7 chỗ có lời giải.
+3. Với 7 chỗ, chọn **Lời giải** rồi kéo thanh trượt tới lượt 6. Hàng đỗ có hai xe cam, hai tím, một lục và một đỏ. Xe cam tiếp theo ở hàng 4, cột 4 sẽ [đi vòng bên trái](OrangeTurn.png). Bấm **Sau** một lần để kiểm tra phà còn 4 xe.
+4. Bấm **Vẽ tiếp**, nhấn **V** rồi nhấp chuột phải vào ô viền hàng 1, cột 6 rồi chạy **Kiểm tra** lại. Xe vàng ở ngay dưới có thêm đường ra riêng. Dùng **Chơi thử** để so sánh, sau đó dừng Play rồi **Ctrl+Z** nếu muốn khôi phục cửa cũ.
+
+Xem [năm bố cục](Campaign.png) để đối chiếu số cửa, [các xe phải dời](Blockers.png) và [lượt ghép xe cam](Boarding.png) của màn 5.
 
 JSON chỉ lưu `#` cho các ô bị chắn. Khi vẽ, xem lời giải và chạy game, các ô liền nhau được ghép thành từng khối chữ nhật. Hai lần đặt liền nhau có thể tạo thành một khối lớn. Tẩy một ô có thể tách khối hoặc mở thêm lối, không cần chỉnh prefab. Sau khi sửa, bấm **Kiểm tra** để xác nhận số xe từng màu và khả năng giải màn.
 

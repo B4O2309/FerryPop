@@ -1,10 +1,22 @@
-# Chạy, kiểm tra và đóng gói
+# Chạy, kiểm tra và đóng gói · Ferry Pop 5.6
 
 ## Chạy dự án
 
 1. Dùng Unity Hub thêm thư mục chứa `Assets`, `Packages` và `ProjectSettings`. Phiên bản đã kiểm tra là Unity 6000.3.12f1, đi kèm Web Build Support.
 2. Mở `Assets/Scenes/Harbor.unity`. Trong Game View chọn 9:16 và nhấn **Play**. Scene chứa một bản thể của prefab GameplayHUD. HarborGame lấy các tham chiếu từ HUD và nạp màn đầu tiên khi vào Play.
-3. Chạm nhanh để đưa xe lên phà. Giữ để xem các ô trống dẫn tới khoảng chung dưới hàng đỗ, trượt ra khỏi ô để hủy. Nếu xe bị chặn, các số chỉ một thứ tự dọn đường. Thứ tự đó không xét sức chứa phà. Dùng **Gợi ý** để tính nước đi theo lời giải. **Z** hoàn tác, **H** gợi ý, **R** chơi lại. Nút bốn ô mở danh sách màn. Mỗi ngôi sao ghi nhận một màn đã thắng, lưu trên thiết bị. Khi mở game lại, màn đầu tiên luôn sẵn sàng cho người chơi mới.
+3. Giữ một xe đỏ để xem đường đi qua cửa giữa. Thả trong cùng ô để đưa xe lên phà hoặc trượt ra ngoài để hủy. Chạm đủ ba xe đỏ để ghép bộ đầu. Với xe bị chặn, các số gợi ý thứ tự dọn đường mà chưa xét sức chứa. Dùng **Gợi ý** để tìm một nước vẫn có thể thắng. **Z** hoàn tác, **H** gợi ý, **R** chơi lại. Nút bốn ô mở danh sách màn. Nhấn **Esc** để trở về ván đang chơi.
+
+Mỗi ngôi sao trong danh sách ghi nhận một màn đã thắng trên thiết bị. [HarborGame.WinKey](../Assets/Runtime/HarborGame.cs) dùng ID, bố cục xe và vật cản, mặt nạ viền và số chỗ trên phà để nhận diện màn. Thay tên, câu hướng dẫn hay độ dày viền vẫn giữ sao. Khi đổi cửa hoặc sức chứa, người chơi cần thắng lại để nhận sao cho bố cục mới. Khi khởi động, trò chơi luôn mở màn đầu.
+
+## Kiểm tra trước khi xuất
+
+Dùng .NET SDK 10 tại thư mục dự án để kiểm tra luật, đối chiếu [năm bố cục](Levels.md#bố-cục-theo-kích-thước-lưới) và mô phỏng hai chiến thuật.
+
+```sh
+dotnet run --project Tools/Check -c Release -- --campaign --simulate
+```
+
+Với một bản nháp riêng, truyền đường dẫn tệp thay hai tùy chọn trên. Trong Unity, chạy **Ferry Pop → Tests → Level Editor** để kiểm tra quá trình vẽ, lưu, nạp và phát lại. **Fleet** trong cùng menu kiểm tra kích thước xe thực tế, hướng xe, viền, đường cong và cách ghi nhận sao. [Hướng dẫn kiểm thử](QA.md) có các bước thao tác trực tiếp.
 
 ## Xuất WebGL
 
@@ -47,7 +59,7 @@ Mở prefab trong Project để sửa các màn cùng lúc. Thay đổi vị tr�
 | [UI](../Assets/Prefabs/UI) | GameplayHUD, LevelPicker, WinPopup, LosePopup | Điều chỉnh nút và nhãn ở RectTransform tương ứng. HarborHud giữ liên kết tới các prefab còn lại. Khi thay hình nút, kiểm tra lại cả vùng nhận chạm. |
 | [VFX](../Assets/Prefabs/VFX) | Confetti, Flash, MatchSpark, Ripple, Streamer, Trail, Balloon | Sửa ảnh của mỗi hạt. `Spray` quản lý chuyển động và tái sử dụng hạt. `Yard.Sail` phát ba đợt nổ theo cao độ của âm ghép. |
 
-[CarView.SizeFor](../Assets/Runtime/Views/CarView.cs) tính một kích thước chung theo ô lưới, các ô đỗ đang dùng và khoảng cách giữa các tâm ô. Trên canvas 900 × 1600, kích thước xe lần lượt là 122,30 × 130,87 ở hai màn đầu, 109,76 × 117,44 ở màn 3 và 94,08 × 100,67 ở hai màn cuối. Thay đổi `Footprint` sẽ áp dụng đồng thời cho xe đang chờ, đang chạy và đã đỗ. Khi thay hình, để đầu xe hướng lên trên. Tọa độ lưới tăng dần xuống dưới, nên `DeckPath` đổi dấu trục dọc khi tính góc quay.
+[CarView.SizeFor](../Assets/Runtime/Views/CarView.cs) tính một kích thước chung theo ô lưới, các ô đỗ đang dùng và khoảng cách giữa các tâm ô. Trên canvas 900 × 1600, kích thước xe lần lượt là 122,30 × 130,87 ở màn 1, 109,76 × 117,44 ở màn 2 và 3 và 94,08 × 100,67 ở hai màn cuối. Thay đổi `Footprint` sẽ áp dụng đồng thời cho xe đang chờ, đang chạy và đã đỗ. Khi thay hình, để đầu xe hướng lên trên. Tọa độ lưới tăng dần xuống dưới, nên `DeckPath` đổi dấu trục dọc khi tính góc quay.
 
 Trên canvas 900 × 1600, `DockView` dùng khung `Grid` 746 × 746 với tâm tại (450, 898), tính từ góc trên trái. `Max Cell` giới hạn mỗi ô ở 250 × 250 trước khi trừ viền. Cả năm màn dùng cùng prefab. Để đổi khoảng cách giữa các xe ở một màn, chỉnh [độ dày viền trong Level Editor](LevelEditor.md#cân-bố-cục-mà-vẫn-giữ-đường-đi). [Bảng thông số](Levels.md#bố-cục-theo-kích-thước-lưới) liệt kê kích thước ô sau khi trừ viền.
 
@@ -55,7 +67,7 @@ Trên canvas 900 × 1600, `DockView` dùng khung `Grid` 746 × 746 với tâm t�
 
 [MapBorder](../Assets/Core/MapBorder.cs) lưu độ dày theo tỉ lệ của ô và các ô thuộc viền. Khi `border` có hiệu lực, `DockView` trừ phần viền khỏi diện tích lưới. [DeckRim](../Assets/Runtime/DeckRim.cs) tạo bề mặt viền cho [CloudHull.shader](../Assets/Resources/Art/Harbor/CloudHull.shader) trên chính `Ferry/Hull`. Khi hoàn tác, trò chơi dùng lại material và texture này. [Yard](../Assets/Runtime/Yard.cs) bỏ vùng viền khỏi phép nhận chạm. `Puzzle` bỏ các ô này khi tính đường đi và khi tìm thứ tự dời xe. [Hai bản nháp](../Assets/Editor/BorderExamples/) chỉ được tải từ Level Editor. Muốn đưa một bản nháp vào bộ màn, hãy chơi thử rồi chọn **Lưu JSON**.
 
-Sau khi chỉnh, chạy **Ferry Pop → Tests → Fleet** để so kích thước và hướng xe. Chạy **Ferry Pop → Tests → Prefab links** để phát hiện liên kết thiếu, font bị mất hoặc sai số vị trí đỗ. Dùng **Ferry Pop → Tests → Deck paths** để thử đường có góc cua và hai chỗ đỗ gần thẳng hàng. Chọn **Ferry Pop → Check all levels** để kiểm tra các màn đã lưu. Xem thêm [các ca kiểm thử](QA.md).
+Sau khi chỉnh prefab, chọn **Ferry Pop → Tests → Prefab links** để phát hiện liên kết thiếu, font bị mất hoặc sai số vị trí đỗ. Dùng **Ferry Pop → Tests → Deck paths** để thử đường có góc cua và hai chỗ đỗ gần thẳng hàng. Chọn **Ferry Pop → Check all levels** để phát lại lời giải cho tất cả màn đã lưu.
 
 ## Dựng lại tài nguyên
 

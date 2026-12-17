@@ -1,20 +1,20 @@
-# Mỹ thuật · Cảng Mây 5.5
+# Mỹ thuật · Cảng Mây 5.6
 
-[Phác thảo Hai lối](Concept-Deck.png) · [Bản chơi WebGL](CloudPort.png) · [Khoang dọc ở màn 4](Tower.png) · [Khoang ngang ở màn 5](Boarding.png) · [Tài nguyên trong Unity](../Assets/Resources/Art/Harbor)
+[Cả năm màn](Campaign.png) · [Bến Nắng](SunPier.png) · [Cầu Gió](WindBridge.png) · [Vịnh San Hô](CloudPort.png) · [Đảo Vẹt](Tower.png) · [Eo Song Đảo](Boarding.png)
 
 Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống giữa các xe và vật cản tạo thành lối đi. Mặt boong tím nhạt chạy liền đến hàng chỗ đỗ dưới buồng lái. Xe có thể ra từ bất kỳ cửa nào còn thông. Khi người chơi giữ xe, vệt mây chỉ dẫn tới khoảng trống chung trước hàng đỗ. Trò chơi tự xếp xe cùng màu cạnh nhau khi xe lên phà.
 
 ## Dựng phà trong Unity
 
 - **Sky** giữ mây và đảo nổi ở rìa màn hình. **Airship** ghép buồng lái, thân phà và sàn thành một hình duy nhất. `Ferry.prefab` căn giữa 3–7 chỗ đỗ, đặt hai cánh quạt riêng. Khi phà cất cánh, tốc độ quay tăng từ 155 lên 630 độ mỗi giây.
-- [Cả năm màn](Campaign.png) dùng cùng nền **Sky** và thân phà **Airship**. Viền dày ôm sát lưới ở [Bến Nắng](SunPier.png) và [Cầu Gió](WindBridge.png). Viền mỏng dần khi lưới tăng lên 7 × 7. Một hàng đinh tán chạy dọc mỗi bên mạn. Các dải đỏ liền nhau từ mép phà đến mặt boong. Bản [Vườn Mây cũ](../ArtSource/CloudPort52/Garden.png) được lưu ngoài thư mục Assets.
-- `Dock.prefab` xác định vùng đặt xe, vật cản và lối ra. [DeckPath](../Assets/Runtime/DeckPath.cs) bo góc theo các điểm trên đường đi hợp lệ của xe. [Yard](../Assets/Runtime/Yard.cs) cập nhật vị trí và góc xoay của xe khi di chuyển.
+- Cả năm màn dùng chung nền **Sky** và thân phà **Airship**. Ở Bến Nắng, viền ôm các góc để ba xe đỏ nổi bật trước cửa giữa. Cầu Gió có hai cửa tách rời, Vịnh San Hô có một cửa rộng lệch trái. Đảo Vẹt mở ba cửa xen kẽ, Eo Song Đảo thu còn một cửa. Hàng đinh tán và hai dải đỏ chạy liền từ mép phà đến mặt boong. Bản [Vườn Mây cũ](../ArtSource/CloudPort52/Garden.png) lưu ngoài thư mục Assets.
+- `Dock.prefab` xác định vùng đặt xe, vật cản và lối ra. [DeckPath](../Assets/Runtime/DeckPath.cs) bo góc theo đường đi hợp lệ. [Yard](../Assets/Runtime/Yard.cs) xoay xe theo tiếp tuyến trong [khúc cua quanh thanh chắn](Corner.png). Khi chạm xe bị chặn, [các số trên xe](Blockers.png) chỉ thứ tự dọn đường. Giữ xe đã có đường để xem [vệt mây qua đầu trái của thanh chắn](OrangeTurn.png).
 - **[Fleet](../Assets/Resources/Art/Harbor/Fleet.png)** chứa sáu xe trên hai hàng. Từ bản 5.1, đầu xe và hai đèn pha nằm ở mép trên. Đuôi xe có hai đèn đỏ và biển số. Vệt mây chuyển động phát ra phía sau đuôi xe. `Car.prefab` lưu sáu vùng UV theo thứ tự `R B Y G P O`. Game và trình vẽ màn dùng chung thứ tự này. Các biểu tượng nổi màu trắng trên nóc giúp nhận biết nhóm xe khi khó phân biệt màu sơn.
 - **Balloon** là khinh khí cầu xuất hiện hai bên bảng thắng. Các tia sáng, sao và dải giấy đi theo nhịp âm thanh. [Chạm mây](Audio.md) mô tả ba mốc âm khi ghép xe.
 
 ## Viền theo hình dạng lưới
 
-[Viền một cửa](SingleGate.png) · [Viền hai nhánh](TwinGates.png) · [Cọ viền trong editor](LevelEditor.md#vẽ-viền-bản-đồ)
+[Mẫu Cổng Mây](SingleGate.png) · [Mẫu Cánh Buồm Đôi](TwinGates.png) · [Cọ viền trong editor](LevelEditor.md#vẽ-viền-bản-đồ)
 
 [DeckRim](../Assets/Runtime/DeckRim.cs) gộp các dải viền với ô `X` và tính khoảng cách tới mép trong. Hình dạng thay đổi theo lưới và độ dày từng cạnh. Từ dưới buồng lái, hai mạn uốn dần vào trong. Mép trên vẫn thông với làn đỗ chung. Các đầu nhô ra do cọ viền tạo có thể có thêm đinh tán.
 
@@ -26,15 +26,15 @@ Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống
 
 | Hình | Điều kiện | Ví dụ | Dấu hiệu nhận biết |
 | --- | --- | --- | --- |
-| [Pod](../Assets/Resources/Art/Harbor/Pod.png) | 1 hàng, 1 hoặc 2 cột | 1 × 1 ở màn 3 | Đệm ngắn có một đinh tán vàng ở giữa. |
-| [Fender](../Assets/Resources/Art/Harbor/Fender.png) | 1 cột, từ 2 hàng | 1 × 2 ở hai mép màn 5 | Đệm dọc, một đai đỏ và hai đinh tán. |
-| [Engine](../Assets/Resources/Art/Harbor/Engine.png) | Rộng bằng hoặc hơn chiều cao, mỗi cạnh từ 2 ô | 3 × 2 ở giữa màn 5 | Hộp động cơ có ngôi sao vàng giữa hai cửa gió tím. |
-| [Tower](../Assets/Resources/Art/Harbor/Tower.png) | Cao hơn chiều rộng, từ 2 cột | 2 × 3 ở màn 4 | Hai đai ngang, ngôi sao nằm giữa cửa gió trên và dưới. |
-| [Vent](../Assets/Resources/Art/Harbor/Vent.png) | 1 hàng, từ 3 cột | Thanh ngang 5 × 1 trong trình vẽ | Dãy cửa gió tím, hai đầu có đai đỏ và đinh tán. |
+| [Pod](../Assets/Resources/Art/Harbor/Pod.png) | 1 hàng, 1 hoặc 2 cột | 1 × 1 ở màn 1 và 2, 2 × 1 ở màn 3 | Đệm ngắn có một đinh tán vàng ở giữa. |
+| [Fender](../Assets/Resources/Art/Harbor/Fender.png) | 1 cột, từ 2 hàng | 1 × 2 ở cột 2 và 6 của màn 4 | Đệm dọc, một đai đỏ và hai đinh tán. |
+| [Engine](../Assets/Resources/Art/Harbor/Engine.png) | Rộng bằng hoặc hơn chiều cao, mỗi cạnh từ 2 ô | 3 × 2 ở mẫu Vòng đảo | Hộp động cơ có ngôi sao vàng giữa hai cửa gió tím. |
+| [Tower](../Assets/Resources/Art/Harbor/Tower.png) | Cao hơn chiều rộng, từ 2 cột | Đảo 2 × 3 trong trình vẽ | Hai đai ngang, ngôi sao nằm giữa cửa gió trên và dưới. |
+| [Vent](../Assets/Resources/Art/Harbor/Vent.png) | 1 hàng, từ 3 cột | Thanh ngang 3 × 1 ở màn 5 | Dãy cửa gió tím, hai đầu có đai đỏ và đinh tán. |
 
 Để tránh kéo méo đinh tán và ngôi sao ở các mẫu tự vẽ, một cột chắn dài hơn ba ô sẽ chia thành vài đệm. Khối đặc nhiều hàng và cột có tỉ lệ trên 2:1 cũng chia thành nhiều cụm. Mọi ô thuộc cụm vẫn giữ ký hiệu `#`.
 
-Bản phác thảo **Hai lối** là mẫu cho màn 5. Hai đệm dọc và hộp động cơ ở giữa chừa lối ra ở cột 2 và cột 6. **Chữ S** và **Vòng đảo** minh họa cách bố trí vật cản trong trình vẽ. Chiến dịch vẫn gồm năm màn.
+[Phác thảo Hai lối](Concept-Deck.png) lưu lại hướng thiết kế ban đầu. Trong bản chơi hiện tại, [màn 4](Tower.png) dùng hai đệm dọc để chia ba luồng xe. Ở [màn 5](Boarding.png), thanh chắn ngang tách luồng xe thành hai nhánh cùng dẫn về cửa giữa. Có thể thử thêm [Chữ S và Vòng đảo](LevelEditor.md#thử-hai-lối-khác-bằng-cùng-bộ-cọ) trong trình vẽ.
 
 ## Nguồn hình
 
