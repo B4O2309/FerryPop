@@ -1,21 +1,31 @@
 {
   "id": 5,
   "title": "Eo Song Đảo",
-  "tip": "Lấp ô cuối chỉ khi ghép được một bộ.",
+  "tip": "Giữ chỗ cuối để ghép bộ ba.",
   "trayCapacity": 7,
   "border": {
     "thickness": 6,
-    "left": 2, "right": 2,
-    "top": 0, "bottom": 4,
-    "mask": []
+    "left": 2,
+    "right": 2,
+    "top": 0,
+    "bottom": 4,
+    "mask": [
+      "XXX.XXX",
+      ".......",
+      ".......",
+      ".......",
+      ".......",
+      ".......",
+      "......."
+    ]
   },
   "rows": [
-    "#Y###P#",
-    "#B###G#",
-    "PGRYOBY",
-    "YROOYRR",
-    "RGRBGPO",
-    "RBOBYRP",
-    "GPPORBG"
+    ".......",
+    "YGPOBYR",
+    "YR###BY",
+    "GPOOYRR",
+    "RBRRGGO",
+    "RGPPBBR",
+    "YBOPGPO"
   ]
 }

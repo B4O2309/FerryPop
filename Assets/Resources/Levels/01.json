@@ -4,14 +4,22 @@
   "tip": "Chạm 3 xe đỏ để ghép bộ đầu tiên.",
   "trayCapacity": 5,
   "border": {
-    "thickness": 50,
-    "left": 15, "right": 15,
-    "top": 2, "bottom": 17,
-    "mask": []
+    "thickness": 16,
+    "left": 6,
+    "right": 6,
+    "top": 46,
+    "bottom": 50,
+    "mask": [
+      "XX.XX",
+      "X...X",
+      ".....",
+      "X...X"
+    ]
   },
   "rows": [
-    "RRR",
-    "BBY",
-    "BYY"
+    ".....",
+    ".R.R.",
+    "BBRYY",
+    ".B#Y."
   ]
 }

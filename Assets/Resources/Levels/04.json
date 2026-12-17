@@ -1,20 +1,29 @@
 {
   "id": 4,
   "title": "Đảo Vẹt",
-  "tip": "Sáu màu, bảy chỗ. Ưu tiên ghép trọn bộ.",
+  "tip": "Ba cửa cùng dùng 7 chỗ đỗ.",
   "trayCapacity": 7,
   "border": {
-    "thickness": 17,
-    "left": 1, "right": 1,
-    "top": 0, "bottom": 2,
-    "mask": []
+    "thickness": 4,
+    "left": 2,
+    "right": 2,
+    "top": 34,
+    "bottom": 41,
+    "mask": [
+      "X.X.X.X",
+      ".......",
+      ".......",
+      ".......",
+      ".......",
+      "......."
+    ]
   },
   "rows": [
-    "RP##RB",
-    "BO##YG",
-    "OY##OG",
-    "GBGPPB",
-    "BGGYPY",
-    "PPBYYR"
+    ".......",
+    "PGR.BRG",
+    "Y#YOO#B",
+    "P#GYP#B",
+    "GPBPRBP",
+    "YOGGYBY"
   ]
 }

@@ -1,18 +1,27 @@
 {
   "id": 2,
   "title": "Cầu Gió",
-  "tip": "Xe có thể rẽ qua ô trống để ra bến.",
+  "tip": "Giữ xe để xem đường qua hai cửa.",
   "trayCapacity": 5,
   "border": {
-    "thickness": 42,
-    "left": 8, "right": 8,
-    "top": 0, "bottom": 8,
-    "mask": []
+    "thickness": 24,
+    "left": 2,
+    "right": 2,
+    "top": 0,
+    "bottom": 6,
+    "mask": [
+      "X.X.X",
+      ".....",
+      ".....",
+      ".....",
+      "X...X"
+    ]
   },
   "rows": [
-    "BBYG",
-    "RY.B",
-    "GBRY",
-    "BRGB"
+    ".....",
+    "B.B.Y",
+    "GR#BB",
+    "GBRYY",
+    ".RGB."
   ]
 }

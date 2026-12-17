@@ -1,19 +1,27 @@
 {
   "id": 3,
   "title": "Vịnh San Hô",
-  "tip": "Tìm lối vòng qua các vật cản.",
+  "tip": "Mở lối bên trái hoặc phải thanh chắn.",
   "trayCapacity": 6,
   "border": {
-    "thickness": 30,
-    "left": 2, "right": 2,
-    "top": 0, "bottom": 4,
-    "mask": []
+    "thickness": 14,
+    "left": 5,
+    "right": 5,
+    "top": 36,
+    "bottom": 43,
+    "mask": [
+      "X..XXX",
+      "......",
+      "......",
+      "......",
+      "......"
+    ]
   },
   "rows": [
-    "YGBGR",
-    "RY#RB",
-    "BR.YP",
-    "B#P#R",
-    "RBPBG"
+    "......",
+    "PY.BYP",
+    "BP##RG",
+    "RRGRBY",
+    "GBBRBR"
   ]
 }
