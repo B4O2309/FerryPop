@@ -3,6 +3,12 @@
   "title": "Bến Nắng",
   "tip": "Chạm 3 xe đỏ để ghép bộ đầu tiên.",
   "trayCapacity": 5,
+  "border": {
+    "thickness": 50,
+    "left": 15, "right": 15,
+    "top": 2, "bottom": 17,
+    "mask": []
+  },
   "rows": [
     "RRR",
     "BBY",

@@ -3,6 +3,12 @@
   "title": "Eo Song Đảo",
   "tip": "Lấp ô cuối chỉ khi ghép được một bộ.",
   "trayCapacity": 7,
+  "border": {
+    "thickness": 6,
+    "left": 2, "right": 2,
+    "top": 0, "bottom": 4,
+    "mask": []
+  },
   "rows": [
     "#Y###P#",
     "#B###G#",

@@ -3,6 +3,12 @@
   "title": "Vịnh San Hô",
   "tip": "Tìm lối vòng qua các vật cản.",
   "trayCapacity": 6,
+  "border": {
+    "thickness": 30,
+    "left": 2, "right": 2,
+    "top": 0, "bottom": 4,
+    "mask": []
+  },
   "rows": [
     "YGBGR",
     "RY#RB",
