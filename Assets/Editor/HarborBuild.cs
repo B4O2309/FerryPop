@@ -31,7 +31,7 @@ namespace FerryPop.Editor
 
         public static void Setup()
         {
-            // UI is spawned after scene load. The WebGL stripper cannot infer the shaders.
+            // Preserve shaders used by dynamically instantiated UI prefabs.
             var asset = AssetDatabase.LoadMainAssetAtPath("ProjectSettings/GraphicsSettings.asset");
             var settings = new SerializedObject(asset);
             var included = settings.FindProperty("m_AlwaysIncludedShaders");
@@ -56,7 +56,7 @@ namespace FerryPop.Editor
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
             PlayerSettings.productName = "Ferry Pop";
             PlayerSettings.companyName = "Sunny Wharf";
-            PlayerSettings.bundleVersion = "2.0.0";
+            PlayerSettings.bundleVersion = "3.0.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.WebGL, "com.sunnywharf.ferrypop");
             PlayerSettings.defaultWebScreenWidth = 900;
             PlayerSettings.defaultWebScreenHeight = 1600;

@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Ferry Pop • Riviera</title>
+<title>Ferry Pop • Bến Hội An</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;display:grid;place-items:center;height:100vh;height:100dvh;background:radial-gradient(ellipse at 48% 30%,#168cb3,#07508c 64%,#073260);font-family:system-ui,sans-serif;color:white}
-main{position:relative;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;box-shadow:0 0 80px #03224970}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;display:grid;place-items:center;height:100vh;height:100dvh;background:radial-gradient(ellipse at 48% 30%,#176962,#0a3738 56%,#041b23);font-family:system-ui,sans-serif;color:#ffedbb}
+main{position:relative;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;box-shadow:0 0 80px #00111488}
 canvas{width:100%;height:100%;display:block;outline:0;touch-action:none}
-section{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 36%,#06bbcf,#06578d 70%,#073260);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
-b{font-size:min(10vw,6vh);font-weight:1000;letter-spacing:-.035em;text-shadow:0 .07em #16528b;transform:rotate(-4deg)}b span{color:#ffe14b}
+section{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 36%,#186e65,#0a4345 66%,#031f2c);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+section:before{content:"";width:13%;aspect-ratio:1/1.08;border-radius:48%;background:radial-gradient(ellipse at center,#fff9a6,#ffbd23 40%,#f54a15 62%,#9f110b);border:3px solid #5e2115;box-shadow:0 0 52px #ffc43482,0 -10px 0 -4px #febb43,0 10px 0 -4px #febb43;transform-origin:center -20px;animation:sway 2.5s ease-in-out infinite alternate;margin-bottom:12px}
+@keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}@media(prefers-reduced-motion:reduce){section:before{animation:none}}
+b{font-size:min(10vw,6vh);font-weight:1000;letter-spacing:-.035em;text-shadow:0 .07em #461829;transform:rotate(-4deg)}b span{color:#ffb43a}
 small{font-weight:800;letter-spacing:.2em;color:#fff3ca;margin-bottom:18px}progress{width:55%;accent-color:#ffcf32;height:18px}p{font-size:16px;font-weight:700;margin:0 8%;text-align:center}
 </style>
 </head>
 <body>
 <main>
 <canvas id="unity-canvas" width="900" height="1600" tabindex="0" aria-label="Ferry Pop"></canvas>
-<section><b>FERRY <span>POP!</span></b><small>R I V I E R A</small><progress max="1" value="0"></progress><p>Đang chuẩn bị chuyến phà…</p></section>
+<section><b>FERRY <span>POP!</span></b><small>BẾN HỘI AN</small><progress max="1" value="0"></progress><p>Đang chuẩn bị chuyến phà…</p></section>
 </main>
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>
@@ -25,7 +27,7 @@ const config = {
   dataUrl: "Build/{{{ DATA_FILENAME }}}",
   frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
   codeUrl: "Build/{{{ CODE_FILENAME }}}",
-  companyName: "Sunny Wharf", productName: "Ferry Pop", productVersion: "2.0.0",
+  companyName: "Sunny Wharf", productName: "Ferry Pop", productVersion: "3.0.0",
   devicePixelRatio: Math.max(1, Math.min(2.5, 900 / canvas.clientWidth))
 };
 createUnityInstance(canvas,config,ratio => document.querySelector("progress").value=ratio)
