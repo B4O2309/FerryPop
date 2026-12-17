@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace FerryPop.Editor
 {
-    // Author art at display resolution. NPOT scaling would distort tiny roof badges.
+    // Preserve UV positions. Only the pieces repeatedly reduced to small sizes need mips.
     sealed class HarborImport : AssetPostprocessor
     {
         void OnPreprocessTexture()
@@ -14,10 +14,13 @@ namespace FerryPop.Editor
             t.textureCompression = TextureImporterCompression.Uncompressed;
             t.npotScale = TextureImporterNPOTScale.None;
             t.alphaIsTransparency = true;
-            t.mipmapEnabled = false;
+            string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            bool tile = file == "Fleet" || file == "Crate";
+            t.mipmapEnabled = tile;
             t.wrapMode = TextureWrapMode.Clamp;
-            t.filterMode = FilterMode.Bilinear;
-            t.maxTextureSize = 2048;
+            t.filterMode = tile ? FilterMode.Trilinear : FilterMode.Bilinear;
+            t.maxTextureSize = file == "Lantern" ? 128 : file == "Crate" ? 512 :
+                file == "Dock" ? 1024 : 2048;
         }
 
         void OnPreprocessAudio()

@@ -36,7 +36,16 @@ namespace FerryPop.Editor
                         Require(array.All(item=>item),"Missing reference in "+owner);
                 }
             }
-            Require(hud.car.paint.Length==LevelData.Colors.Length,"Missing palette texture.");
+            Require(hud.car.GetComponent<RawImage>().texture,"Missing fleet atlas.");
+            var frames=hud.car.frames;
+            Require(frames!=null && frames.Length==LevelData.Colors.Length,"One frame per car required.");
+            for (int i=0;i<frames.Length;i++)
+            {
+                var r=frames[i];
+                Require(r.width>0 && r.height>0 && r.xMin>=0 && r.yMin>=0 &&
+                    r.xMax<=1 && r.yMax<=1,"Bad fleet UV for "+LevelData.Colors[i]);
+                for (int j=0;j<i;j++) Require(!r.Overlaps(frames[j]),"Overlapping fleet UVs.");
+            }
             Require(hud.ferry.berths.Length==Puzzle.Capacity,"Seven berths required.");
             Require(hud.ferry.berths.All(b=>b.parent==hud.ferry.transform),"Berths must be direct children.");
             Require(hud.dock.grid.parent==hud.dock.transform && hud.dock.exit.parent==hud.dock.transform,
@@ -52,7 +61,7 @@ namespace FerryPop.Editor
                         "Missing script in "+go.name);
                 foreach (var text in go.GetComponentsInChildren<Text>(true)) Require(text.font,go.name+" font");
             }
-            Debug.Log("[Riviera] PASS prefab links, palette, UI and ferry anchors.");
+            Debug.Log("[Hoi An] PASS prefab links, palette, UI and ferry anchors.");
         }
     }
 }

@@ -12,7 +12,7 @@ internal static class Program
     const string Codes = "RBYGPOT";
     public static void Main(string[] args)
     {
-        string dir = args.Length > 0 ? args[0] : "Assets/Resources/Art/Cars";
+        string dir = args.Length > 0 ? args[0] : "Tools/Cars/Riviera";
         Directory.CreateDirectory(dir);
         int w = args.Length > 1 ? int.Parse(args[1]) : 320, h=w*5/4;
         int spp = args.Length > 2 ? int.Parse(args[2]) : 3;

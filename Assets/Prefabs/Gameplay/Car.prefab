@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2763177806141713216}
   - component: {fileID: 2068254617060771766}
   - component: {fileID: 6556162597460824273}
+  - component: {fileID: 1059429008257090997}
   m_Layer: 0
   m_Name: Car
   m_TagString: Untagged
@@ -36,7 +37,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 160, y: 200}
+  m_SizeDelta: {x: 160, y: 176}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2763177806141713216
 CanvasRenderer:
@@ -66,13 +67,13 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 78681299ddb5c7d41a9097d09cb1e4c7, type: 3}
+  m_Texture: {fileID: 2800000, guid: 316b1a7a30bc4879bf0a3dc788648a2f, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
+    x: 0.036458332
+    y: 0.5292969
+    width: 0.2825521
+    height: 0.46289062
 --- !u!114 &6556162597460824273
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -85,11 +86,51 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc8b4021b860b874da07b06f49fd7406, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FerryPop.CarView
-  paint:
-  - {fileID: 2800000, guid: 78681299ddb5c7d41a9097d09cb1e4c7, type: 3}
-  - {fileID: 2800000, guid: da21d02121730c54daffb3759c0aacb8, type: 3}
-  - {fileID: 2800000, guid: 6c02b1a15378a74438113a2acd312ac8, type: 3}
-  - {fileID: 2800000, guid: c92c15c23e92063439e4ff86ec858373, type: 3}
-  - {fileID: 2800000, guid: ed09dce6a6f93ed4fbf2d4c560b33912, type: 3}
-  - {fileID: 2800000, guid: d3903b603d35f374da748441ea05f4b9, type: 3}
-  blockedTint: {r: 0.7607843, g: 0.78039217, b: 0.8627451, a: 1}
+  frames:
+  - serializedVersion: 2
+    x: 0.036458332
+    y: 0.5292969
+    width: 0.2825521
+    height: 0.46289062
+  - serializedVersion: 2
+    x: 0.35677084
+    y: 0.5292969
+    width: 0.2825521
+    height: 0.46289062
+  - serializedVersion: 2
+    x: 0.6770833
+    y: 0.5292969
+    width: 0.2825521
+    height: 0.46289062
+  - serializedVersion: 2
+    x: 0.036458332
+    y: 0.029296875
+    width: 0.2825521
+    height: 0.46289062
+  - serializedVersion: 2
+    x: 0.35677084
+    y: 0.029296875
+    width: 0.2825521
+    height: 0.46289062
+  - serializedVersion: 2
+    x: 0.6770833
+    y: 0.029296875
+    width: 0.2825521
+    height: 0.46289062
+  blockedTint: {r: 0.93333334, g: 0.92156863, b: 0.93333334, a: 1}
+  heightRatio: 1.07
+--- !u!114 &1059429008257090997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2041115366307978669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.047058824, g: 0.03529412, b: 0.08235294, a: 0.627451}
+  m_EffectDistance: {x: 1, y: -5}
+  m_UseGraphicAlpha: 1

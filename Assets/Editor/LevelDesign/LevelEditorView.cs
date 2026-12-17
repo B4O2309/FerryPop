@@ -10,15 +10,16 @@ namespace FerryPop.Editor
     {
         private const string Tiles = LevelData.Colors + "#.";
         private static readonly string[] Palette = { "Đỏ", "Lam", "Vàng", "Lục", "Tím", "Cam", "Thùng", "Tẩy" };
-        private static readonly Color Base = new Color32(12, 27, 44, 255);
-        private static readonly Color Panel = new Color32(24, 46, 67, 255);
-        private static readonly Color Well = new Color32(39, 68, 91, 255);
-        private static readonly Color Ink = new Color32(244, 250, 255, 255);
-        private static readonly Color Muted = new Color32(164, 193, 210, 255);
-        private static readonly Color Mint = new Color32(88, 228, 199, 255);
+        private static readonly Color Base = new Color32(10, 32, 37, 255);
+        private static readonly Color Panel = new Color32(18, 54, 60, 255);
+        private static readonly Color Well = new Color32(29, 77, 81, 255);
+        private static readonly Color Ink = new Color32(255, 243, 209, 255);
+        private static readonly Color Muted = new Color32(180, 208, 196, 255);
+        private static readonly Color Mint = new Color32(255, 196, 93, 255);
         private static readonly Color Gold = new Color32(255, 213, 102, 255);
         private static readonly Color Coral = new Color32(255, 149, 130, 255);
-        private Texture2D[] textures;
+        private CarView car;
+        private Texture fleet, crate;
         private GUIStyle label, bold, center, wrap;
         private int previousCell = -1;
         private bool beganStroke;
@@ -33,16 +34,16 @@ namespace FerryPop.Editor
                 center = new GUIStyle(bold) { alignment = TextAnchor.MiddleCenter };
                 wrap = new GUIStyle(label) { wordWrap = true };
             }
-            if (textures != null) return;
-            textures = new Texture2D[Tiles.Length];
-            for (int i = 0; i < LevelData.Colors.Length; i++)
-                textures[i] = Resources.Load<Texture2D>("Art/Cars/" + Tiles[i]);
-            textures[6] = Resources.Load<Texture2D>("Art/Harbor/Crate");
+            if (car && fleet && crate) return;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Gameplay/Car.prefab");
+            car = asset ? asset.GetComponent<CarView>() : null;
+            fleet = car ? car.GetComponent<UnityEngine.UI.RawImage>().texture : null;
+            crate = Resources.Load<Texture2D>("Art/Harbor/Crate");
         }
 
         private void OnProjectChange()
         {
-            textures = null;
+            car = null;
             Repaint();
         }
 
@@ -82,8 +83,14 @@ namespace FerryPop.Editor
         {
             int i = Tiles.IndexOf(token);
             if (token == '.') return;
-            if (i >= 0 && textures[i])
-                GUI.DrawTexture(r, textures[i], ScaleMode.ScaleToFit, true);
+            if (token == '#' && crate)
+                GUI.DrawTexture(r, crate, ScaleMode.ScaleToFit, true);
+            else if (car && fleet && i >= 0 && i < (car.frames?.Length ?? 0))
+            {
+                float w = Mathf.Min(r.width, r.height / car.heightRatio);
+                var size = new Vector2(w, w * car.heightRatio);
+                GUI.DrawTextureWithTexCoords(new Rect(r.center - size * .5f, size), fleet, car.frames[i], true);
+            }
             else Text(r, token.ToString(), i < 0 ? Coral : Ink, center, 16);
         }
 
