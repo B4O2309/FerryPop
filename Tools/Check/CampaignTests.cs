@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using FerryPop;
+
+// These design targets apply only to the five shipped levels. Keep the default
+// validation path open to new layouts and to drafts that reuse an existing id.
+internal static class CampaignTests
+{
+    private static readonly (string rim, int obstacles, int cars, int berths, int[] opening)[] Targets =
+    {
+        ("XX.XX",   1,  9, 5, new[] { 6, 8, 12 }),
+        ("X.X.X",   1, 15, 5, new[] { 5, 7, 9, 11, 13 }),
+        ("X..XXX",  2, 21, 6, new[] { 7, 9 }),
+        ("X.X.X.X", 4, 30, 7, new[] { 8, 9, 11, 12, 17 }),
+        ("XXX.XXX", 3, 39, 7, new[] { 10 })
+    };
+
+    public static void Run(IReadOnlyDictionary<int, LevelData> levels, IReadOnlyDictionary<int, int> minima, int budget)
+    {
+        int won = 0, lost = 0;
+        for (int id = 1; id <= Targets.Length; id++)
+        {
+            void Require(bool condition, string message)
+            {
+                if (!condition) throw new InvalidOperationException($"Campaign {id:00}: {message}");
+            }
+
+            if (!levels.TryGetValue(id, out var level))
+                throw new InvalidOperationException($"Campaign level {id:00} is missing.");
+            var target = Targets[id - 1];
+            var p = new Puzzle(level);
+            Require(p.Remaining == target.cars && p.Capacity == target.berths, "car or berth count changed.");
+            Require(level.rows.Sum(row => row.Count(c => c == '#')) == target.obstacles, "obstacle count changed.");
+            Require(level.border?.mask?.FirstOrDefault() == target.rim, $"expected top rim {target.rim}.");
+            Require(p.Available().SequenceEqual(target.opening), "opening cars changed.");
+            var exits = new HashSet<int>();
+            foreach (int i in target.opening)
+            {
+                Require(p.TryPlan(i, out var move), $"cannot preview car {i}.");
+                exits.Add(move.Path[^1]);
+                if (id == 1) Require(move.Color == 'R', "the tutorial must open with three red cars.");
+            }
+            var gates = Enumerable.Range(0, p.Width).Where(x => target.rim[x] == '.').ToArray();
+            Require(exits.SetEquals(gates), "opening routes must use every exit column.");
+            Console.WriteLine($"PASS  Campaign {id:00}, exit columns (1-based) {string.Join(", ", gates.Select(x => x + 1))}, opening cars {target.opening.Length}");
+
+            // The five designs need exactly 3, 4, 5, 6 and 7 berths. Cross-check the
+            // post-match peak calculation by changing the actual capacity, including
+            // values above the one shipped. Never mutate a loaded level in place.
+            int minimum = 3 + id - 1;
+            Require(minima[id] == minimum, $"expected {minimum} minimum berths, measured {minima[id]}.");
+            for (int n = LevelData.MinCapacity; n <= LevelData.MaxCapacity; n++)
+            {
+                var variant = new Puzzle(new LevelData
+                {
+                    id = id, title = level.title, rows = level.rows, border = level.border, trayCapacity = n
+                });
+                var result = Solver.Solve(variant, budget);
+                Require(!result.Exhausted, $"budget reached testing {n} berths.");
+                Require((result.Moves != null) == (n >= minimum), $"unexpected outcome with {n} berths.");
+                if (result.Moves == null) lost++;
+                else
+                {
+                    RuleTests.Replay(variant, result.Moves);
+                    won++;
+                }
+            }
+        }
+        CheckLastBerth(new Puzzle(levels[5]), budget);
+        Console.WriteLine($"PASS  Campaign minimum berths 3/4/5/6/7, capacity sweep {won} solvable, {lost} unsolvable");
+    }
+
+    private static void CheckLastBerth(Puzzle p, int budget)
+    {
+        if (!p.TryMove(10, out _) || !p.Available().SequenceEqual(new[] { 9, 11 }))
+            throw new InvalidOperationException("Campaign 05: first orange must open left and right branches.");
+        Follow(p, 9, 8);
+        var yellow = p.Clone();
+
+        // A non-match loses immediately. Undo, then finish orange and prove a win.
+        Follow(p, 15, 22, 23);
+        if (p.Tray != "OOPPGR" || !p.TryMove(11, out _) || p.Status != GameStatus.Lost || !p.Undo())
+            throw new InvalidOperationException("Campaign 05: taking blue in the final berth must lose and allow undo.");
+        if (!p.TryMove(24, out var move) || !move.Path.SequenceEqual(new[] { 24, 23, 22, 15, 8, 9, 10, 3 }) ||
+            !move.Matched || p.Tray != "PPGR" || p.Status != GameStatus.Playing)
+            throw new InvalidOperationException("Campaign 05: orange must detour left and clear three cars before loss.");
+        var continuation = Solver.Solve(p, budget);
+        if (continuation.Moves == null)
+            throw new InvalidOperationException("Campaign 05: no winning continuation found after the orange triple.");
+        RuleTests.Replay(p, continuation.Moves);
+
+        // The same number of berths is freed by yellow, but its remaining layout is a dead end.
+        Follow(yellow, 7, 14, 11);
+        if (yellow.Tray != "OPGYYB" || !yellow.TryMove(12, out var triple) || !triple.Matched ||
+            yellow.Tray != "OPGB" || yellow.Status != GameStatus.Playing)
+            throw new InvalidOperationException("Campaign 05: yellow must also clear the last berth on move seven.");
+        var deadEnd = Solver.Solve(yellow, budget);
+        if (deadEnd.Exhausted || deadEnd.Moves != null)
+            throw new InvalidOperationException("Campaign 05: expected a proved dead end after the yellow triple.");
+        Console.WriteLine($"PASS  Campaign 05 turn 7: blue loses, undo works, orange wins in {continuation.Moves.Length} more moves, yellow unsolvable ({deadEnd.Visited} states)");
+    }
+
+    private static void Follow(Puzzle p, params int[] indices)
+    {
+        foreach (int i in indices)
+            if (!p.TryMove(i, out _)) throw new InvalidOperationException($"Campaign 05: blocked at {i}.");
+    }
+}

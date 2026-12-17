@@ -188,7 +188,7 @@ internal static class RuleTests
 
     private static void CheckRoutePreview()
     {
-        // The two lanes on Eo Song Đảo after seven moves of the campaign solution.
+        // Two open lanes on a legacy board without a border mask.
         var p = Board("#Y###P#", "#B###G#", "PGRYOBY", "YROOYRR", "RGRBGPO", "RBOBYRP", "GPPORBG");
         foreach (int i in new[] { 1, 5, 8, 12, 15, 22, 29 }) Tap(p, i);
         int[] before = p.Available();
