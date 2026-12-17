@@ -3,12 +3,12 @@
 ## Chạy dự án
 
 1. Dùng Unity Hub thêm thư mục chứa `Assets`, `Packages` và `ProjectSettings`. Phiên bản đã kiểm tra là Unity 6000.3.12f1, đi kèm Web Build Support.
-2. Mở `Assets/Scenes/Harbor.unity`. Trong Game View chọn 9:16 và nhấn **Play**. Scene có Camera và Ferry Pop. Đối tượng Ferry Pop dựng giao diện và nạp màn khi vào Play.
+2. Mở `Assets/Scenes/Harbor.unity`. Trong Game View chọn 9:16 và nhấn **Play**. Scene chứa một bản thể của prefab GameplayHUD. HarborGame lấy các tham chiếu từ HUD và nạp màn đầu tiên khi vào Play.
 3. Chạm hoặc nhấp để chọn xe. **Z** hoàn tác, **H** gợi ý, **R** chơi lại. Nút bốn ô mở danh sách màn. Mỗi ngôi sao ghi nhận một màn đã thắng, lưu trên thiết bị. Khi mở game lại, màn đầu tiên luôn sẵn sàng cho người chơi mới.
 
 ## Xuất WebGL
 
-Chọn **Ferry Pop → Build WebGL**. Công cụ xác thực JSON, tìm và phát lại lời giải trước khi xuất `Build/Web`. Các tệp trong thư mục này có thể đưa lên hosting tĩnh hỗ trợ WebGL 2 và MIME `application/wasm`. Với máy đã có Python và Node.js, chạy từ thư mục gốc dự án.
+Chọn **Ferry Pop → Build WebGL**. Công cụ kiểm tra các liên kết prefab, xác thực JSON, tìm và phát lại lời giải trước khi xuất `Build/Web`. Các tệp trong thư mục này có thể đưa lên hosting tĩnh hỗ trợ WebGL 2 và MIME `application/wasm`. Với máy đã có Python và Node.js, chạy từ thư mục gốc dự án.
 
 ```sh
 # Chỉ phục vụ trên máy cục bộ
@@ -27,20 +27,35 @@ Mở [địa chỉ cục bộ](http://127.0.0.1:8080/). Muốn mở trực tiế
 | [HarborGame](../Assets/Runtime/HarborGame.cs) | Nhận thao tác, quản lý trạng thái giao diện, xếp hàng các chuyển động. |
 | [Yard](../Assets/Runtime/Yard.cs) | Lấy đường ngắn nhất từ logic, di chuyển xe, chèn xe cạnh màu cùng loại và thu gọn hàng. |
 | [Spray](../Assets/Runtime/Spray.cs) và [HarborAudio](../Assets/Runtime/HarborAudio.cs) | Tái sử dụng hạt, phát âm thanh theo lớp và nâng cao độ khi ghép liên tiếp. |
-| [Editor](../Assets/Editor) | Thiết lập nhập tài nguyên, kiểm tra lời giải, dựng WebGL. |
+| [Prefabs](../Assets/Prefabs) và [Views](../Assets/Runtime/Views) | Các thành phần hiển thị và những tham chiếu chỉnh được trong Inspector. |
+| [Editor](../Assets/Editor) | [Vẽ và chơi thử màn](LevelEditor.md), thiết lập nhập tài nguyên, kiểm tra liên kết, phát lại lời giải và dựng WebGL. |
 | [Tools/Check](../Tools/Check) | Kiểm thử luật, kiểm tra màn và mô phỏng hai chiến thuật bằng .NET 10. |
 
-**Điểm cần lưu ý khi sửa game**. Luật được áp dụng ngay lúc chạm hợp lệ. Hàng đợi chỉ phát hoạt ảnh theo thứ tự. Hoàn tác khi xe đang chạy sẽ dừng hoạt ảnh, xóa hàng đợi và vẽ lại từ trạng thái vừa khôi phục. Khi đổi cách tính số chỗ, kiểm tra cả vị trí 7 ô trong `Tools/Harbor/render.cjs` và `Yard.Bay`.
+**Điểm cần lưu ý khi sửa game**. Luật được áp dụng ngay lúc chạm hợp lệ. Hàng đợi chỉ phát hoạt ảnh theo thứ tự. Hoàn tác khi xe đang chạy sẽ dừng hoạt ảnh, xóa hàng đợi và vẽ lại từ trạng thái vừa khôi phục.
 
-## Dựng lại tài nguyên nếu muốn thay đổi thiết kế
+## Chỉnh 15 prefab
 
-Các PNG, WAV và font đã có sẵn. Lệnh bên dưới chỉ cần khi thay đổi mã tạo tài nguyên. Dùng Node.js 22+, sharp 0.35.5 và Python có NumPy.
+Mở prefab trong Project để sửa các màn cùng lúc. Thay đổi vị trí từng xe và thùng trên một màn riêng trong **Ferry Pop → Design workspace**. JSON lưu ký hiệu theo ô. Khi vào game, `Yard` đặt các bản thể từ prefab dựa theo lưới và số hàng, cột.
+
+| Nhóm | Tệp | Cách chỉnh |
+| --- | --- | --- |
+| [Gameplay](../Assets/Prefabs/Gameplay) | Car, Obstacle, ParkingSlot | Chỉnh mảng ảnh thân xe theo thứ tự `R B Y G P O` trong CarView, màu xe bị chặn, ảnh thùng và viền gợi ý. |
+| [Gameplay](../Assets/Prefabs/Gameplay) | Dock, Ferry | DockView định nghĩa vùng lưới, kích thước ô tối đa, tỉ lệ xe và điểm ra. FerryView có 7 vị trí đỗ theo thứ tự từ trái sang phải. Giữ các điểm này là con trực tiếp của phà. |
+| [UI](../Assets/Prefabs/UI) | GameplayHUD, LevelPicker, WinPopup, LosePopup | Điều chỉnh nút và nhãn ở RectTransform tương ứng. HarborHud giữ liên kết tới các prefab còn lại. Khi thay hình nút, kiểm tra lại cả vùng nhận chạm. |
+| [VFX](../Assets/Prefabs/VFX) | Confetti, Flash, MatchSpark, Ripple, Streamer, Trail | Sửa ảnh của mỗi hạt. `Spray` quản lý chuyển động và tái sử dụng hạt. `Yard.Sail` phát ba đợt nổ theo cao độ của âm ghép. |
+
+Sau khi chỉnh, chạy **Ferry Pop → Tests → Prefab links** để phát hiện liên kết thiếu, font bị mất hoặc sai số vị trí đỗ. Chọn **Ferry Pop → Check all levels** để kiểm tra các màn đã lưu. Xem thêm [các ca kiểm thử](QA.md).
+
+## Dựng lại tài nguyên
+
+Các PNG, WAV và font đã có sẵn. Chỉ chạy các lệnh tương ứng khi muốn xuất lại tài nguyên từ mã. Các công cụ dùng .NET 10, Node.js 22+, sharp 0.35.5 và Python có NumPy.
 
 ```sh
+dotnet run --project Tools/Cars -c Release
 npm install --no-save --no-package-lock sharp@0.35.5
-node Tools/Cars/render.cjs
 node Tools/Harbor/render.cjs
+python Tools/Sound/render.py
 python Tools/Sound/render.py --check
 ```
 
-Các đường nét vector được vẽ bằng mã, sau đó xuất PNG nền trong suốt. Âm thanh được tổng hợp từ dao động, nhiễu và các đường bao âm lượng. Hai tệp font là các bản tĩnh ở trọng lượng 750 và 900 tạo từ Nunito bằng fontTools. Dự án không tải dữ liệu từ mạng khi chơi.
+Bốn ảnh cảnh và đạo cụ được lưu trực tiếp trong dự án, xem [mô tả và prompt ImageGen](Art.md). Công cụ Harbor xuất phần giao diện và hạt. [Hướng dẫn âm thanh](Audio.md) có số liệu kiểm tra phối âm. Hai tệp font là các bản tĩnh ở trọng lượng 750 và 900 tạo từ Nunito bằng fontTools. Dự án không tải dữ liệu từ mạng khi chơi.

@@ -1,6 +1,6 @@
 # Thiết kế màn bằng Level Editor
 
-Mở **Ferry Pop → Level Editor** trong Unity. Có thể kéo cửa sổ cạnh Game View. Khi cửa sổ hẹp, bảng vẽ và bộ giải nằm bên dưới lưới, cuộn xuống để xem. Hàng trên cùng sát phà. Chỉ những xe có đường trống tới hàng đó mới đi được.
+Chọn **Ferry Pop → Design workspace** để mở bàn vẽ lớn trong Unity, hoặc **Ferry Pop → Level Editor** để đặt tab cạnh Scene. Nhấn **Shift+Space** khi trỏ vào tab để đổi giữa chế độ phóng to và bố cục thông thường. Khi cửa sổ hẹp, bảng vẽ và bộ giải nằm bên dưới lưới, cuộn xuống để xem. Hàng trên cùng sát phà. Chỉ những xe có đường trống tới hàng đó mới đi được.
 
 ## Tạo màn 6 mà vẫn giữ nguyên năm màn gốc
 
@@ -8,7 +8,7 @@ Mở **Ferry Pop → Level Editor** trong Unity. Có thể kéo cửa sổ cạn
 2. Nhập tên **Cảng Trăng** và hướng dẫn **Mở lối ở giữa để đón xe bên dưới**. Dùng các nút cạnh **Cột** và **Hàng** để đặt lưới 5 × 4.
 3. Tô theo mẫu dưới đây. Ô trống dùng dấu chấm. Có thể kéo chuột trái để tô nhiều ô trong một lượt, kéo chuột phải để tẩy.
 4. Bấm **Kiểm tra**. Mẫu có 12 xe, đủ 4 bộ ba. Bấm **Lời giải** rồi **Chạy** để xem một cách thắng. Thanh trượt và các nút **Trước**, **Sau** cho phép xem lại từng lượt.
-5. Bấm **Chơi thử** để chạy bản nháp trong scene Harbor. Dừng Play để tiếp tục chỉnh. Thao tác này dùng dữ liệu tạm trong phiên Unity, không ghi JSON lên đĩa.
+5. Bấm **Chơi thử** để chạy bản nháp trong scene Harbor. Game View hiện chữ **Thử** cạnh tên bến. Khi dừng Play, Unity trở về bàn vẽ. Dữ liệu thử nằm tạm trong phiên Unity. Thắng ở chế độ này không ghi sao và bản nháp không ghi đè JSON trên đĩa.
 6. Bấm **Lưu JSON** khi muốn thêm màn vào trò chơi. Với năm màn gốc, tệp mới là `Assets/Resources/Levels/06.json`. Mở lại Play bình thường và chọn **Chọn bến → Sau**. Xuất lại WebGL để đưa màn mới vào bản chơi ngoài Unity.
 
 ```text
