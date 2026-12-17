@@ -326,7 +326,7 @@ namespace FerryPop
             else
             {
                 yard.Hint(answer.Moves[0]);
-                Message("Theo đường vàng lên phà.");
+                Message("Theo vệt mây để lên phà.");
             }
         }
 

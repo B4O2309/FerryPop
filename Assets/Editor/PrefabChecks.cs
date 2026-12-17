@@ -47,6 +47,19 @@ namespace FerryPop.Editor
                 for (int j=0;j<i;j++) Require(!r.Overlaps(frames[j]),"Overlapping fleet UVs.");
             }
             Require(hud.ferry.berths.Length==Puzzle.Capacity,"Seven berths required.");
+            var hull=hud.ferry.transform.Find("Hull");
+            Require(hull && hull.GetComponent<RawImage>().texture &&
+                hull.GetComponent<RawImage>().texture.name=="Airship","Missing airship deck.");
+            var modules=new[] { (1,1,"Pod"), (1,2,"Fender"), (3,2,"Engine"), (5,1,"Vent"), (2,3,"Tower") };
+            foreach (var (width,height,name) in modules)
+            {
+                var group=new RectInt(0,0,width,height);
+                var art=DeckBlocks.Texture(group);
+                var uv=DeckBlocks.UV(group);
+                Require(art && art.name==name,"Missing deck module "+name);
+                Require(uv.width>0 && uv.height>0 && uv.xMin>=0 && uv.yMin>=0 &&
+                    uv.xMax<=1 && uv.yMax<=1,"Invalid deck UV for "+name);
+            }
             Require(hud.ferry.leftRotor != hud.ferry.rightRotor &&
                     hud.ferry.leftRotor.parent==hud.ferry.transform &&
                     hud.ferry.rightRotor.parent==hud.ferry.transform, "Separate airship rotors required.");

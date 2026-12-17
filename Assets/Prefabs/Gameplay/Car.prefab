@@ -117,7 +117,7 @@ MonoBehaviour:
     y: 0.06640625
     width: 0.26171875
     height: 0.42578125
-  blockedTint: {r: 0.74, g: 0.76, b: 0.84, a: 1}
+  blockedTint: {r: 0.94, g: 0.95, b: 1, a: 1}
   heightRatio: 1.07
 --- !u!114 &1059429008257090997
 MonoBehaviour:
