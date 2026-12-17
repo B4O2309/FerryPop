@@ -32,9 +32,31 @@ namespace FerryPop.Editor
         [MenuItem("Ferry Pop/Level Editor", priority = 1)]
         public static void Open()
         {
-            var window = GetWindow<LevelEditorWindow>();
+            var window = GetWindow<LevelEditorWindow>(typeof(SceneView));
             window.Show();
             window.Focus();
+        }
+
+        [MenuItem("Ferry Pop/Design workspace", priority = 2)]
+        public static void Workspace()
+        {
+            var window = Resources.FindObjectsOfTypeAll<LevelEditorWindow>().FirstOrDefault();
+            if (window && !window.docked)
+            {
+                if (window.hasUnsavedChanges)
+                {
+                    window.Focus();
+                    window.Notify("Hãy lưu bản nháp trước khi chuyển sang cửa sổ lớn.", true);
+                    return;
+                }
+                string sourcePath = window.source;
+                window.Close();
+                window = CreateWindow<LevelEditorWindow>(typeof(SceneView));
+                if (!string.IsNullOrEmpty(sourcePath)) window.TryLoad(sourcePath);
+            }
+            if (!window) window = CreateWindow<LevelEditorWindow>(typeof(SceneView));
+            window.Focus();
+            if (window.docked) window.maximized = true;
         }
 
         private void OnEnable()
@@ -229,8 +251,13 @@ namespace FerryPop.Editor
         {
             if (!ValidateLevel()) return;
             StopPreview();
-            try { LevelPlayTest.Launch(draft); }
-            catch (Exception e) { Notify(e.Message, true); }
+            // Change dock layout outside the IMGUI event that owns the Play button.
+            EditorApplication.delayCall += () =>
+            {
+                if (!this) return;
+                try { LevelPlayTest.Launch(draft, this); }
+                catch (Exception e) { Notify(e.Message, true); }
+            };
         }
 
         private void StopPreview()
