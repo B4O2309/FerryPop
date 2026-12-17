@@ -15,6 +15,7 @@ namespace FerryPop
         public string title;
         public string tip;
         public int trayCapacity = MaxCapacity;
+        public MapBorder border = new MapBorder();
         public string[] rows;
 
         public void Validate()
@@ -48,6 +49,7 @@ namespace FerryPop
                 }
             }
 
+            border?.Validate(rows);
             if (!hasCars) throw new ArgumentException($"Level {id}: empty board.");
             for (int i = 0; i < counts.Length; i++)
                 if (counts[i] % 3 != 0)

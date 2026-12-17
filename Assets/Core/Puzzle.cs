@@ -29,12 +29,15 @@ namespace FerryPop
 
         // At most 7x7 cells. A car keeps its original color until removed.
         private readonly string layout;
+        private readonly MapBorder border;
+        private readonly ulong borderCells;
         private readonly int[] queue;
         private readonly int[] parent;
         private readonly List<(ulong cars, string tray)> history;
         private ulong reachable;
 
         public int Capacity { get; }
+        public MapBorder Border => border.Copy();
         public int Width { get; }
         public int Height => layout.Length / Width;
         public int Remaining { get; private set; }
@@ -45,6 +48,9 @@ namespace FerryPop
         internal ulong Cars { get; private set; }
 
         private static ulong Bit(int i) => 1UL << i;
+        public bool IsBorder(int index) =>
+            index >= 0 && index < layout.Length && (borderCells & Bit(index)) != 0;
+        private bool Solid(int index) => layout[index] == '#' || IsBorder(index);
         public char this[int i] => layout[i] == '#' ? '#' : (Cars & Bit(i)) == 0 ? '.' : layout[i];
 
         public Puzzle(LevelData level)
@@ -53,12 +59,14 @@ namespace FerryPop
             level.Validate();
             layout = string.Concat(level.rows);
             Capacity = level.trayCapacity;
+            border = level.border?.Copy() ?? new MapBorder();
             Width = level.rows[0].Length;
             queue = new int[layout.Length];
             parent = new int[layout.Length];
             history = new List<(ulong, string)>(layout.Length);
             for (int i = 0; i < layout.Length; i++)
-                if (layout[i] != '#' && layout[i] != '.')
+                if (border.Contains(i % Width, i / Width)) borderCells |= Bit(i);
+                else if (layout[i] != '#' && layout[i] != '.')
                 {
                     Cars |= Bit(i);
                     Remaining++;
@@ -69,6 +77,9 @@ namespace FerryPop
         private Puzzle(Puzzle source)
         {
             layout = source.layout;
+            // The snapshot is private and immutable for the lifetime of a board.
+            border = source.border;
+            borderCells = source.borderCells;
             Capacity = source.Capacity;
             Width = source.Width;
             queue = new int[layout.Length];
@@ -95,7 +106,7 @@ namespace FerryPop
 
             void Visit(int i, int from)
             {
-                if (parent[i] != Unseen || layout[i] == '#') return;
+                if (parent[i] != Unseen || Solid(i)) return;
                 parent[i] = from;
                 if ((Cars & Bit(i)) != 0) reachable |= Bit(i);
                 else queue[tail++] = i;
@@ -134,7 +145,7 @@ namespace FerryPop
 
             void Relax(int from, int to)
             {
-                if (layout[to] == '#') return;
+                if (Solid(to)) return;
                 int candidate = cost[from] + 1 + ((Cars & Bit(to)) != 0 ? size : 0);
                 if (candidate >= cost[to]) return;
                 cost[to] = candidate;
