@@ -1,4 +1,4 @@
-# Ferry Pop! · Cảng Mây 5.0
+# Ferry Pop! · Cảng Mây 5.1
 
 **Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe** · [Hai cửa trên boong](Docs/Boarding.png) · [Thứ tự mở lối](Docs/Blockers.png) · [Xe bo cua](Docs/Corner.png)
 
@@ -10,7 +10,7 @@ Một lần chạm giải quyết hai việc. Nó mở đường cho xe phía sa
 
 ### 2. Đã làm được gì, còn thiếu gì?
 
-Có 5 màn JSON, thắng, thua, chơi lại, hoàn tác, gợi ý theo lời giải và chọn màn ở góc trái. Các cụm đệm và khoang máy chia lối ngay trên boong. Giữ xe để xem [vệt mây qua ô trống](Docs/OrangeTurn.png), thả trên xe để đi hoặc kéo ra ngoài để hủy. Mọi cửa đều dẫn tới hàng đỗ chung. Xe bo cua rồi tự đỗ cạnh xe cùng màu. Chạm xe bị chắn để xem thứ tự dời các xe cản đường. Sáu ký hiệu trên nóc giúp phân biệt màu xe. Mỗi bộ ba bật thành ba ngôi sao theo nhịp nhạc. Khi thắng, phà cất cánh và khinh khí cầu bay lên. Trong Unity, có thể vẽ vật cản bằng cọ một ô, thanh, đảo, chữ L hoặc U, xoay mẫu, kiểm tra luật, xem từng nước giải và chơi thử trước khi lưu.
+Có 5 màn JSON, thắng, thua, chơi lại, hoàn tác, gợi ý theo lời giải và chọn màn ở góc trái. Các cụm đệm và khoang máy chia lối ngay trên boong. Giữ xe để xem [vệt mây qua ô trống](Docs/OrangeTurn.png), thả trên xe để đi hoặc kéo ra ngoài để hủy. Mọi cửa đều dẫn tới hàng đỗ chung. Xe quay đầu theo lối ra, bo cua rồi tự đỗ cạnh xe cùng màu. Xe trên lưới và trên phà có cùng kích thước. Chạm xe bị chắn để xem thứ tự dời các xe cản đường. Sáu ký hiệu trên nóc giúp phân biệt màu xe. Mỗi bộ ba bật thành ba ngôi sao theo nhịp nhạc. Khi thắng, phà cất cánh và khinh khí cầu bay lên. Trong Unity, có thể vẽ vật cản bằng cọ một ô, thanh, đảo, chữ L hoặc U, xoay mẫu, kiểm tra luật, xem từng nước giải và chơi thử trước khi lưu.
 
 Phiên bản này chỉ có lối ra ở mép trên. Chưa có đường hầm hay thang máy. Đã thử bản web trong Chrome trên máy tính. Chưa đo hiệu năng trên điện thoại thật hoặc thử với người chơi mới.
 

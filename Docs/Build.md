@@ -42,12 +42,14 @@ Mở prefab trong Project để sửa các màn cùng lúc. Thay đổi vị tr�
 
 | Nhóm | Tệp | Cách chỉnh |
 | --- | --- | --- |
-| [Gameplay](../Assets/Prefabs/Gameplay) | Car, Obstacle, ParkingSlot | Chỉnh các vùng UV trên ảnh Fleet.png theo thứ tự `R B Y G P O` trong CarView, màu xe bị chặn, bóng dưới các cụm chắn và viền gợi ý. |
-| [Gameplay](../Assets/Prefabs/Gameplay) | Dock, Ferry | DockView định nghĩa vùng lưới, kích thước ô tối đa, tỉ lệ xe, vị trí vùng đón xe (`Exit`) và bán kính bo góc theo kích thước ô (`Turn Radius`, mặc định 0,44). FerryView có 7 vị trí đỗ từ trái sang phải và hai trục cánh quạt. Giữ các điểm này là con trực tiếp của phà. Chỉnh tốc độ quay khi chờ và khi cất cánh trong Inspector. |
+| [Gameplay](../Assets/Prefabs/Gameplay) | Car, Obstacle, ParkingSlot | Trong CarView, chỉnh vùng UV của Fleet.png theo thứ tự `R B Y G P O`, tỉ lệ cao/rộng (`Height Ratio`), độ đầy ô (`Footprint`) và màu xe bị chặn. Obstacle và ParkingSlot giữ bóng và viền gợi ý. |
+| [Gameplay](../Assets/Prefabs/Gameplay) | Dock, Ferry | DockView định nghĩa vùng lưới, kích thước ô tối đa, vị trí vùng đón xe (`Exit`) và bán kính bo góc theo kích thước ô (`Turn Radius`, mặc định 0,44). FerryView có 7 vị trí đỗ từ trái sang phải và hai trục cánh quạt. Giữ các điểm này là con trực tiếp của phà. Chỉnh tốc độ quay khi chờ và khi cất cánh trong Inspector. |
 | [UI](../Assets/Prefabs/UI) | GameplayHUD, LevelPicker, WinPopup, LosePopup | Điều chỉnh nút và nhãn ở RectTransform tương ứng. HarborHud giữ liên kết tới các prefab còn lại. Khi thay hình nút, kiểm tra lại cả vùng nhận chạm. |
 | [VFX](../Assets/Prefabs/VFX) | Confetti, Flash, MatchSpark, Ripple, Streamer, Trail, Balloon | Sửa ảnh của mỗi hạt. `Spray` quản lý chuyển động và tái sử dụng hạt. `Yard.Sail` phát ba đợt nổ theo cao độ của âm ghép. |
 
-Sau khi chỉnh, chạy **Ferry Pop → Tests → Prefab links** để phát hiện liên kết thiếu, font bị mất hoặc sai số vị trí đỗ. Dùng **Ferry Pop → Tests → Deck paths** để thử đường có góc cua và hai chỗ đỗ gần thẳng hàng. Chọn **Ferry Pop → Check all levels** để kiểm tra các màn đã lưu. Xem thêm [các ca kiểm thử](QA.md).
+[CarView.SizeFor](../Assets/Runtime/Views/CarView.cs) tính một kích thước chung theo ô lưới, bảy ô đỗ và khoảng cách giữa các tâm ô. Với cấu hình hiện tại, khung xe rộng 94,08 và cao 100,67 đơn vị trên canvas 900 × 1600. Thay đổi `Footprint` sẽ áp dụng đồng thời cho xe đang chờ, đang chạy và đã đỗ. Khi thay hình, để đầu xe hướng lên trên. Tọa độ lưới tăng dần xuống dưới, nên `DeckPath` đổi dấu trục dọc khi tính góc quay.
+
+Sau khi chỉnh, chạy **Ferry Pop → Tests → Fleet** để so kích thước và hướng xe. Chạy **Ferry Pop → Tests → Prefab links** để phát hiện liên kết thiếu, font bị mất hoặc sai số vị trí đỗ. Dùng **Ferry Pop → Tests → Deck paths** để thử đường có góc cua và hai chỗ đỗ gần thẳng hàng. Chọn **Ferry Pop → Check all levels** để kiểm tra các màn đã lưu. Xem thêm [các ca kiểm thử](QA.md).
 
 ## Dựng lại tài nguyên
 

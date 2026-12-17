@@ -17,6 +17,7 @@ Người làm bài chọn Car Match, Unity, yêu cầu giữ nguyên năm màn c
 | Vật cản | Codex, Unity | Vẽ cụm bằng cọ xoay, lưu theo ô. | Ghép theo khung bao có thể bít miệng chữ U. Chỉ ghép các ô đặc. Thử bốn hướng xoay, tẩy một ô giữa đảo và đọc lại JSON. |
 | Bo cua | Codex, C# | Bo góc và xoay xe theo hướng chạy. | Hai góc gần nhau dễ làm xe giật. Giới hạn bán kính theo đoạn ngắn hơn, kiểm tra góc sát chỗ đỗ và điểm cuối hành trình. |
 | Thứ tự xe | Codex, C# | Tìm một cách dời ít xe nhất để mở lối. | Số thứ tự chỉ giúp dọn đường. Phà vẫn có thể đầy. Thử xe bị chặn, giữ xem trước, kéo ra để hủy và kiểm tra bàn không đổi. |
+| Hướng và cỡ xe | ImageGen, Unity | Đặt đèn pha ở đầu ảnh và dùng chung cỡ xe. | Xe trông như chạy lùi và nhỏ đi khi đỗ. Dựng lại sáu hình, xoay theo hướng chạy và đo xe trên lưới, trên phà, sau hoàn tác. |
 | Giữ luật | Codex, Git | So sánh mã và phát lại lời giải trên WebGL. | Giữ nguyên luật và 5 JSON khi đổi boong và cách xe rẽ. Bản HTML báo thắng sau 9, 15, 21, 30 và 39 lượt, tổng cộng 114 xe. |
 
 Xem [các bước thử](QA.md), [hướng dẫn trình vẽ màn](LevelEditor.md), [prompt mỹ thuật](Art.md) và [số liệu âm thanh](Audio.md).

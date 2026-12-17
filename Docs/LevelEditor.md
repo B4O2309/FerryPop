@@ -72,7 +72,7 @@ Trước khi tẩy, mỗi mẫu có 12 xe và bộ giải tìm được lời gi
 ## Đọc kết quả kiểm tra
 
 - **Số màu đỏ ở bảng vẽ** báo số xe của màu đó chưa chia hết cho 3. ID phải là số nguyên dương duy nhất, tên bến không được trống, bàn phải là hình chữ nhật tối đa 7 × 7. Mỗi màn cần ít nhất một bộ ba.
-- **Có lời giải** cho biết đã tìm được đường thắng. Bộ giải dùng chung luật trong [Puzzle](../Assets/Core/Puzzle.cs). Ô viền vàng là xe sẽ đi tiếp, các ô viền xanh chỉ đường ra. Hàng và cột trên cửa sổ đếm từ 1. Các chỉ số ô in trong Console của công cụ dòng lệnh đếm từ 0.
+- **Có lời giải** cho biết đã tìm được đường thắng. Bộ giải dùng chung luật trong [Puzzle](../Assets/Core/Puzzle.cs). Ô viền vàng là xe sẽ đi tiếp, các ô viền xanh chỉ đường ra. Khi xem lời giải, xe trên lưới và hàng chờ trong bảng bộ giải dùng chung kích thước, đèn pha hướng về mép trên. Hàng và cột trên cửa sổ đếm từ 1. Các chỉ số ô in trong Console của công cụ dòng lệnh đếm từ 0.
 - **Chờ tối thiểu lúc đông nhất** là mức thấp nhất có thể đạt được khi đếm số xe còn trên phà sau mỗi lần ghép. Bộ giải tìm một đường thắng rồi thử giới hạn từ 2 đến 5. Nếu các giới hạn thấp đều vô nghiệm, mức tối thiểu là 6. Dấu gạch ngang xuất hiện khi một lượt tìm giới hạn dùng hết ngân sách mà chưa chứng minh được mức thấp nhất.
 - **Vô nghiệm** nghĩa là đã duyệt hết các trạng thái có thể tới mà không thắng. Thử lưới hai hàng `###` và `RRR` để kiểm tra trường hợp đủ ba xe nhưng cả ba cửa đều bị chặn.
 - **Chưa kết luận** nghĩa là đã dùng hết 300.000 trạng thái trước khi chứng minh được có hay không có lời giải. Hãy thử mở thêm đường hoặc giảm số nhánh. Cần có ít nhất một lời giải để lưu hoặc chơi thử.
