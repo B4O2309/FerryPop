@@ -1,6 +1,6 @@
-# Ferry Pop! · Riviera 2.0
+# Ferry Pop! · Bến Hội An 3.0
 
-**Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe** · [Ảnh trong game](Docs/Riviera.png)
+**Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe** · [Ảnh trong game](Docs/HoiAn.png)
 
 Mở `FerryPop.html` bằng Chrome hoặc Edge trên máy tính. Trong Unity, mở [Harbor.unity](Assets/Scenes/Harbor.unity), chọn khung dọc 9:16 và nhấn **Play**. Chạm xe có đường trống lên phà. Ba xe cùng màu tự rời phà. Nếu cả 7 chỗ vẫn đầy sau khi xét bộ ba, bạn thua. Dọn hết xe để thắng.
 
@@ -10,7 +10,7 @@ Một lần chạm giải quyết hai việc. Nó mở đường cho xe phía sa
 
 ### 2. Đã làm được gì, còn thiếu gì?
 
-Có 5 màn JSON, thắng, thua, chơi lại, hoàn tác, gợi ý theo lời giải và chọn màn ở góc trái. Xe tự rẽ qua ô trống. Viền xanh báo xe đi được. Mỗi màu có ký hiệu trên nóc. Có nhạc, phản hồi khi chạm nhầm và hiệu ứng khi ghép liên tiếp. Trong Unity, có thể vẽ màn mới, kiểm tra luật, xem từng nước giải và chơi thử trước khi lưu.
+Có 5 màn JSON, thắng, thua, chơi lại, hoàn tác, gợi ý theo lời giải và chọn màn ở góc trái. Xe tự rẽ qua ô trống. Viền xanh báo xe đi được. Mỗi màu có ký hiệu riêng trên nắp ca-pô. Khi ghép một bộ ba, ba tiếng đàn gảy đi cùng ba đợt tia sáng. Đèn lồng bay lên khi thắng. Trong Unity, có thể vẽ màn mới, kiểm tra luật, xem từng nước giải và chơi thử trước khi lưu.
 
 Phiên bản này chỉ có lối ra ở mép trên. Chưa có đường hầm hay thang máy. Đã thử bản web trong Chrome trên máy tính. Chưa đo hiệu năng trên điện thoại thật hoặc thử với người chơi mới.
 
@@ -29,4 +29,4 @@ Việc đầu tiên là mời 5 người mới chơi trên điện thoại, ghi 
 
 **Thiết kế màn** · Trong Unity chọn **Ferry Pop → Design workspace**. [Hướng dẫn Level Editor](Docs/LevelEditor.md) · [Định dạng JSON và độ khó](Docs/Levels.md) · [Prefab và build](Docs/Build.md) · [Kiểm thử](Docs/QA.md) · [Nhật ký AI](Docs/AI-log.md)
 
-**Nguồn** · [Mỹ thuật Riviera](Docs/Art.md) kết hợp cảnh và đạo cụ từ ImageGen, xe kết xuất bằng C# và giao diện vector. [Nhạc Via Marina và 10 hiệu ứng](Docs/Audio.md) được tổng hợp bằng NumPy. Font [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) dùng theo [SIL OFL 1.1](Docs/Nunito-OFL.txt).
+**Nguồn** · [Mỹ thuật Bến Hội An](Docs/Art.md) kết hợp tranh nền, xe và đạo cụ từ ImageGen với giao diện vector. [Nhạc Đèn trên sông và 10 hiệu ứng](Docs/Audio.md) được tổng hợp bằng NumPy. Font [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) dùng theo [SIL OFL 1.1](Docs/Nunito-OFL.txt).

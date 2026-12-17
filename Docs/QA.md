@@ -1,19 +1,19 @@
-# Kiểm thử bản Riviera 2.0
+# Kiểm thử bản Bến Hội An 3.0
 
 Ngày 17/12/2026, Unity 6000.3.12f1, Chrome trên Windows. Các lượt chơi được điều khiển tự động bằng Playwright. Kết quả dưới đây không thay thế cho việc thử trên thiết bị di động thật.
 
 ## Unity Editor
 
-- Đối chiếu `Assets/Core` và `Assets/Resources/Levels` với commit `70d17ec` bằng Git. Nội dung toàn bộ thư mục luật và năm tệp JSON giữ nguyên. Bộ kiểm thử .NET xác nhận mức chờ tối thiểu 2, 3, 4, 5, 6.
+- Đối chiếu `Assets/Core` và `Assets/Resources/Levels` với commit `18ff80c` bằng Git. Nội dung toàn bộ thư mục luật và năm tệp JSON giữ nguyên. Bộ kiểm thử .NET xác nhận mức chờ tối thiểu 2, 3, 4, 5, 6.
 - **Ferry Pop → Tests → Level Editor** kiểm tra ID trùng, chống ghi đè tệp đã thay đổi, đọc lại tiếng Việt, màn vô nghiệm, mẫu màn 6 trong thư mục tạm và phát lại 114 lượt. Không thêm màn 6 vào trò chơi.
-- **Ferry Pop → Tests → Prefab links** chạy trước khi build. Đã kiểm tra các liên kết của HUD, mảng ảnh thân xe, điểm đặt xe trên phà, script và font trong 15 prefab.
-- Thử đổi xe lam thành đỏ trong cửa sổ Unity. Bộ đếm tô đỏ hai màu thiếu bộ, Ctrl+Z trả lại bố cục ban đầu. Trong **Design workspace** mở màn 5, chọn **Lời giải**, **Chạy**, sau đó **Chơi thử**. Game View hiển thị Eo Song Đảo với 39 xe. Dừng Play trả về bàn vẽ màn 5.
+- **Ferry Pop → Tests → Prefab links** chạy trước khi build. Đã kiểm tra các liên kết của HUD, sáu vùng ảnh xe trên cùng một tệp, điểm đặt xe trên phà, script và font trong 16 prefab.
+- Mở **Design workspace** và chọn **Chơi thử** trên màn 5. Game View hiển thị **Thử 5** với 39 xe. Lặp lại trên màn 3 sau khi thay nền, kiểm tra 21 xe, ba thùng và ô trống chính giữa. Dừng Play trả về màn đang vẽ. Bộ giải trong cửa sổ báo 21 lượt, mức chờ tối thiểu 4 trên 7.
 
 ## Bản WebGL
 
 | Phép thử | Kết quả quan sát |
 | --- | --- |
-| Mở tệp HTML trực tiếp từ ổ đĩa | Hiện màn Bến Nắng, có đủ 9 xe, 7 chỗ trống, chữ tiếng Việt và âm thanh sau tương tác. |
+| Mở tệp HTML trực tiếp từ ổ đĩa | Hiện Màn 1 (Bến Nắng), có đủ 9 xe, 7 chỗ trống, chữ tiếng Việt và âm thanh sau tương tác. |
 | Phát lại từng lời giải bằng chuột | Nhận trạng thái thắng sau 9, 15, 21, 30 và 39 lượt. Tổng cộng 114 xe và 38 bộ ba. |
 | Giải nén gói web và chạy máy chủ cục bộ | Chrome ở khung 390 × 844 nhận thao tác cảm ứng, mở được danh sách màn và nút bật tắt âm thanh. |
 | Chạm xe giữa ở đầu màn 1 | Xe bị chặn rung tại chỗ. Nút gợi ý đánh dấu xe đỏ có đường đi. |
@@ -22,7 +22,7 @@ Ngày 17/12/2026, Unity 6000.3.12f1, Chrome trên Windows. Các lượt chơi đ
 | Cùng 6 lượt đầu nhưng chọn ô 29 ở lượt thứ 7 | Bộ xanh lá rời phà. Ván tiếp tục với 4 xe chờ. |
 | Video demo | Bản ghi canvas và âm thanh trò chơi được chỉnh tốc độ nhẹ để vừa 60 giây. 720 × 1280, 30 hình/giây. |
 
-Ở Chrome chạy tự động, Unity có thể in thông báo truy vấn độ dài âm thanh khi các mẫu đang được giải mã lúc khởi động. Bản ghi thu được cả nhạc và hiệu ứng, với đỉnh âm lượng sau mã hóa khoảng −3,8 dB. Không có ngoại lệ C# làm gián đoạn 5 màn.
+Ở Chrome chạy tự động, Unity có thể in thông báo truy vấn độ dài âm thanh khi các mẫu đang được giải mã lúc khởi động. Bản ghi thu được cả nhạc và hiệu ứng. Đỉnh đo sau mã hóa là −3,6 dB. Sau lần chạm đầu không có đoạn nào dưới −55 dB kéo dài từ 0,2 giây trở lên. Không có ngoại lệ C# làm gián đoạn 5 màn.
 
 ## Kiểm tra sau khi sửa màn
 

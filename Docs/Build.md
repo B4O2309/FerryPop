@@ -33,29 +33,28 @@ Mở [địa chỉ cục bộ](http://127.0.0.1:8080/). Muốn mở trực tiế
 
 **Điểm cần lưu ý khi sửa game**. Luật được áp dụng ngay lúc chạm hợp lệ. Hàng đợi chỉ phát hoạt ảnh theo thứ tự. Hoàn tác khi xe đang chạy sẽ dừng hoạt ảnh, xóa hàng đợi và vẽ lại từ trạng thái vừa khôi phục.
 
-## Chỉnh 15 prefab
+## Chỉnh 16 prefab
 
 Mở prefab trong Project để sửa các màn cùng lúc. Thay đổi vị trí từng xe và thùng trên một màn riêng trong **Ferry Pop → Design workspace**. JSON lưu ký hiệu theo ô. Khi vào game, `Yard` đặt các bản thể từ prefab dựa theo lưới và số hàng, cột.
 
 | Nhóm | Tệp | Cách chỉnh |
 | --- | --- | --- |
-| [Gameplay](../Assets/Prefabs/Gameplay) | Car, Obstacle, ParkingSlot | Chỉnh mảng ảnh thân xe theo thứ tự `R B Y G P O` trong CarView, màu xe bị chặn, ảnh thùng và viền gợi ý. |
+| [Gameplay](../Assets/Prefabs/Gameplay) | Car, Obstacle, ParkingSlot | Chỉnh các vùng UV trên ảnh Fleet.png theo thứ tự `R B Y G P O` trong CarView, màu xe bị chặn, ảnh thùng và viền gợi ý. |
 | [Gameplay](../Assets/Prefabs/Gameplay) | Dock, Ferry | DockView định nghĩa vùng lưới, kích thước ô tối đa, tỉ lệ xe và điểm ra. FerryView có 7 vị trí đỗ theo thứ tự từ trái sang phải. Giữ các điểm này là con trực tiếp của phà. |
 | [UI](../Assets/Prefabs/UI) | GameplayHUD, LevelPicker, WinPopup, LosePopup | Điều chỉnh nút và nhãn ở RectTransform tương ứng. HarborHud giữ liên kết tới các prefab còn lại. Khi thay hình nút, kiểm tra lại cả vùng nhận chạm. |
-| [VFX](../Assets/Prefabs/VFX) | Confetti, Flash, MatchSpark, Ripple, Streamer, Trail | Sửa ảnh của mỗi hạt. `Spray` quản lý chuyển động và tái sử dụng hạt. `Yard.Sail` phát ba đợt nổ theo cao độ của âm ghép. |
+| [VFX](../Assets/Prefabs/VFX) | Confetti, Flash, MatchSpark, Ripple, Streamer, Trail, Lantern | Sửa ảnh của mỗi hạt. `Spray` quản lý chuyển động và tái sử dụng hạt. `Yard.Sail` phát ba đợt nổ theo cao độ của âm ghép. |
 
 Sau khi chỉnh, chạy **Ferry Pop → Tests → Prefab links** để phát hiện liên kết thiếu, font bị mất hoặc sai số vị trí đỗ. Chọn **Ferry Pop → Check all levels** để kiểm tra các màn đã lưu. Xem thêm [các ca kiểm thử](QA.md).
 
 ## Dựng lại tài nguyên
 
-Các PNG, WAV và font đã có sẵn. Chỉ chạy các lệnh tương ứng khi muốn xuất lại tài nguyên từ mã. Các công cụ dùng .NET 10, Node.js 22+, sharp 0.35.5 và Python có NumPy.
+Các PNG, WAV và font đã có sẵn. Chỉ chạy các lệnh tương ứng khi muốn xuất lại tài nguyên từ mã. Công cụ tạo ảnh giao diện dùng Node.js 22+ và sharp 0.35.5. Phần âm thanh dùng Python có NumPy.
 
 ```sh
-dotnet run --project Tools/Cars -c Release
 npm install --no-save --no-package-lock sharp@0.35.5
 node Tools/Harbor/render.cjs
 python Tools/Sound/render.py
 python Tools/Sound/render.py --check
 ```
 
-Bốn ảnh cảnh và đạo cụ được lưu trực tiếp trong dự án, xem [mô tả và prompt ImageGen](Art.md). Công cụ Harbor xuất phần giao diện và hạt. [Hướng dẫn âm thanh](Audio.md) có số liệu kiểm tra phối âm. Hai tệp font là các bản tĩnh ở trọng lượng 750 và 900 tạo từ Nunito bằng fontTools. Dự án không tải dữ liệu từ mạng khi chơi.
+Sáu ảnh môi trường, xe và đạo cụ được lưu trực tiếp trong dự án, xem [mô tả và prompt ImageGen](Art.md). Công cụ Harbor xuất phần giao diện và hạt. [Hướng dẫn âm thanh](Audio.md) có số liệu kiểm tra phối âm. Hai tệp font là các bản tĩnh ở trọng lượng 750 và 900 tạo từ Nunito bằng fontTools. Dự án không tải dữ liệu từ mạng khi chơi.
