@@ -22,7 +22,15 @@ namespace FerryPop.Editor
             var scene = EditorSceneManager.NewPreviewScene();
             try
             {
-                foreach (var level in levels) CheckSizes(hud, level, scene);
+                foreach (var level in levels)
+                {
+                    var sample = Catalog.FromJson(JsonUtility.ToJson(level));
+                    for (int n = LevelData.MinCapacity; n <= LevelData.MaxCapacity; n++)
+                    {
+                        sample.trayCapacity = n;
+                        CheckSizes(hud, sample, scene);
+                    }
+                }
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
 
@@ -36,7 +44,7 @@ namespace FerryPop.Editor
                 var shift = new Vector2(sign * 4, 0);
                 CheckHeading(new[] { start, Vector2.zero, shift, shift - start });
             }
-            Debug.Log($"[Fleet] PASS board and berth sizes on {levels.Length} levels, cardinal headings, bends and offsets.");
+            Debug.Log($"[Fleet] PASS all 3–7 berth layouts on {levels.Length} levels, cardinal headings, bends and offsets.");
         }
 
         static void CheckSizes(HarborHud hud, LevelData level, Scene scene)
@@ -48,16 +56,22 @@ namespace FerryPop.Editor
             Check(moves.Length > 0 && puzzle.TryMove(moves[0], out _), $"Level {level.id} needs an opening move.");
             var root = new GameObject("Fleet test", typeof(RectTransform));
             SceneManager.MoveGameObjectToScene(root, scene);
-            new Yard(hud, puzzle, (RectTransform)root.transform, null, null);
+            var yard = new Yard(hud, puzzle, (RectTransform)root.transform, null, null);
             var ferry = root.GetComponentInChildren<FerryView>();
             var dock = root.GetComponentInChildren<DockView>();
             Vector2 cell = Vector2.Min(dock.maxCell,
                 new Vector2(dock.grid.sizeDelta.x / puzzle.Width, dock.grid.sizeDelta.y / puzzle.Height));
             Vector2 size = hud.car.SizeFor(cell, ferry);
+            bool garden = puzzle.Width <= 4 && puzzle.Height <= 4;
+            Check((ferry.hull.texture == ferry.garden) == garden, "Deck does not fit board dimensions.");
+            Check(Mathf.Abs(ferry.LocalBay(0).x + ferry.LocalBay(puzzle.Capacity-1).x) < .01f,
+                "Active berths are not centred.");
             Check(size.x > 0 && size.y > 0 && size.x <= cell.x && size.y <= cell.y,
                 $"Level {level.id} car {size} exceeds cell {cell}.");
             for (int i = 0; i < ferry.berths.Length; i++)
             {
+                Check(ferry.berths[i].gameObject.activeSelf == (i < puzzle.Capacity), "Wrong visible berth count.");
+                if (i >= puzzle.Capacity) continue;
                 Vector2 bay = ferry.berths[i].rect.size;
                 Check(size.x <= bay.x && size.y <= bay.y, $"Level {level.id} car {size} exceeds berth {i+1} {bay}.");
                 if (i > 0) Check(ferry.LocalBay(i).x - ferry.LocalBay(i-1).x >= size.x, "Adjacent cars overlap.");
@@ -67,7 +81,13 @@ namespace FerryPop.Editor
             {
                 var rect = (RectTransform)car.transform;
                 if (rect.IsChildOf(ferry.transform)) parked++;
-                else board++;
+                else
+                {
+                    board++;
+                    var p = rect.anchoredPosition;
+                    int index = yard.Index(new Vector2(p.x, -p.y));
+                    Check(index >= 0 && puzzle[index] != '.' && puzzle[index] != '#', "Car outside hit grid.");
+                }
                 Vector2 actual = Vector2.Scale(rect.rect.size, rect.lossyScale);
                 Check(Vector2.Distance(actual, size) < .01f, $"Level {level.id} expected {size}, found {actual}.");
             }
