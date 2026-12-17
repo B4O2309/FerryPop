@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using FerryPop;
+
+internal static class Program
+{
+    private const int Budget = 250_000;
+    private const int Trials = 1000;
+
+    private static int Main(string[] args)
+    {
+        try
+        {
+            RuleTests.Run();
+            Console.WriteLine("PASS  Core rules and solver regression tests");
+
+            var paths = args.Where(s => s != "--simulate").ToArray();
+            if (paths.Length > 1)
+                throw new ArgumentException("Usage: FerryCheck [level.json|folder] [--simulate]");
+            var source = paths.Length == 0 ? DefaultFolder() : paths[0];
+            string[] files = Directory.Exists(source)
+                ? Directory.GetFiles(source, "*.json", SearchOption.AllDirectories)
+                : new[] { source };
+            if (files.Length == 0) throw new InvalidDataException($"No levels found in {source}.");
+
+            var levels = new SortedDictionary<int, LevelData>();
+            var options = new JsonSerializerOptions { IncludeFields = true };
+            foreach (string file in files)
+            {
+                var data = JsonSerializer.Deserialize<LevelData>(File.ReadAllText(file), options);
+                if (data == null) throw new InvalidDataException($"Missing data in {file}.");
+                data.Validate();
+                if (!levels.TryAdd(data.id, data)) throw new InvalidDataException($"Duplicate id {data.id} in {file}.");
+            }
+
+            Console.WriteLine("Route indices start at zero and run left to right, top to bottom.");
+            bool allSolved = true;
+            foreach (var level in levels.Values)
+                allSolved &= Check(level, args.Contains("--simulate"));
+            return allSolved ? 0 : 1;
+        }
+        catch (Exception e)
+        {
+            Console.Error.WriteLine($"ERROR  {e.Message}");
+            return 1;
+        }
+    }
+
+    private static string DefaultFolder()
+    {
+        for (var root = new DirectoryInfo(AppContext.BaseDirectory); root != null; root = root.Parent)
+        {
+            var folder = Path.Combine(root.FullName, "Assets", "Resources", "Levels");
+            if (Directory.Exists(folder)) return folder;
+        }
+        throw new DirectoryNotFoundException("Pass a levels folder or JSON file.");
+    }
+
+    private static bool Check(LevelData level, bool simulate)
+    {
+        var puzzle = new Puzzle(level);
+        var solution = Solver.Solve(puzzle, Budget);
+        string name = $"{level.id:00} {level.title} ({puzzle.Width}x{puzzle.Height})";
+        if (solution.Moves == null)
+        {
+            string reason = solution.Exhausted ? "UNKNOWN (budget reached)" : "UNSOLVABLE";
+            Console.Error.WriteLine($"{reason}  {name}, visited {solution.Visited}");
+            return false;
+        }
+        RuleTests.Replay(puzzle, solution.Moves);
+
+        // Test smaller limits to establish a lower bound even with optimal play.
+        int peak = 2;
+        for (; peak < Puzzle.Capacity - 1; peak++)
+        {
+            var constrained = Solver.Solve(puzzle, Budget, peak);
+            if (constrained.Exhausted)
+            {
+                Console.Error.WriteLine($"UNKNOWN  {name}, budget reached testing peak {peak}");
+                return false;
+            }
+            if (constrained.Moves != null)
+            {
+                RuleTests.Replay(puzzle, constrained.Moves, peak);
+                break;
+            }
+        }
+
+        Console.WriteLine($"PASS  {name}, moves {solution.Moves.Length}, min peak {peak}, visited {solution.Visited}");
+        Console.WriteLine("      " + string.Join(" ", solution.Moves));
+        if (simulate)
+        {
+            int randomWins = Simulate(puzzle, level.id, false);
+            int greedyWins = Simulate(puzzle, level.id, true);
+            Console.WriteLine($"      {Trials} trials: uniform {randomWins} wins, greedy {greedyWins} wins");
+        }
+        return true;
+    }
+
+    private static int Simulate(Puzzle puzzle, int id, bool greedy)
+    {
+        var rng = new Random(2026 + id);
+        int wins = 0;
+        for (int sample = 0; sample < Trials; sample++)
+        {
+            var p = puzzle.Clone();
+            while (p.Status == GameStatus.Playing)
+            {
+                int[] candidates = p.Available();
+                if (greedy)
+                {
+                    int Rank(int i) => p.Tray.Count(c => c == p[i]);
+                    int best = candidates.Max(Rank);
+                    candidates = candidates.Where(i => Rank(i) == best).ToArray();
+                }
+                p.TryMove(candidates[rng.Next(candidates.Length)], out _);
+            }
+            if (p.Status == GameStatus.Won) wins++;
+        }
+        return wins;
+    }
+}
