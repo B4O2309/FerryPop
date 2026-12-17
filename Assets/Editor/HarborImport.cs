@@ -19,7 +19,7 @@ namespace FerryPop.Editor
             t.mipmapEnabled = tile;
             t.wrapMode = TextureWrapMode.Clamp;
             t.filterMode = tile ? FilterMode.Trilinear : FilterMode.Bilinear;
-            t.maxTextureSize = file == "Lantern" ? 128 : file == "Crate" ? 512 :
+            t.maxTextureSize = file == "Balloon" ? 128 : file == "Crate" ? 512 :
                 file == "Dock" ? 1024 : 2048;
         }
 
