@@ -34,8 +34,7 @@ namespace FerryPop.Editor
 
         internal static LevelData Parse(string json)
         {
-            var level = JsonUtility.FromJson<LevelData>(json);
-            if (level == null) throw new ArgumentException("Không đọc được JSON của màn.");
+            var level = Catalog.FromJson(json);
             EnsureGrid(level);
             return level;
         }
@@ -81,6 +80,8 @@ namespace FerryPop.Editor
             catch (ArgumentException e) { return e.Message; }
             if (level.id < 1) return "ID phải là số nguyên dương.";
             if (string.IsNullOrWhiteSpace(level.title)) return "Hãy đặt tên cho bến.";
+            if (level.trayCapacity < LevelData.MinCapacity || level.trayCapacity > LevelData.MaxCapacity)
+                return $"Phà có {level.trayCapacity} chỗ. Hãy chọn từ {LevelData.MinCapacity} đến {LevelData.MaxCapacity} chỗ.";
             for (int y = 0; y < level.rows.Length; y++)
                 for (int x = 0; x < level.rows[y].Length; x++)
                 {
@@ -163,6 +164,8 @@ namespace FerryPop.Editor
         internal Outcome Status;
         internal int[] Route;
         internal int Peak;
+        // Peak counts waiting cars after a match. One more berth is needed for the arriving car.
+        internal int? MinimumCapacity => Peak > 0 ? Peak + 1 : (int?)null;
         internal int Visited;
 
         // First find a legal win. A time-out while minimizing the peak must not
@@ -178,7 +181,7 @@ namespace FerryPop.Editor
                 return analysis;
             }
             analysis.Status = Outcome.Solved;
-            for (int limit = 2; limit < Puzzle.Capacity - 1; limit++)
+            for (int limit = LevelData.MinCapacity - 1; limit < game.Capacity - 1; limit++)
             {
                 var result = Solver.Solve(game, budget, limit);
                 analysis.Visited += result.Visited;
@@ -188,7 +191,7 @@ namespace FerryPop.Editor
                 analysis.Route = result.Moves;
                 return analysis;
             }
-            analysis.Peak = Puzzle.Capacity - 1;
+            analysis.Peak = game.Capacity - 1;
             return analysis;
         }
 

@@ -178,16 +178,27 @@ namespace FerryPop.Editor
         {
             Fill(r, Panel);
             float x = r.x + 12, w = r.width - 24;
-            float titleW = narrow ? w - 70 : Mathf.Min(260, w * .3f);
+            const float capacityW = 156;
+            float fieldsW = w - capacityW - 12;
+            float titleW = narrow ? fieldsW - 70 : Mathf.Min(260, fieldsW * .3f);
             Text(new Rect(x, r.y+5, 60, 19), "ID", Muted, bold, 11);
             Text(new Rect(x+70, r.y+5, titleW, 19), "Tên bến", Muted, bold, 11);
             int id = EditorGUI.IntField(new Rect(x, r.y+26, 60, 22), draft.id);
             string title = EditorGUI.TextField(new Rect(x+70, r.y+26, titleW, 22), draft.title ?? "");
             float tipX = narrow ? x : x + titleW + 82;
             float tipY = r.y + (narrow ? 49 : 5);
-            float tipW = narrow ? w : w - titleW - 82;
+            float tipW = narrow ? w : fieldsW - titleW - 82;
             Text(new Rect(tipX, tipY, tipW, 19), "Hướng dẫn đầu màn", Muted, bold, 11);
             string tip = EditorGUI.TextField(new Rect(tipX, tipY+21, tipW, 22), draft.tip ?? "");
+            float start = x + w - capacityW;
+            Text(new Rect(start, r.y+5, capacityW, 19), "Số chỗ trên phà", Muted, bold, 11);
+            const float step = (capacityW + 4) / (LevelData.MaxCapacity - LevelData.MinCapacity + 1);
+            for (int n = LevelData.MinCapacity; n <= LevelData.MaxCapacity; n++)
+            {
+                var button = new Rect(start + (n - LevelData.MinCapacity) * step, r.y+25, step-4, 24);
+                if (Press(button, n.ToString(), accent: draft.trayCapacity == n, tooltip: $"Phà có {n} chỗ"))
+                    SetCapacity(n);
+            }
             if (id == draft.id && title == (draft.title ?? "") && tip == (draft.tip ?? "")) return;
             Remember(id != draft.id ? 0 : title != draft.title ? 1 : 2);
             draft.id = id;
@@ -292,11 +303,11 @@ namespace FerryPop.Editor
             float cell = Mathf.Min(96, body.width / Width, body.height / Height);
             Rect grid = new Rect(body.center.x-cell*Width/2, body.y, cell*Width, cell*Height);
             Fill(new Rect(grid.x+2, grid.y-4, grid.width-4, 3), Mint, 1);
-            // During replay the grid and the seven miniature berths share one size.
+            // The grid and occupied berths use one common sprite size throughout a replay.
             Vector2? previewSize = null;
             if (preview != null && car)
             {
-                var space = new Vector2(BerthStep(solverWidth)-8, 49);
+                var space = new Vector2(BerthStep(solverWidth, preview.Capacity)-8, 49);
                 previewSize = car.Fit(Vector2.Min(space, Vector2.one * (cell-10)));
             }
             var mouse = Event.current.mousePosition;
@@ -416,7 +427,7 @@ namespace FerryPop.Editor
             return tool == '.';
         }
 
-        private static float BerthStep(float panelWidth) => (panelWidth-20)/Puzzle.Capacity;
+        private static float BerthStep(float panelWidth, int capacity) => Mathf.Min(58, (panelWidth-20)/capacity);
 
         private void SolverPanel(Rect r, Vector2? previewSize)
         {
@@ -424,20 +435,30 @@ namespace FerryPop.Editor
             float x = r.x+12, y = r.y+9, w = r.width-24;
             string status = analysis == null ? "Chưa kiểm tra" : HasRoute ? "Có lời giải" :
                 analysis.Status == LevelAnalysis.Outcome.Unknown ? "Chưa kết luận" : "Vô nghiệm";
-            Text(new Rect(x,y,w,24), "Bộ giải    /    " + status, HasRoute ? Mint : Ink, bold, 14);
-            string peak = analysis != null && analysis.Peak > 0 ? analysis.Peak.ToString() : "—";
-            string metric = HasRoute ? $"{analysis.Route.Length} lượt   •   Chờ tối thiểu lúc đông nhất   {peak} / 7" :
+            int capacity = draft.trayCapacity;
+            string tray = preview?.Tray ?? "";
+            bool valid = capacity >= LevelData.MinCapacity && capacity <= LevelData.MaxCapacity;
+            Text(new Rect(x,y,w-94,24), "Bộ giải   /   " + status, HasRoute ? Mint : Ink, bold, 14);
+            Text(new Rect(r.xMax-106,y,94,24), valid ? $"Trên phà   {tray.Length} / {capacity}" : "Chưa rõ số chỗ",
+                valid ? (tray.Length == capacity-1 ? Gold : Muted) : Coral, center, 11);
+            string minimum = analysis?.MinimumCapacity?.ToString() ?? "—";
+            string metric = HasRoute ? $"{analysis.Route.Length} lượt   •   Cần ít nhất {minimum} chỗ trên phà" :
                 "Kiểm tra đường đi và sức chứa của phà.";
             Text(new Rect(x,y+28,w,21), metric, Muted, label, 12);
-            float dx = BerthStep(r.width);
-            string tray = preview?.Tray ?? "";
-            for (int i = 0; i < Puzzle.Capacity; i++)
+            // Invalid imported capacities remain editable, but never become loop bounds.
+            if (valid)
             {
-                var slot = new Rect(x+i*dx,y+56,dx-4,53);
-                Fill(slot, Base);
-                if (i < tray.Length) Tile(Pad(slot, 2), tray[i], previewSize);
-                else Text(slot, (i+1).ToString(), Well, center, 14);
+                float dx = BerthStep(r.width, capacity);
+                float start = r.center.x - (capacity * dx - 4) / 2;
+                for (int i = 0; i < capacity; i++)
+                {
+                    var slot = new Rect(start+i*dx,y+56,dx-4,53);
+                    Fill(slot, Base);
+                    if (i < tray.Length) Tile(Pad(slot, 2), tray[i], previewSize);
+                    else Text(slot, (i+1).ToString(), Well, center, 14);
+                }
             }
+            else Text(new Rect(x,y+56,w,53), "Chọn số chỗ ở đầu màn.", Coral, center);
             string hint = nextMove != null ? $"Chọn hàng {nextMove.Index/Width+1}, cột {nextMove.Index%Width+1}" :
                 preview != null ? "Đã dọn hết xe" : "Nhấn Lời giải để bắt đầu";
             Text(new Rect(x,y+117,w,24), $"Lượt {Step} / {analysis?.Route?.Length ?? 0}    ·    {hint}", Ink, bold, 12);
@@ -455,8 +476,8 @@ namespace FerryPop.Editor
                 ShowStep(Step+1, false);
             if (Press(new Rect(x+3*part,y+175,part-6,30), "Vẽ tiếp", preview != null)) StopPreview();
             Text(new Rect(x,y+208,w,34), HasRoute && analysis.Peak == 0
-                ? "Đã có lời giải. Chưa chứng minh được mức chờ thấp nhất."
-                : "Đếm xe chờ sau khi xóa bộ ba. Chơi thử không ghi tệp.", Muted, wrap, 11);
+                ? "Đã có lời giải. Chưa xác định được số chỗ tối thiểu."
+                : "Số chỗ tối thiểu tính cả xe vừa lên phà trước khi xóa bộ ba.", Muted, wrap, 11);
         }
     }
 }

@@ -134,7 +134,7 @@ namespace FerryPop.Editor
                 try
                 {
                     var level = LevelFiles.Parse(File.ReadAllText(path));
-                    label = $"{level.id:D2}   {level.title}    ·    {Path.GetFileName(path)}";
+                    label = $"{level.id:D2}   {level.title}    ·    {level.trayCapacity} chỗ    ·    {Path.GetFileName(path)}";
                 }
                 catch (Exception) { label = "Lỗi dữ liệu   ·   " + Path.GetFileName(path); }
                 menu.AddItem(new GUIContent(label.Replace("/", "–")), path == source, () =>
@@ -197,6 +197,14 @@ namespace FerryPop.Editor
             Changed();
         }
 
+        private void SetCapacity(int capacity)
+        {
+            if (capacity == draft.trayCapacity) return;
+            Remember();
+            draft.trayCapacity = capacity;
+            Changed();
+        }
+
         private void ClearBoard()
         {
             Remember();
@@ -216,11 +224,14 @@ namespace FerryPop.Editor
                 {
                     string reason = analysis.Status == LevelAnalysis.Outcome.Unknown
                         ? "Đã tới giới hạn tìm kiếm. Chưa thể kết luận màn có lời giải."
-                        : "Màn vô nghiệm. Kiểm tra cửa ra, vật cản và thứ tự các màu.";
+                        : $"Không có lời giải với {draft.trayCapacity} chỗ. Hãy kiểm tra sức chứa, lối ra và màu xe.";
                     Notify(reason, true);
                     return false;
                 }
-                Notify($"Đã kiểm tra {analysis.Visited:N0} trạng thái. Có lời giải.");
+                string minimum = analysis.MinimumCapacity.HasValue
+                    ? $"Cần ít nhất {analysis.MinimumCapacity} chỗ."
+                    : "Chưa xác định được số chỗ tối thiểu.";
+                Notify($"Có lời giải với {draft.trayCapacity} chỗ. {minimum} Đã xét {analysis.Visited:N0} trạng thái.");
                 return true;
             }
             catch (Exception e) { Notify(e.Message, true); return false; }

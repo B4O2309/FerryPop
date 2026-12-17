@@ -91,10 +91,50 @@ namespace FerryPop.Editor
             Debug.Log("[Level Editor] PASS obstacle stamps, rotation, grouping, boundaries and JSON.");
         }
 
+        private static void CheckCapacity()
+        {
+            const string legacy = "{\"id\":1,\"title\":\"Bến cũ\",\"rows\":[\"RRR\"]}";
+            var old = LevelFiles.Parse(legacy);
+            Expect(old.trayCapacity == LevelData.MaxCapacity && new Puzzle(old).Capacity == old.trayCapacity,
+                "missing capacity uses the original ferry");
+            foreach (int n in new[] { 0, LevelData.MinCapacity - 1, LevelData.MaxCapacity + 1 })
+            {
+                var bad = LevelFiles.Parse(legacy.Replace("{", "{\"trayCapacity\":" + n + ","));
+                Expect(bad.trayCapacity == n && LevelFiles.CheckShapeAndColors(bad) != null,
+                    "invalid capacity must remain visible for correction");
+                Reject(bad.Validate, "invalid capacity " + n);
+            }
+            old.trayCapacity = LevelData.MinCapacity;
+            var small = LevelAnalysis.Analyze(old);
+            Expect(small.MinimumCapacity == 3 && small.AtStep(old, 3).Status == GameStatus.Won,
+                "last berth clears a triple");
+
+            // One column fixes the order. RBRB leaves four waiting, then R needs a fifth berth.
+            var line = Board("R", "B", "R", "B", "R", "B");
+            for (int n = LevelData.MinCapacity; n <= LevelData.MaxCapacity; n++)
+            {
+                line.trayCapacity = n;
+                var restored = LevelFiles.Parse(JsonUtility.ToJson(line));
+                Expect(restored.trayCapacity == n, "history and duplicate snapshot " + n);
+                var check = LevelAnalysis.Analyze(restored);
+                if (n < 5)
+                {
+                    Expect(check.Status == LevelAnalysis.Outcome.Unsolvable && check.MinimumCapacity == null,
+                        "reject a full ferry with no triple");
+                    continue;
+                }
+                Expect(check.MinimumCapacity == 5 && check.AtStep(restored, 4).Tray.Length == 4 &&
+                    check.AtStep(restored, 5).Tray.Length == 2 && check.AtStep(restored, 6).Status == GameStatus.Won,
+                    "minimum capacity and scrubbed replay " + n);
+            }
+            Debug.Log("[Level Editor] PASS legacy, invalid and per-level capacities, minimum and replay.");
+        }
+
         [MenuItem("Ferry Pop/Tests/Level Editor")]
         public static void Run()
         {
             CheckObstacleStamps();
+            CheckCapacity();
             var sample = Board("BB#YR", "G...B", "YRGYG", "##R##");
             LevelFiles.CheckIds(sample.id, "", Array.Empty<string>());
             Expect(LevelFiles.CheckShapeAndColors(sample) == null, "valid sample");
@@ -135,9 +175,12 @@ namespace FerryPop.Editor
                 LevelFiles.CheckIds(6, file, new[] { file });
                 Reject(() => LevelFiles.Write(file, check, null), "target already exists");
                 check.title = "Bến thử";
+                check.trayCapacity = 5;
                 LevelFiles.Write(file, check, saved);
                 Reject(() => LevelFiles.Write(file, sample, saved), "stale overwrite");
-                Expect(LevelFiles.Parse(File.ReadAllText(file)).title == check.title, "preserve newer edit");
+                var edited = LevelFiles.Parse(File.ReadAllText(file));
+                Expect(edited.title == check.title && edited.trayCapacity == check.trayCapacity,
+                    "preserve newer title and capacity");
             }
             finally
             {
@@ -154,11 +197,14 @@ namespace FerryPop.Editor
                 {
                     var preview = result.AtStep(level, i);
                     peak = Math.Max(peak, preview.Tray.Length);
+                    Expect(preview.Capacity == level.trayCapacity && preview.Tray.Length < preview.Capacity,
+                        "campaign capacity at step " + i);
                     Expect(preview.Turns == i, "scrub to step " + i);
                     if (i == result.Route.Length) Expect(preview.Status == GameStatus.Won, "win");
                 }
                 Expect(result.Peak == 0 || peak == result.Peak, "preview peak " + level.id);
-                Debug.Log($"[Level Editor] {level.id} • {result.Route.Length} moves • min peak {result.Peak}");
+                Debug.Log($"[Level Editor] {level.id} • {result.Route.Length} moves • " +
+                    $"minimum capacity {result.MinimumCapacity} • configured {level.trayCapacity}");
             }
             Debug.Log("[Level Editor] PASS validation, file protection, UTF-8 round trip, solver and preview.");
         }
