@@ -1,6 +1,6 @@
-# Ferry Pop! · Bến xe sắc màu
+# Ferry Pop! · Riviera 2.0
 
-**Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe**
+**Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe** · [Ảnh trong game](Docs/Riviera.png)
 
 Mở `FerryPop.html` bằng Chrome hoặc Edge trên máy tính. Trong Unity, mở [Harbor.unity](Assets/Scenes/Harbor.unity), chọn khung dọc 9:16 và nhấn **Play**. Chạm xe có đường trống lên phà. Ba xe cùng màu tự rời phà. Nếu cả 7 chỗ vẫn đầy sau khi xét bộ ba, bạn thua. Dọn hết xe để thắng.
 
@@ -10,7 +10,7 @@ Một lần chạm giải quyết hai việc. Nó mở đường cho xe phía sa
 
 ### 2. Đã làm được gì, còn thiếu gì?
 
-Có 5 màn JSON, thắng, thua, chơi lại, hoàn tác, gợi ý theo lời giải và chọn màn ở góc trái. Xe tự rẽ qua ô trống. Viền xanh báo xe đi được. Mỗi màu có ký hiệu trên nóc. Có nhạc, phản hồi khi chạm nhầm và hiệu ứng khi ghép liên tiếp.
+Có 5 màn JSON, thắng, thua, chơi lại, hoàn tác, gợi ý theo lời giải và chọn màn ở góc trái. Xe tự rẽ qua ô trống. Viền xanh báo xe đi được. Mỗi màu có ký hiệu trên nóc. Có nhạc, phản hồi khi chạm nhầm và hiệu ứng khi ghép liên tiếp. Trong Unity, có thể vẽ màn mới, kiểm tra luật, xem từng nước giải và chơi thử trước khi lưu.
 
 Phiên bản này chỉ có lối ra ở mép trên. Chưa có đường hầm hay thang máy. Đã thử bản web trong Chrome trên máy tính. Chưa đo hiệu năng trên điện thoại thật hoặc thử với người chơi mới.
 
@@ -27,6 +27,6 @@ Phiên bản này chỉ có lối ra ở mép trên. Chưa có đường hầm h
 
 Việc đầu tiên là mời 5 người mới chơi trên điện thoại, ghi lại lượt đầu tiên họ chạm nhầm, lúc họ cần gợi ý và vị trí thua ở màn 4–5. Sau đó thử hai cách đánh dấu đường thoát, so sánh số lần chạm nhầm và chạy lại bộ giải sau mỗi lần chỉnh màn.
 
-**Kiểm tra** · Chọn **Ferry Pop → Check all levels** trong Unity. [Thêm màn 6 và đo độ khó](Docs/Levels.md) · [Build và cấu trúc mã](Docs/Build.md) · [Nhật ký AI](Docs/AI-log.md)
+**Thiết kế màn** · Trong Unity chọn **Ferry Pop → Design workspace**. [Hướng dẫn Level Editor](Docs/LevelEditor.md) · [Định dạng JSON và độ khó](Docs/Levels.md) · [Prefab và build](Docs/Build.md) · [Kiểm thử](Docs/QA.md) · [Nhật ký AI](Docs/AI-log.md)
 
-**Nguồn** · Xe, bến phà, hiệu ứng và âm thanh được tạo cho dự án bằng mã trong [Tools](Tools) và [Runtime](Assets/Runtime). Font [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) dùng theo [SIL OFL 1.1](Docs/Nunito-OFL.txt).
+**Nguồn** · [Mỹ thuật Riviera](Docs/Art.md) kết hợp cảnh và đạo cụ từ ImageGen, xe kết xuất bằng C# và giao diện vector. [Nhạc Via Marina và 10 hiệu ứng](Docs/Audio.md) được tổng hợp bằng NumPy. Font [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) dùng theo [SIL OFL 1.1](Docs/Nunito-OFL.txt).

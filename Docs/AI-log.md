@@ -1,17 +1,17 @@
-# Nhật ký dùng AI · Ferry Pop!
+# Nhật ký dùng AI · Ferry Pop! Riviera
 
-Người làm bài chọn Car Match, Unity và hướng mỹ thuật. Codex hỗ trợ thiết kế, viết mã, tạo tài nguyên, dựng bản chơi, kiểm thử và soạn tài liệu. Cột cuối ghi các sửa đổi và phép kiểm tra đã thực hiện trong phiên làm việc với AI. Các thao tác kiểm thử và lượt chơi trong video được tự động hóa, chưa có kết quả thử với người chơi thật.
+Người làm bài chọn Car Match, Unity, yêu cầu giữ nguyên năm màn và duyệt hướng Prefab + Level Editor + JSON. Codex hỗ trợ thiết kế, lập trình, tạo tài nguyên, kiểm thử và soạn tài liệu. Cột cuối ghi các thay đổi và phép thử do AI thực hiện trong phiên. Video phát lại lời giải tự động. Chưa có dữ liệu từ người chơi thật.
 
-| Việc | Công cụ | AI làm gì | Bạn phải sửa gì / cách kiểm tra |
+| Việc | Công cụ | AI làm gì | Vấn đề và cách kiểm tra |
 | --- | --- | --- | --- |
-| Luật chỗ cuối | Codex, C# | Viết logic đưa xe lên phà và xóa bộ ba. | Xét bộ ba trước khi báo thua. Từ 6 xe chờ, thử cả hai nhánh của lượt thứ 7 trong `CheckLastSlot`. Một nhánh còn 4 xe, nhánh kia thua với 7 xe. |
-| Kiểm màn | Codex, .NET | Kiểm số xe từng màu và viết bộ giải. | Đếm đủ bộ vẫn có thể vô nghiệm. Dùng màn `["###","RRR"]` để kiểm tra đường bị chặn. Phân biệt hết ngân sách tìm kiếm với vô nghiệm. |
-| Tăng độ khó | Codex, Python | Tạo 5 bố cục rồi tìm đường thắng. | Bản đầu cần tối thiểu 3, 3, 3, 3, 4 chỗ chờ lúc đông nhất. Đổi cửa ra và vị trí xe. Hai bộ giải độc lập xác nhận dãy 2, 3, 4, 5, 6. |
-| Nhận diện xe | Codex, sharp | Vẽ xe bằng đường nét vector và gắn biểu tượng lên nóc. | Ngôi sao trắng chìm trên xe vàng ở chiều rộng 52 px. Thêm viền đậm, xem lại ở thang xám và kiểm tra viền trong suốt của cả 7 mẫu. |
-| Phối âm | Codex, NumPy | Tổng hợp nhạc và 10 âm thanh thao tác. | Các lớp phát cùng lúc vượt ngưỡng 1,0. Giảm nhạc xuống 0,38 và hiệu ứng xuống 0,78, riêng tiếng xe là 0,507. Đỉnh đo ở 204 vị trí giảm từ 1,420 còn 0,895. |
-| Biên dịch | Codex, Unity | Viết hàm chuyển mã màu giao diện. | Unity báo CS0117 do gọi `TryParseHtml`. Dùng `ColorUtility.TryParseHtmlString` rồi biên dịch lại. |
-| Hiển thị WebGL | Codex, Chrome | Tạo giao diện khi chạy và xuất bản WebGL. | Game nhận chạm nhưng màn hình hồng. Giữ `UI/Default` và `UI/Default Font` trong build. Mở lại HTML và kiểm tra cả dấu tiếng Việt. |
-| Chạm liên tiếp | Codex, Playwright | Xếp hàng chuyển động theo thứ tự chọn xe. | Thử chạm dồn, hoàn tác sau ghép và làm đầy phà ở màn 5. Kiểm tra hoàn tác từ trạng thái thua trả lại 6 xe chờ và chơi lại dọn sạch phà. |
-| Chơi trọn bộ | Codex, Chrome | Phát lại đường giải bằng thao tác chuột trên bản HTML. | Đọc trạng thái thắng từng màn và đối chiếu video. Cả 5 màn kết thúc sau lần lượt 9, 15, 21, 30, 39 lượt, tổng 114 lượt chọn xe. |
+| Chỗ cuối | Codex, C# | Viết luật đưa xe lên phà và xóa bộ ba. | Phải xét bộ ba trước khi báo thua. Từ 6 xe chờ, thử hai lựa chọn ở lượt 7. Ghép được thì còn 4 xe, chọn sai thì thua. |
+| Độ khó | Codex, .NET | Tìm đường thắng với số chỗ chờ giới hạn. | Bản đầu cần 3, 3, 3, 3, 4 chỗ. Đổi cửa ra và vị trí xe để đạt dãy 2, 3, 4, 5, 6. Chạy lại sau khi đổi giao diện, kết quả giữ nguyên. |
+| Kiểm màn | Codex, Unity | Đưa bộ giải vào trình vẽ màn. | Đủ bộ ba vẫn có thể vô nghiệm. Thử hàng thùng ### chắn hàng xe RRR. Phân biệt bị chặn với trường hợp hết lượt tìm kiếm. |
+| Lưu JSON | Codex, C# | Tạo bản nháp và chức năng nhân bản. | Tránh ghi đè khi tệp bị sửa bên ngoài. Thử đổi tệp sau khi mở, kiểm tra công cụ chặn lưu và giữ nguyên dữ liệu mới. |
+| Chơi thử | Codex, Unity | Chạy bản nháp trong scene Harbor. | Bàn vẽ phóng to che mất game. Chuyển sang Game View khi Play. Thử lại màn 5 và xác nhận khi dừng, bàn vẽ hiện lại. |
+| Mỹ thuật | ImageGen, Codex | Tạo cảnh biển và đạo cụ, dựng xe bằng C#. | Giữ bãi và boong tàu trống để đặt lưới bằng prefab. Kiểm tra viền xe, ký hiệu trên nóc và 7 ô chờ ở chiều rộng 390 px. |
+| Phối âm | Codex, NumPy | Viết nhạc Via Marina và 10 âm thao tác. | Các lớp âm thanh cộng lại vượt ngưỡng 1,0. Chỉnh âm lượng và thử 408 điểm bắt đầu. Đỉnh giảm từ 1,175 còn 0,722. |
+| Chạm nhanh | Codex, Chrome | Xếp hàng hoạt ảnh theo thứ tự chạm. | Chạm nhanh ba xe đỏ rồi hoàn tác lúc xe đang chạy. Còn hai xe trên phà. Thử hoàn tác sau khi thua, phà trở về 6 xe. |
+| Giữ luật | Codex, Git | So sánh mã và phát lại lời giải trên WebGL. | So với bản đầu, luật và 5 JSON không đổi. Bản HTML báo thắng sau 9, 15, 21, 30 và 39 lượt, tổng cộng 114 xe. |
 
-Có thể chạy lại các phép kiểm tra với [hướng dẫn màn chơi](Levels.md) và [hướng dẫn dựng dự án](Build.md).
+Xem [các bước thử](QA.md), [hướng dẫn trình vẽ màn](LevelEditor.md), [prompt mỹ thuật](Art.md) và [số liệu âm thanh](Audio.md).
