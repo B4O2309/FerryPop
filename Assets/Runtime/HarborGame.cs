@@ -63,6 +63,7 @@ namespace FerryPop
             notePanel=hud.notePanel;
             progressWidth=progress.rectTransform.sizeDelta.x;
             fx=new Spray(hud);
+            CreateCounters();
             Load(0);
         }
 
@@ -347,7 +348,7 @@ namespace FerryPop
             if (!puzzle.Undo())
             {
                 sound.Play("block");
-                Message("Chưa có thao tác để hoàn tác.");
+                Message(puzzle.UndoLeft==0 ? "Đã hết lượt Hoàn tác." : "Chưa có thao tác để hoàn tác.",true);
                 return;
             }
             sound.Play("undo");
@@ -363,7 +364,8 @@ namespace FerryPop
             var answer=Solver.Solve(puzzle);
             sound.Play("hint");
             if (answer.Moves==null)
-                Message(answer.Exhausted?"Chưa tìm kịp đường đi. Thử hoàn tác.":"Không còn cách thắng. Hãy hoàn tác.",true);
+                Message(answer.Exhausted ? "Chưa tìm kịp đường đi." :
+                    puzzle.CanUndo ? "Hãy thử hoàn tác để đổi hướng." : "Thử dùng trợ giúp hoặc chơi lại.",true);
             else
             {
                 yard.Hint(answer.Moves[0]);

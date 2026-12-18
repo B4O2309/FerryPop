@@ -1,4 +1,5 @@
 // Ferry Pop • Cảng Mây. Run node Tools/Harbor/render.cjs with sharp installed.
+// Pass sprite names to render only those assets, e.g. ReserveBay BoosterCount.
 // SVG paths define silhouettes. Surface normals, vinyl highlights and occlusion
 // are baked into transparent sprites here, not computed on the player's device.
 const sharp = require("sharp");
@@ -70,6 +71,7 @@ function distance(alpha,w,h) {
 }
 
 const jobs=[];
+const selected=new Set(process.argv.slice(2));
 function tile(name,width,height,scale=2){
     const w=width*scale,h=height*scale,layers=[];
     const paint=(body,options)=>{layers.push({body,...options});};
@@ -82,7 +84,7 @@ function tile(name,width,height,scale=2){
         flat(body,color,.26,depth,depth*.24,depth*.85);
         flat(body,color,.31,depth*.36,0,depth*.45);
     };
-    jobs.push(async()=>{
+    if(!selected.size || selected.has(name)) jobs.push(async()=>{
         const result=Buffer.alloc(w*h*4);
         function blend(i,a,r,g,b){
             if(a<=0)return;
@@ -204,6 +206,16 @@ for(const [name,color] of [["Undo","Blue"],["Shuffle","Green"],["Reserve","Amber
     }
 }
 
+// The counter is live text in Unity. Keep the center dark and free of details.
+{
+    const t=tile("BoosterCount",64,64),rim=oval(32,31,28);
+    t.cast(rim,2.6,"0a164a");
+    t.vinyl(rim,["fff8ec","d5c3b9"],3,{dy:1.6,gloss:.16});
+    t.vinyl(rim,"Trim",3.3);
+    t.vinyl(oval(32,31,24),["132c5b","23699e"],4,{inset:true,gloss:.08});
+    t.flat(line("M17 19Q22 13 31 13",2.4),"a7ebff",.22,.6);
+}
+
 function cloud(t,x,y,w,h) {
     t.vinyl(oval(x,y,w,h),["fffbf9","e5d6d9"],h*.71,{top:y-h,bottom:y+h,gloss:.17});
 }
@@ -264,16 +276,13 @@ socket(false);socket(true);shine(tile("Halo",144,144),true);
     t.vinyl(capsule(50,45,85,76,18),["484f79","626987"],8,{inset:true,gloss:.04});
 }
 {
-    // Same footprint as a berth. The twin chevrons point back to the ferry.
+    // Match the berth footprint and distinguish reserve slots by their teal rim.
     const t=tile("ReserveBay",100,92),rim=capsule(50,45,94,85,22);
     t.flat(rim,"15254d",.86,1.5,0,1);
     t.vinyl(rim,["88fff2","18caba"],3.5);
     t.flat(capsule(50,45,87,78,19),"115971");
     t.vinyl(capsule(50,45,83,74,17),["5ef0dc","39d8cc"],2);
     t.vinyl(capsule(50,45,78,69,15),["205067","317b89"],8,{inset:true,gloss:.04});
-    const chevron='<g stroke-linejoin="round">'+line("M-13 4L0 -5 13 4",6)+'</g>';
-    t.flat(group(50,39,chevron),"bcfff3",.81);
-    t.flat(group(50,54,chevron),"bcfff3",.45);
 }
 relief(tile("Star",112,112),group(56,53,star,.93),15,"Gold");
 
