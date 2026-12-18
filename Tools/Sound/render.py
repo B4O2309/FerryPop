@@ -468,11 +468,52 @@ def actions():
     m.save("magnet", .305)
 
 
+def rewards():
+    """Original gift sounds. Separate seed keeps the score and car cues unchanged."""
+    global RNG
+    RNG = np.random.default_rng(6401)
+    # The box latch springs open on the F6 chord of the victory cue. A puff
+    # of filtered air and a bright reply shadow its arpeggio an octave up.
+    m = Mix(.70)
+    m.add(0, sweep(318,110,.184,.026,.002,.56), .27)
+    m.add(0, bop(65,1.12), .22)
+    m.add(.002, mallet(72,"key"), .19)
+    m.add(.003, noise(.21,930,5200,.054,.022), .039)
+    for i, note in enumerate((77,81,84,86,89)):
+        onset = .055 * (i+1)
+        m.add(onset, mallet(note-12, length=.25), .22-.024*i)
+        m.add(onset, mallet(note,"musicbox",.33), .174-.013*i)
+    m.add(.275, pizz(65,.11), .104)
+    m.add(.349, mallet(84,"musicbox",.19), .045)
+    m.save("reveal", .244)
+
+    # Each icon lands separately. Keep the contact short enough for four
+    # staggered rewards, with a high glint above a muted marimba fifth.
+    m = Mix(.22)
+    m.add(0, mallet(77, length=.135), .56)
+    m.add(.002, mallet(84,"musicbox",.101), .25)
+    m.add(.004, bop(65,.72,.077), .29)
+    m.add(.039, mallet(89,"musicbox",.11), .175)
+    m.save("collect", .235)
+
+
 def check_headroom(clips):
     """Test the volume contract, then stress the pitched combo at faster tap rates."""
     bed = clips["music"]
     offsets = range(0, len(bed), 3017)
     print(f"Testing {len(offsets)} starting offsets across the music loop.")
+
+    def verify(effects, music):
+        # Look for transients that coincide with the bass drum. Skip samples
+        # whose worst possible sum is below the peak found at offset zero.
+        looped = np.vstack((bed, bed[:len(effects)])) * music
+        worst = np.max(np.abs(effects[:,None] + looped[:len(effects)]))
+        candidates = np.flatnonzero(np.abs(effects) + np.max(np.abs(looped)) >= worst)
+        for i in offsets:
+            worst = max(worst, np.max(np.abs(effects[candidates, None] + looped[i+candidates])))
+        assert worst < (1 if music == 1 else .95), "Leave headroom for overlapping transients"
+        return worst
+
     for stress, master, motor, music in [(False, 1, 1, 1), (False, .78, .65, .38),
                                          (True, .78, .65, .38)]:
         events = []
@@ -493,17 +534,22 @@ def check_headroom(clips):
                 x = np.interp(np.arange(0,len(x),rate), np.arange(len(x)), x)
             pos = round(start * RATE)
             effects[pos:pos + len(x)] += x * master * (motor if name == "drive" else 1)
-        # A variable start time lets us catch peaks coincident with the bass drum.
-        looped = np.vstack((bed, bed[:len(effects)])) * music
-        # For music quieter than the safety limit, skip samples whose worst
-        # possible sum is already below the local peak found at offset zero.
-        worst = np.max(np.abs(effects[:,None] + looped[:len(effects)]))
-        candidates = np.flatnonzero(np.abs(effects) + np.max(np.abs(looped)) >= worst)
-        for i in offsets:
-            worst = max(worst, np.max(np.abs(effects[candidates, None] + looped[i+candidates])))
+        worst = verify(effects, music)
         label = "12 taps + pitched combo" if stress else "6 taps + win"
         print(f"{label}, music {music:.2f}, SFX {master:.2f}, drive {motor * master:.3f}: peak {worst:.3f}")
-        assert worst < (1 if music == 1 else .95), "Leave headroom for overlapping transients"
+
+    # A designer can award all four booster types at once. Exercise both
+    # fanfares and a fast claim while the prize animation is still playing.
+    for cue in ("win", "lose"):
+        for master, music in ((1,1), (.78,.38)):
+            effects = np.zeros(round(2.5 * RATE))
+            events = [(0,cue), (.82,"reveal")] + [(1.18+i*.09,"collect") for i in range(4)]
+            for start, name in events:
+                pos = round(start * RATE)
+                x = clips[name][:,0]
+                effects[pos:pos+len(x)] += master * x
+            peak = verify(effects, music)
+            print(f"{cue} + reveal + 4 landings, music {music:.2f}, SFX {master:.2f}: peak {peak:.3f}")
 
 
 def check():
@@ -514,7 +560,8 @@ def check():
     files = list(OUT.glob("*.wav"))
     seconds = {"tap":.13, "drive":.37, "park":.25, "block":.35, "match":.92,
                "win":1.96, "lose":1.41, "undo":.43, "hint":.73, "click":.113,
-               "stow":.32, "shuffle":.64, "magnet":.57, "music":64 * BEAT}
+               "stow":.32, "shuffle":.64, "magnet":.57, "music":64 * BEAT,
+               "reveal":.70, "collect":.22}
     assert sorted(p.stem for p in files) == sorted(seconds)
     assert sum(p.stat().st_size for p in files) < 5_500_000
     clips = {}
@@ -565,4 +612,5 @@ if __name__ == "__main__":
             theme()
         else:
             actions()
+            rewards()
     check()

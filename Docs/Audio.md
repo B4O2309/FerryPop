@@ -6,7 +6,7 @@
 
 **Chạm mây** là bản nhạc gốc dài 38,4 giây ở giọng Fa trưởng. Nhạc có 16 ô nhịp 4/4, tốc độ 100 phách/phút. Câu mở đầu nhảy từ la lên đô, rê, fa rồi đáp nhẹ xuống đô. Đoạn này xuất hiện lại ở ô nhịp 13 bằng tiếng hộp nhạc. Trong hai đoạn nghỉ ở ô nhịp 8 và 16, tiếng bass thưa dần để lộ ba nốt dẫn vào câu tiếp theo.
 
-Bản nhạc được viết và tổng hợp trong [render.py](../Tools/Sound/render.py) bằng Python và NumPy. Marimba, hộp nhạc và dây gảy đan xen trên nền đàn phím và bass. Bản 5.9 giữ nguyên [music.wav](../Assets/Resources/Audio/music.wav) của bản 5.6. Không dùng mẫu Kenney trong nhạc nền.
+Bản nhạc được viết và tổng hợp trong [render.py](../Tools/Sound/render.py) bằng Python và NumPy. Marimba, hộp nhạc và dây gảy đan xen trên nền đàn phím và bass. [music.wav](../Assets/Resources/Audio/music.wav) được giữ nguyên từ bản 5.6. Không dùng mẫu Kenney trong nhạc nền.
 
 Khi ghép ba xe, câu chính là **Đô 5 → Fa 5 → Đô 6**. Hộp nhạc đáp bằng **Fa 5 → Đô 6 → Fa 6 → Đô 7**. Nếu hai lần ghép cách nhau dưới 3,2 giây, [HarborGame](../Assets/Runtime/HarborGame.cs) tăng bậc của chuỗi. Từ lần thứ tư, cao độ giữ ở bậc cuối. Khi ngắt chuỗi, tiếng ghép trở về bậc đầu.
 
@@ -42,6 +42,8 @@ Cả 15 mẫu dưới đây do **Kenney** phát hành theo [Creative Commons Zer
 | `block` | Hai tiếng còi đồ chơi đi xuống khi xe bị chặn. | `select_002`, `bong_001` |
 | `match` | Ba tiếng bật theo ba xe, thêm tiếng kính ở đuôi hộp nhạc. | `drop_003`, `impactGlass_light_000`, `impactSoft_medium_000`, `glass_001` |
 | `win` | Cánh quạt tăng tốc, ba nốt sáng ở 90, 210 và 330 mili giây đón ba sao. Kết bằng hợp âm Fa trưởng thêm nốt rê. | `engineCircular_000`, `thrusterFire_000`, `drop_003`, `glass_001` |
+| [`reveal`](../Assets/Resources/Audio/reveal.wav) | Nắp hộp bật mở cùng tiếng lò xo, một làn gió ngắn và câu Fa 5 → La 5 → Đô 6 → Rê 6 → Fa 6 trên hộp nhạc. Marimba đệm thấp hơn một quãng tám. | Tổng hợp gốc |
+| [`collect`](../Assets/Resources/Audio/collect.wav) | Mỗi biểu tượng chạm nút phát một tiếng leng keng dài 220 mili giây. Nốt Fa 6 vang sau tiếng chạm đầu 39 mili giây. | Tổng hợp gốc |
 | `lose` | Khi phà đầy, dây gảy đi xuống nốt rê rồi tắt dần. | `pluck_001`, `bong_001` |
 | `undo` | Đảo tiếng kính và gió rồi khép bằng một tiếng bật gỗ. | `glass_001`, `thrusterFire_000`, `drop_002`, `impactWood_light_000` |
 | `hint` | Nốt fa, đô, fa khi bật gợi ý. | `glass_001`, `pluck_001` |
@@ -52,13 +54,13 @@ Cả 15 mẫu dưới đây do **Kenney** phát hành theo [Creative Commons Zer
 
 ## Dựng lại và kiểm tra
 
-[14 tệp WAV](../Assets/Resources/Audio) dùng PCM 16 bit, 32 kHz. Nhạc có hai kênh, hiệu ứng có một kênh. Python 3.12 và NumPy 2.3.5 được dùng cho bản này. Chạy từ thư mục gốc dự án.
+[16 tệp WAV](../Assets/Resources/Audio) dùng PCM 16 bit, 32 kHz. Nhạc có hai kênh, hiệu ứng có một kênh. Python 3.12 và NumPy 2.3.5 được dùng cho bản này. Chạy từ thư mục gốc dự án.
 
 ```sh
 # Kiểm tra tệp đang có, giấy phép, mã băm và mốc ghép xe
 python Tools/Sound/render.py --check
 
-# Chỉ phối lại 13 hiệu ứng rồi kiểm tra
+# Phối lại 13 hiệu ứng có mẫu Kenney và 2 hiệu ứng thưởng gốc rồi kiểm tra
 python Tools/Sound/render.py
 
 # Chỉ dựng lại nhạc nền gốc khi cần
@@ -72,6 +74,12 @@ Mỗi kịch bản dưới đây được thử tại 408 vị trí bắt đầu
 | 6 lượt, 2 bộ ba và nhạc thắng, các kênh mở tối đa | 1 | 1 | 1 | 0,941 |
 | Cùng chuỗi, dùng âm lượng trong game | 0,38 | 0,78 | 0,507 | 0,579 |
 | 12 lượt nhanh, 4 bộ ba tăng cao độ và nhạc thắng | 0,38 | 0,78 | 0,507 | 0,590 |
+| Thắng, mở hộp và nhận 4 loại booster, các kênh mở tối đa | 1 | 1 | — | 0,959 |
+| Cùng chuỗi, dùng âm lượng trong game | 0,38 | 0,78 | — | 0,617 |
+| Thua, mở hộp và nhận 4 loại booster, các kênh mở tối đa | 1 | 1 | — | 0,755 |
+| Cùng chuỗi, dùng âm lượng trong game | 0,38 | 0,78 | — | 0,446 |
+
+Trong phép thử chồng âm, `reveal` bắt đầu 820 mili giây sau `win` hoặc `lose`. Bốn tiếng `collect` cách nhau 90 mili giây, bắt đầu khi âm mở hộp mới phát được 360 mili giây. Kịch bản này kiểm tra trường hợp người chơi nhận quà sớm và phần thưởng có đủ bốn loại. Hai hiệu ứng thưởng có bộ tạo số ngẫu nhiên riêng để giữ nguyên bản phối của nhạc và 13 hiệu ứng cũ.
 
 [Kiểm tra trên Chrome](../Tools/Sound/web-audio.cjs) dùng Playwright với bản [HTML đã đóng gói](Build.md). Bài thử bật và tắt tiếng ở màn 1, chơi 15 lượt ở màn 2 và đọc tốc độ của các nguồn Web Audio. Thêm `--pause` để ngắt chuỗi sau bộ ba thứ hai và kiểm tra việc trở về cao độ gốc. Xem [kết quả kiểm thử](QA.md).
 
