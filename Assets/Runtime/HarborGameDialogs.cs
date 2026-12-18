@@ -7,19 +7,30 @@ namespace FerryPop
 {
     public sealed partial class HarborGame
     {
-        const string TicketInk="19375A", TicketTeal="087E80", TicketMuted="46627B";
-        const string TicketPaper="FFFEF8", TicketSky="E4F3FA", TicketRule="CEDFE6";
-        const float PaperWidth=724, ContentWidth=628;
+        const string TicketInk=HudInk, TicketTeal="056C89", TicketMuted="40547C";
+        const string TicketSky="DCEEFF", TicketRule="D8C7AB";
+        const float PaperWidth=724, ContentWidth=612;
         const TextAnchor Left=TextAnchor.MiddleLeft;
 
-        // The interactive rects are the original prefab references. Text and background
-        // share a single frame, so visual and touch bounds stay aligned through Bounce.
-        void Sheet(RectTransform paper,float y,float height)
+        // Artwork extends beyond the hit area. The rim, pennant and wings are
+        // kept behind the editable heading and travel together on entrance.
+        void Sheet(RectTransform paper,float y,float height,Text title,string caption,string wings)
         {
             var shade=modal.Find("Backdrop").GetComponent<RawImage>();
-            shade.color=new Color(.035f,.12f,.21f,.72f);
+            shade.color=new Color(.035f,.09f,.25f,.68f);
             Place(paper,450,y,PaperWidth,height);
-            Skin(paper.GetComponent<RawImage>(),40,TicketPaper);
+            paper.GetComponent<RawImage>().enabled=false;
+            var frame=Group(paper,"Wheelhouse");
+            frame.SetAsFirstSibling();
+            Art(frame,"Cabin",0,height*13/804,768,height*864/804);
+            float top=-height*.5f;
+            bool distress=wings=="RescueWings";
+            bool pickerTitle=wings=="PilotWings";
+            var wing=Art(frame,wings,0,top-43,286,151);
+            Art(frame,distress ? "SignalBanner" : "PortBanner",0,top+83,798,177);
+            Caption(title,caption,0,top+54,pickerTitle ? 429 : 534,57,"FFFFFF");
+            Emboss(title,distress ? "98203B" : "104087",4);
+            StartCoroutine(RaiseBadge(wing.rectTransform));
         }
 
         static void Caption(Text text,string value,float x,float y,float w,int size,string color,
@@ -33,10 +44,11 @@ namespace FerryPop
 
         static void ActionButton(RectTransform button,string value,float x,float y,float w,bool primary)
         {
-            Place(button,x,y,w,primary ? 108 : 96);
-            Skin(button.GetComponent<RawImage>(),25,primary ? TicketTeal : TicketSky);
-            Caption(button.GetComponentInChildren<Text>(),value,0,0,w-58,primary ? 40 : 36,
-                    primary ? "FFFFFF" : TicketInk);
+            Place(button,x,y,w,primary ? 122 : 105);
+            Face(button.GetComponent<RawImage>(),primary ? "Sail" : "Return");
+            var title=button.GetComponentInChildren<Text>();
+            Caption(title,value,0,-6,w-63,primary ? 40 : 35,primary ? "FFFFFF" : TicketInk);
+            if (primary) Emboss(title,"006579",3);
         }
 
         void LayoutPicker()
@@ -50,78 +62,73 @@ namespace FerryPop
 
             var card=picker.card;
             float h=324+126*visible;
-            Sheet(card,800,h);
+            Sheet(card,800,h,card.Find("Heading").GetComponent<Text>(),"Chọn bến","PilotWings");
             float top=-h*.5f;
-            Label(card,"Port","CẢNG MÂY",heading.font,0,top+59,ContentWidth,46,27,TicketTeal,Left);
-            Caption(card.Find("Heading").GetComponent<Text>(),"Chọn bến",0,top+120,ContentWidth,58,TicketInk,Left);
-            Place(picker.close,266,top+91,96,96);
-            Skin(picker.close.GetComponent<RawImage>(),48,TicketSky);
-            foreach (float angle in new[] {-45f,45f})
-                Panel(picker.close,"Cross",0,0,41,6,3,TicketInk).rectTransform.localRotation=
-                    Quaternion.Euler(0,0,angle);
+            Place(picker.close,309,top+50,104,104);
+            Face(picker.close.GetComponent<RawImage>(),"Close");
+            picker.close.SetAsLastSibling();
 
+            // The numbered stops form one route. Stars are reserved for ports
+            // the player has cleared, independent of which port is selected.
+            if (visible>1)
+            {
+                var rail=Panel(card,"Route",-244,top+231+(visible-1)*63,6,(visible-1)*126,3,"BBCEDE");
+                rail.transform.SetSiblingIndex(1);
+            }
             for (int j=0;j<picker.PageSize;j++)
             {
                 int i=start+j;
-                RawImage row=picker.destinations[j];
+                var row=picker.destinations[j];
                 row.gameObject.SetActive(j<visible);
                 if (j>=visible) continue;
                 var level=levels[i];
                 bool active=i==current;
                 bool complete=campaign.Cleared(WinKey(level));
                 var rect=row.rectTransform;
-                Place(rect,0,top+241+126*j,ContentWidth,110);
-                Skin(row,24,active ? TicketTeal : TicketPaper);
-                if (!active && j>0 && i-1!=current)
-                    Panel(rect,"Rule",0,-63,ContentWidth-44,2,0,TicketRule);
-                Label(rect,"Index",level.id.ToString("00"),heading.font,-261,0,76,58,32,
-                      active ? "FFFFFF" : TicketTeal);
-                float titleWidth=active ? (complete ? 277 : 339) : 425;
-                Caption(picker.titles[j],level.title,-217+titleWidth*.5f,0,titleWidth,37,
+                Place(rect,0,top+231+126*j,ContentWidth,124);
+                if (active) Face(row,"Calling");
+                else row.enabled=false;
+                float cy=active ? -6 : 0;
+                Art(rect,"Stop",-244,cy,78,78);
+                Label(rect,"Index",level.id.ToString("00"),heading.font,-244,cy-2,58,54,30,TicketInk);
+                float titleWidth=active ? (complete ? 292 : 334) : 383;
+                Caption(picker.titles[j],level.title,-185+titleWidth*.5f,cy,titleWidth,37,
                         active ? "FFFFFF" : TicketInk,Left);
                 var star=picker.stars[j];
                 star.enabled=complete;
-                Place(star.rectTransform,257,0,61,61);
+                Place(star.rectTransform,242,cy,71,71);
                 if (active)
-                    Label(rect,"Current","Đang chơi",heading.font,complete ? 145 : 209,0,148,50,26,"FFFFFF");
+                    Label(rect,"Current","Đang chơi",heading.font,complete ? 155 : 196,cy,
+                        complete ? 94 : 150,50,26,"FFFFFF");
             }
 
-            float footerY=h*.5f-78;
+            float footerY=h*.5f-95;
             picker.previous.gameObject.SetActive(page>0);
             picker.next.gameObject.SetActive(start+visible<levels.Length);
-            if (page>0) ActionButton(picker.previous,"Trước",-208,footerY,211,false);
-            if (start+visible<levels.Length) ActionButton(picker.next,"Sau",208,footerY,211,false);
+            if (page>0) ActionButton(picker.previous,"Trước",-196,footerY,204,false);
+            if (start+visible<levels.Length) ActionButton(picker.next,"Sau",196,footerY,204,false);
+            if (!paged) Panel(card,"Rule",0,footerY-55,535,2,1,TicketRule);
             Caption(picker.footer,paged ? $"{page+1} / {(levels.Length+picker.PageSize-1)/picker.PageSize}"
-                : $"Đã qua {cleared} / {levels.Length} bến",0,footerY,paged ? 182 : ContentWidth,31,TicketMuted);
+                : $"Đã qua {cleared} / {levels.Length} bến",0,footerY,paged ? 179 : ContentWidth,32,TicketMuted);
         }
 
-        void ResultHeader(float top,bool centered,string title,string detail)
+        void ResultHeader(float y,float top,string title,string detail,bool distress=false)
         {
             var card=results.card;
-            var align=centered ? TextAnchor.MiddleCenter : Left;
-            float w=centered ? ContentWidth : ContentWidth-149;
-            float x=(w-ContentWidth)*.5f;
-            string stage=$"MÀN {Level.id:00}   ·   {Level.title.ToUpperInvariant()}";
-            Label(card,"Stage",stage,heading.font,x,top+66,w,48,27,TicketTeal,align);
-            Caption(results.headline,title,x,top+141,w,58,TicketInk,align);
-            Caption(results.detail,detail,0,top+217,ContentWidth,33,TicketMuted,align);
+            Sheet(card,y,-2*top,results.headline,title,distress ? "RescueWings" : "StarWings");
+            foreach (var star in results.stars) star.gameObject.SetActive(false);
+            string stage=$"Màn {Level.id:00}  ·  {Level.title}";
+            Label(card,"Stage",stage,heading.font,0,top+151,ContentWidth-32,56,36,TicketInk);
+            Caption(results.detail,detail,0,top+204,ContentWidth-30,32,TicketMuted);
             results.detail.font=note.font;
         }
 
         void LayoutVictory()
         {
-            var card=results.card;
-            Sheet(card,800,600);
-            for (int i=0;i<results.stars.Length;i++)
-            {
-                var star=results.stars[i];
-                star.gameObject.SetActive(i==1);
-                if (i==1) Place(star,244,-180,136,136);
-            }
-            ResultHeader(-300,false,"Qua bến!",$"Đã ghép {total/3} bộ ba.");
-            Panel(card,"Rule",0,-20,ContentWidth,2,0,TicketRule);
-            ActionButton(results.primary,results.primaryText.text,0,87,ContentWidth,true);
-            ActionButton(results.restart,"Chơi lại",0,210,ContentWidth,false);
+            ResultHeader(800,-300,"Qua bến!",$"Đã ghép {total/3} bộ ba.");
+            Panel(results.card,"Rule",0,-29,ContentWidth-90,2,0,TicketRule);
+            ActionButton(results.primary,results.primaryText.text,0,82,ContentWidth,true);
+            ActionButton(results.restart,"Chơi lại",0,197,465,false);
         }
 
         void ShowRescue()
@@ -131,41 +138,37 @@ namespace FerryPop
             bool pull=puzzle.Tray.Length>0 && puzzle.MagnetLeft>0;
             bool roomForChoices=stow || pull;
             rescueReserve=rescueMagnet=null;
-            // The backdrop blocks input and dims the existing controls.
-            // Keep the toolbar in place so the loss overlay does not leave a blank strip.
             messageUntil=0;
-
-            // Drop unused sections instead of leaving empty slots around Restart.
             float top=undo ? 500 : 552;
-            float bottom=roomForChoices ? 1250 : undo ? 1100 : 1034;
+            float bottom=roomForChoices ? 1275 : undo ? 1122 : 1052;
             float mid=(top+bottom)*.5f;
             var card=results.card;
-            Sheet(card,mid,bottom-top);
             card.Find("Foot").gameObject.SetActive(false);
-            Place((RectTransform)card.Find("Red car"),243,top-mid+113,122,133);
+            card.Find("Red car").gameObject.SetActive(false);
             string reason=campaign.HintPending ? "Chơi lại để xem gợi ý đầu màn." :
                 puzzle.Tray.Length>=puzzle.Capacity ? $"Phà đã đầy cả {puzzle.Capacity} chỗ." : "Không còn đường lên phà.";
-            ResultHeader(top-mid,false,"Kẹt bến",reason);
-            Panel(card,"Rule",0,top-mid+280,ContentWidth,2,0,TicketRule);
+            ResultHeader(mid,top-mid,"Kẹt bến",reason,true);
+            Panel(card,"Rule",0,top-mid+269,ContentWidth-90,2,0,TicketRule);
 
             results.primary.gameObject.SetActive(undo);
             if (undo)
             {
                 ActionButton(results.primary,"Hoàn tác",0,887-mid,ContentWidth,true);
-                var badge=Panel(results.primary,"Available",250,0,64,64,32,TicketPaper);
-                Label(badge.transform,"Uses",puzzle.UndoLeft.ToString(),heading.font,0,0,55,50,31,TicketTeal);
+                var badge=Art(results.primary,"BoosterCount",233,-6,73,73);
+                Label(badge.transform,"Uses",puzzle.UndoLeft.ToString(),heading.font,0,-1,52,50,31,"FFFFFF");
             }
-            ActionButton(results.restart,"Chơi lại",0,(undo ? 1010 : 939)-mid,ContentWidth,!undo);
+            ActionButton(results.restart,"Chơi lại",0,(undo ? 1010 : 939)-mid,undo ? 465 : ContentWidth,!undo);
             if (stow) rescueReserve=RescueChoice("Reserve","Dự bị",puzzle.ReserveLeft,pull ? -149 : 0,1154-mid);
             if (pull) rescueMagnet=RescueChoice("Magnet","Nam châm",puzzle.MagnetLeft,stow ? 149 : 0,1154-mid);
         }
 
         RectTransform RescueChoice(string art,string title,int amount,float x,float y)
         {
-            var button=Group(results.card,art,x,y,292,106);
-            Art(button,art,-104,0,83,71);
-            Label(button,"Action",title,heading.font,42,-18,198,49,31,TicketInk,Left);
-            Label(button,"Uses",$"{amount} lượt",heading.font,42,21,198,42,27,TicketTeal,Left);
+            var button=Group(results.card,art,x,y,284,106);
+            Panel(button,"Life raft",0,0,284,106,38,TicketSky);
+            Art(button,art,-85,1,91,78);
+            Label(button,"Action",title,heading.font,50,-19,168,47,30,TicketInk,Left);
+            Label(button,"Uses",$"{amount} lượt",heading.font,50,19,168,42,27,TicketTeal,Left);
             return button;
         }
     }

@@ -44,29 +44,27 @@ namespace FerryPop
         void PreparePrize(BoosterReward reward,bool trophy,bool assistance)
         {
             var card=results.card;
-            foreach (var star in results.stars) star.gameObject.SetActive(false);
             results.primary.gameObject.SetActive(!assistance);
             results.restart.gameObject.SetActive(!assistance);
             float top=assistance ? -344 : -424;
-            Sheet(card,assistance ? 764 : 730,-2*top);
             string title=assistance ? "Quà tiếp sức" : trophy ? results.headline.text : "Qua bến!";
             string detail=assistance ? $"Thêm trợ giúp sau {campaign.Losses} lần kẹt bến" :
                 trophy ? results.detail.text : $"Đã ghép {total/3} bộ ba";
-            ResultHeader(top,true,title,detail);
+            ResultHeader(assistance ? 764 : 730,top,title,detail);
             if (assistance)
-                Label(card,"Delivery","Đang chuyển quà vào kho…",heading.font,0,275,ContentWidth,52,31,TicketMuted);
+                Label(card,"Delivery","Đang chuyển quà vào kho…",heading.font,0,255,ContentWidth,52,31,TicketMuted);
             else
             {
                 string action=reward==null ? results.primaryText.text :
                     current+1<levels.Length ? "Nhận quà và đi tiếp" : "Nhận quà và chọn bến";
                 ActionButton(results.primary,action,0,207,ContentWidth,true);
-                ActionButton(results.restart,"Chơi lại",0,330,ContentWidth,false);
+                ActionButton(results.restart,"Chơi lại",0,322,465,false);
             }
-            prizePanel=Panel(card,"Prize",0,top+405,ContentWidth,298,28,TicketSky).rectTransform;
+            prizePanel=Art(card,"PrizePanel",0,top+395,ContentWidth,306).rectTransform;
             var glow=Art(prizePanel,"PrizeGlow",0,0,278,278);
             glow.color=new Color(1,.94f,.64f,.44f);
             string caption=assistance ? "Cảng Mây gửi bạn" : trophy ? "Cúp Cảng Mây" : "Quà vượt màn";
-            Label(prizePanel,"Heading",caption,heading.font,0,-103,540,49,30,TicketTeal);
+            Label(prizePanel,"Heading",caption,heading.font,0,-103,540,49,31,"FFE785");
             var box=Group(prizePanel,"Surprise",0,12);
             Art(box,"GiftBase",0,0,205,205);
             var lid=Art(box,"GiftLid",0,0,205,205);
@@ -100,11 +98,11 @@ namespace FerryPop
                     float x=Column();
                     var token=Group(prizePanel,kind+" Prize",x,5,width,width);
                     Art(token,kind.ToString(),0,0,width,width*.856f);
-                    float diameter=Mathf.Clamp(width*.43f,53,67);
-                    var badge=Panel(token,"Quantity",width*.30f,width*.24f,diameter,diameter,diameter*.5f,TicketInk);
-                    Label(badge.transform,"Quantity","+"+amount,heading.font,0,0,diameter*.86f,
+                    float diameter=Mathf.Clamp(width*.47f,60,76);
+                    var badge=Art(token,"BoosterCount",width*.30f,width*.24f,diameter,diameter);
+                    Label(badge.transform,"Quantity","+"+amount,heading.font,0,0,diameter*.70f,
                         diameter*.72f,amount<10?31:25,"FFFFFF");
-                    var label=Label(prizePanel,"Booster",name,heading.font,x,104,pitch-8,49,29,TicketInk);
+                    var label=Label(prizePanel,"Booster",name,heading.font,x,104,pitch-8,49,29,"FFFFFF");
                     label.enabled=false;
                     Scale(token,0);
                     prizes.Add(new Prize{icon=token,button=button,counter=counter,

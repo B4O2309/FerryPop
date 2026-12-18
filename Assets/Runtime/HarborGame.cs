@@ -50,7 +50,6 @@ namespace FerryPop
             actionRestart=hud.restart;
             actionHint=hud.hint;
             speaker=hud.speaker;
-            speaker.texture=sound.Enabled?hud.audible:hud.muted;
             heading=hud.heading;
             note=hud.note;
             count=hud.count;
@@ -343,8 +342,6 @@ namespace FerryPop
             if (!won) { ShowRescue(); return; }
             fx.Celebrate();
             yard.Depart();
-            for (int i=0;i<results.stars.Length;i++)
-                StartCoroutine(Reward(results.stars[i],i));
             results.primaryText.text=last?"Chọn bến":"Màn tiếp theo";
             int cleared=0, triples=0;
             foreach (var level in levels)
@@ -374,10 +371,10 @@ namespace FerryPop
             modal=(RectTransform)results.transform;
             StartCoroutine(Bounce(results.card));
         }
-        IEnumerator Reward(RectTransform star,int number)
+        IEnumerator RaiseBadge(RectTransform star)
         {
             Scale(star,0);
-            yield return new WaitForSeconds(.09f+number*.12f);
+            yield return new WaitForSeconds(.09f);
             if (!star) yield break;
             for (float t=0;t<1;t+=Time.deltaTime/.34f)
             {
