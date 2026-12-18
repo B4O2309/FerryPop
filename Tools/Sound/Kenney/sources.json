@@ -1,0 +1,109 @@
+{
+  "interface-sounds": {
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/interface-sounds",
+    "license": "CC0-1.0",
+    "archive_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+    "samples": {
+      "drop_002.wav": {
+        "source": "Audio/drop_002.ogg",
+        "ogg_sha256": "4ac4d1cef7e936965cbf795852ca2020300b9e2ba7daa59f2bf4f1f7bf416218",
+        "wav_sha256": "2b72a9c28ef8917046fc4ef0a30e60237a9cc59f04c0ad77d02981254f810fa7"
+      },
+      "drop_003.wav": {
+        "source": "Audio/drop_003.ogg",
+        "ogg_sha256": "43d086d50f90493a98cd2e09aa6dbf150d164f1578e1ec768d21cb185571ad87",
+        "wav_sha256": "ba04083b06e1dc5725cbf553774d0e5ac1b5fcddd457d1866c62853a0694929e"
+      },
+      "glass_001.wav": {
+        "source": "Audio/glass_001.ogg",
+        "ogg_sha256": "183eebee20eb0a532b0b85104d139cbf2673eb66d95c3cc733ac9ea98362e7e8",
+        "wav_sha256": "c4b30f879a4f89ad2ce3c78754368912dfbdb0a6052496a5fdb5f4cffd45a424"
+      },
+      "pluck_001.wav": {
+        "source": "Audio/pluck_001.ogg",
+        "ogg_sha256": "be97ec4893a02d6eccfb678daa76c83e34cb2583b834ec2593d2641def739fa4",
+        "wav_sha256": "aea0ae0232b2782a14f590e9a23dc85640f451877afceeb3ad6a06854707dc33"
+      },
+      "select_002.wav": {
+        "source": "Audio/select_002.ogg",
+        "ogg_sha256": "4cc6ac5341b9b2c86fef80c347de028e9ab9f2e037586ac7d9fa59a403a1c012",
+        "wav_sha256": "40cad64a15b0f56ce9bc28a298dcb0a26ffe51739c13c900a8170e14013baa18"
+      },
+      "bong_001.wav": {
+        "source": "Audio/bong_001.ogg",
+        "ogg_sha256": "d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710",
+        "wav_sha256": "cc06e4232e29d3cc1c9d9a4e73a393690b013065de1e9ec529d89139def92092"
+      }
+    }
+  },
+  "impact-sounds": {
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/impact-sounds",
+    "license": "CC0-1.0",
+    "archive_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+    "samples": {
+      "impactWood_light_000.wav": {
+        "source": "Audio/impactWood_light_000.ogg",
+        "ogg_sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+        "wav_sha256": "41d5392722268ced75df7c3fd991fb2d0ecfbeb9dd23c02569a9e96c7043d85f"
+      },
+      "impactGlass_light_000.wav": {
+        "source": "Audio/impactGlass_light_000.ogg",
+        "ogg_sha256": "d750cf88097d0c3e69920e6e14496e1444e1a9da01aa4cca8f5ec8cb44c57b4f",
+        "wav_sha256": "5898ed67a2171f7a2ab0ef248d6d0c00d928011bef10aae2567f825dad6aac22"
+      },
+      "impactSoft_medium_000.wav": {
+        "source": "Audio/impactSoft_medium_000.ogg",
+        "ogg_sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3",
+        "wav_sha256": "89a6d738c8caf0222c697e695b1045e1110019b0e140eafd81b72524a17d78dd"
+      },
+      "footstep_carpet_003.wav": {
+        "source": "Audio/footstep_carpet_003.ogg",
+        "ogg_sha256": "4ae7454338d57c7d102145919ae653c7d010eb542797c4f25a1c7470be3a7e4c",
+        "wav_sha256": "897f137ea36a248a57f4d17fb9770e4fde840c401dd8e696ac4856669ca350a2"
+      }
+    }
+  },
+  "ui-audio": {
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/ui-audio",
+    "license": "CC0-1.0",
+    "archive_sha256": "946fc23a63d535d693eb31b2eabb80c8c28d6351e2186b344ceb71b2cb1d5eb6",
+    "samples": {
+      "click1.wav": {
+        "source": "Audio/click1.ogg",
+        "ogg_sha256": "59175ac17cd49a68dd736285738441287636112a84a6f7ce0d89921bda5a5360",
+        "wav_sha256": "3d6d5d68bea8c5a3e9f228a747caf41a9bb701aef68f1c27bee902df819f5483"
+      },
+      "rollover5.wav": {
+        "source": "Audio/rollover5.ogg",
+        "ogg_sha256": "3e1805b914a66e63695913d19ba98c5ec584cc69d29c7167d83c460ab752a5d3",
+        "wav_sha256": "5714e09db2ac93993d1d976f1fe3af474c1f866917161a9b2b494afb8d41eb15"
+      }
+    }
+  },
+  "sci-fi-sounds": {
+    "author": "Kenney",
+    "url": "https://kenney.nl/assets/sci-fi-sounds",
+    "license": "CC0-1.0",
+    "archive_sha256": "119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04",
+    "samples": {
+      "engineCircular_000.wav": {
+        "source": "Audio/engineCircular_000.ogg",
+        "ogg_sha256": "8ab85f9fa85e9e692287f98acb36b9ac3ba15313b007c039055e286b736f4e3a",
+        "wav_sha256": "e289a439784a3e06e623772cdcd3183a70ce72f336dc896590903582f264614f"
+      },
+      "spaceEngineSmall_002.wav": {
+        "source": "Audio/spaceEngineSmall_002.ogg",
+        "ogg_sha256": "3d7da67ca2d24ca2abd1e257556d74ff28cf152402968c2035d6f1ea92517f25",
+        "wav_sha256": "bc16ada7bbda17a18cdb075f29af1e43905ed9e267fc15a2c599d37d6f5ea452"
+      },
+      "thrusterFire_000.wav": {
+        "source": "Audio/thrusterFire_000.ogg",
+        "ogg_sha256": "0fdc474d93f209debf1fc4ea77765a669dcb7676db31b4d8a0a509685bccf374",
+        "wav_sha256": "a01ee673844b88149083df36c38b89e417ed9fb9e920d5bdcd0e4f2b98b3c79e"
+      }
+    }
+  }
+}
