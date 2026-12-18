@@ -17,6 +17,7 @@ namespace FerryPop.Editor
         public static void Run()
         {
             CheckProgressKeys();
+            TrafficTests.Run();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/GameplayHUD.prefab");
             var hud = prefab.GetComponent<HarborHud>();
             var levels = Catalog.Load();
