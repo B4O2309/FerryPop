@@ -137,8 +137,8 @@ namespace FerryPop
             if (Hit(p,speaker.rectTransform))
             {
                 sound.Toggle();
-                speaker.texture=sound.Enabled?hud.audible:hud.muted;
                 SetSpeakerIcon();
+                StartCoroutine(Bounce(speaker.rectTransform));
                 return true;
             }
             if (Hit(p,actionRestart))

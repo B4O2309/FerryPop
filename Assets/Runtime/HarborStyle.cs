@@ -12,6 +12,26 @@ namespace FerryPop
             rect.sizeDelta=new Vector2(w,h);
         }
 
+        public static void Face(RawImage image,string name)
+        {
+            image.texture=Resources.Load<Texture2D>("Art/Harbor/"+name);
+            image.uvRect=new Rect(0,0,1,1);
+            image.color=Color.white;
+            image.raycastTarget=false;
+        }
+
+        // A small contact shadow keeps white lettering legible on enamel.
+        public static void Emboss(Text label,string color,float depth)
+        {
+            var shadow=label.GetComponent<Shadow>();
+            if (!shadow || shadow is Outline) shadow=label.gameObject.AddComponent<Shadow>();
+            shadow.enabled=true;
+            Color tint=Hex(color);
+            tint.a=.85f;
+            shadow.effectColor=tint;
+            shadow.effectDistance=new Vector2(0,-depth);
+        }
+
         public static RawImage Panel(Transform parent,string name,float x,float y,float w,float h,
             float radius,string hex,float opacity=1)
         {
