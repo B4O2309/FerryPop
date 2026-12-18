@@ -6,7 +6,7 @@
 
 **Chạm mây** là bản nhạc gốc dài 38,4 giây ở giọng Fa trưởng. Nhạc có 16 ô nhịp 4/4, tốc độ 100 phách/phút. Câu mở đầu nhảy từ la lên đô, rê, fa rồi đáp nhẹ xuống đô. Đoạn này xuất hiện lại ở ô nhịp 13 bằng tiếng hộp nhạc. Trong hai đoạn nghỉ ở ô nhịp 8 và 16, tiếng bass thưa dần để lộ ba nốt dẫn vào câu tiếp theo.
 
-Bản nhạc được viết và tổng hợp trong [render.py](../Tools/Sound/render.py) bằng Python và NumPy. Marimba, hộp nhạc và dây gảy đan xen trên nền đàn phím và bass. Bản 5.8 giữ nguyên [music.wav](../Assets/Resources/Audio/music.wav) của bản 5.6. Không dùng mẫu Kenney trong nhạc nền.
+Bản nhạc được viết và tổng hợp trong [render.py](../Tools/Sound/render.py) bằng Python và NumPy. Marimba, hộp nhạc và dây gảy đan xen trên nền đàn phím và bass. Bản 5.9 giữ nguyên [music.wav](../Assets/Resources/Audio/music.wav) của bản 5.6. Không dùng mẫu Kenney trong nhạc nền.
 
 Khi ghép ba xe, câu chính là **Đô 5 → Fa 5 → Đô 6**. Hộp nhạc đáp bằng **Fa 5 → Đô 6 → Fa 6 → Đô 7**. Nếu hai lần ghép cách nhau dưới 3,2 giây, [HarborGame](../Assets/Runtime/HarborGame.cs) tăng bậc của chuỗi. Từ lần thứ tư, cao độ giữ ở bậc cuối. Khi ngắt chuỗi, tiếng ghép trở về bậc đầu.
 

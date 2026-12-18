@@ -1,6 +1,6 @@
-# Thiết kế và kiểm tra màn · Ferry Pop 5.8
+# Thiết kế và kiểm tra màn · Ferry Pop 5.9
 
-Các số liệu dưới đây đo độ khó khi chơi từ đầu, không dùng [booster](Boosters.md). Khi thử trong game, Dự bị và Nam châm có thể mở thêm cơ hội cứu lượt.
+[Kho booster chung](LevelEditor.md#kho-booster-chung) nằm ngoài dữ liệu từng màn. Các số liệu dưới đây đo độ khó khi chơi từ đầu, không dùng [booster](Boosters.md). Khi thử trong game, Dự bị và Nam châm có thể mở thêm cơ hội cứu lượt.
 
 **[Cấu hình viền trong JSON](#cấu-hình-viền-trong-json)** · [Vẽ trực tiếp trong Unity](LevelEditor.md#vẽ-viền-bản-đồ) · [Đo độ khó](#đo-độ-khó)
 

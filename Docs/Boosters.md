@@ -2,14 +2,26 @@
 
 [Xem video 4 booster](Boosters.mp4) · [Hàng dự bị 7 chỗ](Reserve.png) · [Cứu phà khi đầy](Rescue.png)
 
-Mỗi nút ở thanh dưới dùng được nhiều lần. Hai nút nhỏ cạnh lời nhắc mở **Gợi ý** và **Chơi lại**. Muốn thử độ khó gốc, hãy giải cả năm màn mà không dùng booster. Cả năm lời giải chuẩn vẫn chỉ dùng thao tác đưa xe lên phà.
+Con số ở góc mỗi nút cho biết còn bao nhiêu lượt cho toàn bộ chiến dịch. Khi về 0, nút mờ đi. Hai nút nhỏ cạnh lời nhắc mở **Gợi ý** và **Chơi lại**. Muốn thử độ khó gốc, hãy giải cả năm màn mà không dùng booster. Cả năm lời giải chuẩn vẫn chỉ dùng thao tác đưa xe lên phà.
 
 | Nút | Tác dụng | Giới hạn |
 | --- | --- | --- |
-| Hoàn tác | Khôi phục trạng thái trước thao tác gần nhất. Một lần hút hai xe cũng chỉ cần hoàn tác một lần. | Khi chưa có thao tác, bàn giữ nguyên. |
+| Hoàn tác | Đưa xe vừa lên phà về ô cũ trên bãi hoặc ở hàng dự bị. Nếu bước đó tạo bộ ba, hai xe còn lại cũng về đúng chỗ trên phà. | Chỉ lùi từng bước đưa xe kể từ lần dùng Tráo xe, Dự bị hoặc Nam châm gần nhất. |
 | Tráo xe | Hoán đổi màu giữa các ô đang có xe trên bãi. Giữ nguyên viền, vật cản, khoảng trống và xe ở cả hai hàng trên phà. | Chỉ áp dụng khi tìm được lời giải trọn vẹn mà không cần booster khác. Nếu không tìm được cách tráo hợp lệ, không thay đổi ván hay lịch sử. |
 | Dự bị | Đưa xe trên phà xuống hàng viền xanh ngọc. Chạm một xe bên dưới để đưa nó trở lại hàng trên. | Nếu hàng dưới chỉ còn `k` chỗ thì lấy tối đa `k` xe cuối hàng trên. Khi cả hàng dưới đã đầy, cần lấy bớt xe ra trước. |
 | Nam châm | Chọn màu ở ô cuối đang có xe trên phà. Một xe đang chờ thì hút thêm hai, hai xe đang chờ thì hút thêm một. | Có thể lấy xe đang bị chặn. Lấy xe trên bãi trước. Nếu thiếu, lấy thêm xe cùng màu từ hàng dự bị. |
+
+## Cách tính lượt
+
+Cả chiến dịch dùng chung **5 Hoàn tác, 2 Tráo xe, 3 Dự bị và 2 Nam châm**. Mỗi loại có số dư riêng. Có thể dùng hết cả hai Nam châm trong cùng một màn. Khi đó chuyển màn, chọn bến hoặc chơi lại vẫn còn 0 Nam châm. [Chỉnh kho chung trong Level Editor](LevelEditor.md#kho-booster-chung).
+
+- Chỉ trừ lượt sau khi thao tác thành công. Hút khi phà trống, chuyển thêm xe xuống hàng đã đầy hoặc tráo không tìm được lời giải đều giữ nguyên số lượt và lịch sử bước đi.
+- Chuyển nhiều xe xuống cùng lúc tốn một lượt Dự bị. Gọi từng xe lên lại miễn phí. Gợi ý cũng miễn phí.
+- Hoàn tác tốn một lượt cho mỗi bước đưa xe lên phà. Sau khi dùng Tráo xe, Dự bị hay Nam châm, phải đưa xe lên phà mới có bước để lùi. Không thể dùng Hoàn tác để lấy lại lượt booster.
+- Bảng **Kẹt bến** chỉ hiện những cách cứu còn dùng được. Lượt trên bảng này và ở hàng nút dưới lấy từ cùng một kho. Luôn có thể chơi lại.
+- Bản WebGL lưu số lượt đã dùng bằng PlayerPrefs, cùng phạm vi lưu trữ của trình duyệt. Dữ liệu không đồng bộ giữa thiết bị, trình duyệt hoặc giữa bản HTML và bản chạy trên trang web. Xóa dữ liệu trang sẽ xóa cả tiến độ cục bộ.
+
+Mức ban đầu dành nhiều lượt cho sửa sai và ít lượt cho thao tác có thể vượt vật cản hoặc đảm bảo đường thắng mới. Cả chiến dịch có 38 bộ ba. Hai lần dùng Nam châm có thể giải trực tiếp hai bộ. Đây là phương án cân bằng ban đầu cần kiểm chứng thêm với người chơi.
 
 ## Thử ngay ở Bến Nắng
 
@@ -17,7 +29,7 @@ Mỗi nút ở thanh dưới dùng được nhiều lần. Hai nút nhỏ cạnh
 2. Chạm một xe đỏ dự bị, sau đó chạm xe đỏ còn lại trên bãi. Lúc này có hai xe đỏ trên phà.
 3. Chạm xe đỏ cuối ở hàng dự bị để ghép ba. Hàng dưới tự thu lại.
 4. Chạm một xe lam rồi bấm **Nam châm**. Hai xe lam còn lại hợp thành bộ với xe trên phà.
-5. Bấm **Hoàn tác** để kiểm tra cả hai xe vừa hút đều trở về đúng ô. Thử **Tráo xe** khi còn nhiều màu trên bãi.
+5. Bấm **Hoàn tác** ngay sau Nam châm. Bộ ba giữ nguyên và lượt Hoàn tác không đổi. Chạm xe vàng rồi bấm **Hoàn tác**. Xe vàng về chỗ cũ và số lượt Hoàn tác giảm một.
 
 ## Hai ô dự bị trống ở giữa
 
@@ -34,12 +46,12 @@ Trong ví dụ này, ô 2 và ô 4 ở hàng dưới nhận hai xe cuối của 
 
 ## Nam châm chọn màu nào?
 
-Giả sử hàng trên đang có đỏ và lam. Bạn chạm thêm một xe đỏ. Nó được xếp cạnh xe đỏ cũ, nên thứ tự mới là **đỏ, đỏ, lam**. Nam châm vẫn hút **hai xe lam** vì lam ở cuối hàng. Game xử lý cả bộ trong một thao tác, kể cả khi không còn đủ hai ô trống. Khi phà đầy, bảng Kẹt bến cho phép hoàn tác, chơi lại hoặc dùng Dự bị và Nam châm nếu phù hợp.
+Giả sử hàng trên đang có đỏ và lam. Bạn chạm thêm một xe đỏ. Nó được xếp cạnh xe đỏ cũ, nên thứ tự mới là **đỏ, đỏ, lam**. Nam châm vẫn hút **hai xe lam** vì lam ở cuối hàng. Game xử lý cả bộ trong một thao tác, kể cả khi không còn đủ hai ô trống. [Ba xe ghép ngay trên tâm ba ô liên tiếp](Magnet.png). Khi thiếu chỗ, một hoặc hai xe nằm sát bên trái nhóm sẽ thu nhỏ tạm thời, rồi hiện lại ở đúng ô cũ. Các xe đó không chuyển xuống Dự bị.
 
 ## Kiểm tra cách triển khai
 
-- [Puzzle](../Assets/Core/Puzzle.cs) lưu vị trí, màu xe, hàng chính, các ô dự bị và bộ đếm trong cùng một bước hoàn tác. Chỉ thắng khi cả ba khu vực trống.
-- [Solver](../Assets/Core/Solver.cs) xét xe có đường ra và xe người chơi có thể gọi lại từ dự bị. Chỉ số âm `-1-i` biểu diễn ô dự bị `i` tính từ 0. Cùng một tập xe trên bản đồ có thể dẫn tới các trạng thái dự bị khác nhau.
+- [Puzzle](../Assets/Core/Puzzle.cs) lưu vị trí, hàng chính, các ô dự bị và số xe trên bãi trước từng bước đưa xe. Kho booster được lưu riêng. Chỉ thắng khi cả ba khu vực trống.
+- [Solver](../Assets/Core/Solver.cs) xét xe có đường ra và xe người chơi có thể gọi lại từ dự bị. Việc quay lui để thử nhánh khác không dùng lượt Hoàn tác. Chỉ số âm `-1-i` biểu diễn ô dự bị `i` tính từ 0. Cùng một tập xe trên bản đồ có thể dẫn tới các trạng thái dự bị khác nhau.
 - Khi tráo, game thử tối đa bốn cách chia ngẫu nhiên và hai cách ưu tiên màu đang chờ ở các lối ra. Mỗi phương án được thử tới 256 trạng thái để giới hạn thời gian chờ. Hết lượt thử chỉ có nghĩa chưa tìm được cách tráo, không kết luận ván vô nghiệm.
 - [HarborGame](../Assets/Runtime/HarborGameBoosters.cs) chờ các xe đã chọn cập phà rồi mới chạy booster. [Yard](../Assets/Runtime/YardBoosters.cs) điều khiển sàn phụ, đường bay và hiệu ứng. [Âm thanh](Audio.md) giữ nguyên nhạc nền và chuỗi nốt ghép.
 - [Bài kiểm thử](../Tools/Check/BoosterTests.cs) bao gồm các ô trống xen kẽ, trạng thái đầy, lời giải sau khi tráo, kéo xe bị chắn, hoàn tác và chơi đến hết năm màn.

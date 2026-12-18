@@ -1,4 +1,4 @@
-# Chạy, kiểm tra và đóng gói · Ferry Pop 5.8
+# Chạy, kiểm tra và đóng gói · Ferry Pop 5.9
 
 ## Chạy dự án
 
@@ -38,7 +38,7 @@ Mở [địa chỉ cục bộ](http://127.0.0.1:8080/). Muốn mở trực tiế
 | [Core](../Assets/Core) | Luật và tìm đường bằng C# thuần. Bộ giải và trò chơi dùng chung quy tắc chuyển trạng thái. |
 | [Resources/Levels](../Assets/Resources/Levels) | Một JSON mỗi màn. Xem [mẫu màn 6](Levels.md). |
 | [Catalog](../Assets/Runtime/Catalog.cs) | Đọc tất cả màn, sắp xếp và kiểm tra mã trùng. |
-| [Điều khiển booster](../Assets/Runtime/HarborGameBoosters.cs) và [chuyển động](../Assets/Runtime/YardBoosters.cs) | Chờ xe đã chạm cập phà, thực hiện thao tác và phát hiệu ứng. [Quy tắc và kiểm thử](Boosters.md). |
+| [Điều khiển booster](../Assets/Runtime/HarborGameBoosters.cs) và [chuyển động](../Assets/Runtime/YardBoosters.cs) | Chờ xe cập phà, thực hiện thao tác, cập nhật số lượt ở thanh nút và bảng cứu lượt, rồi phát hiệu ứng. [Quy tắc và kiểm thử](Boosters.md). |
 | [HarborGame](../Assets/Runtime/HarborGame.cs) | Nhận thao tác, quản lý trạng thái giao diện, xếp hàng các chuyển động. |
 | [Yard](../Assets/Runtime/Yard.cs) | Lấy đường ngắn nhất từ logic, di chuyển xe, chèn xe cạnh màu cùng loại và thu gọn hàng. |
 | [RoadGraphic](../Assets/Runtime/Views/RoadGraphic.cs) | Vẽ vệt mây khi giữ xe hoặc xin gợi ý. Vệt mây kết thúc trước hàng đỗ. |

@@ -1,6 +1,6 @@
-# Thiết kế màn bằng Level Editor · Ferry Pop 5.8
+# Thiết kế màn bằng Level Editor · Ferry Pop 5.9
 
-**[Vẽ viền bản đồ](#vẽ-viền-bản-đồ)** · [Cấu hình viền trong JSON](Levels.md#cấu-hình-viền-trong-json) · [Vẽ vật cản](#chia-lối-trên-boong-bằng-vật-cản)
+**[Kho booster chung](#kho-booster-chung)** · **[Vẽ viền bản đồ](#vẽ-viền-bản-đồ)** · [Cấu hình viền trong JSON](Levels.md#cấu-hình-viền-trong-json) · [Vẽ vật cản](#chia-lối-trên-boong-bằng-vật-cản)
 
 Chọn **Ferry Pop → Design workspace** để mở bàn vẽ lớn trong Unity, hoặc **Ferry Pop → Level Editor** để đặt tab cạnh Scene. Nhấn **Shift+Space** khi trỏ vào tab để đổi giữa chế độ phóng to và bố cục thông thường. Khi cửa sổ hẹp, bảng vẽ và bộ giải nằm bên dưới lưới, cuộn xuống để xem. Hàng trên cùng sát phà. Chỉ những xe có đường trống tới hàng đó mới đi được.
 
@@ -43,6 +43,24 @@ Mỗi mảng viền phải nối ngang hoặc dọc tới ít nhất một mép 
 Hãy chừa ít nhất một ô ở hàng trên cùng cho xe ra. Nếu vật cản chặn nốt cửa còn lại, **Kiểm tra** sẽ báo màn vô nghiệm. Khi chỉnh một màn đang có, dùng **Nhân bản** để thử các biến thể mà vẫn giữ tệp cũ.
 
 **Ctrl+Z** hoàn tác một nét kéo hoặc một lần chỉnh thanh trượt. Khi mở rộng lưới, phần viền chạm cạnh phải hoặc cạnh dưới được nối tới mép mới. Thu lưới sẽ cắt lớp viền cùng các ô tương ứng. Editor hỏi trước nếu phần bị cắt có xe hoặc vật cản.
+
+## Kho booster chung
+
+1. Mở **Ferry Pop → Level Editor**. Tìm **Kho booster chung** ngay dưới thông tin bến. Các số này áp dụng cho toàn bộ chiến dịch.
+2. Dùng **−** và **+** hoặc nhập số từ **0 đến 99** cho từng loại. Đặt 0 để tắt riêng một loại. Không có giới hạn phụ cho từng màn.
+3. Nhấn **Lưu kho** để ghi vào [BoosterStock.json](../Assets/Resources/BoosterStock.json). **Tải lại** nạp kho đã lưu. **Lưu JSON** chỉ ghi nội dung màn, nên có thể sửa kho mà không đổi bố cục và ngược lại.
+4. Nhấn **Chơi thử** để dùng kho đã lưu. Mỗi phiên Play trong Editor bắt đầu với kho mới. Khi vẫn ở trong phiên đó, đổi màn hoặc chơi lại giữ số dư. Xuất lại WebGL để cập nhật bản chơi.
+
+```json
+{
+  "undo": 5,
+  "shuffle": 2,
+  "reserve": 3,
+  "magnet": 2
+}
+```
+
+Bản chơi lưu riêng số đã dùng cho từng loại. Ví dụ, khi người chơi đã dùng một Nam châm, tăng số ban đầu từ 2 lên 3 sẽ cho họ 2 lượt còn lại nếu bản mới sử dụng cùng dữ liệu trình duyệt. Giảm số ban đầu xuống dưới số đã dùng thì còn 0. Bộ giải kiểm tra từng màn mà không tiêu lượt trong kho. [Quy tắc tính lượt và Hoàn tác](Boosters.md#cách-tính-lượt).
 
 ## Chọn số chỗ và bố cục
 
