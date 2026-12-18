@@ -15,9 +15,9 @@ internal static class RuleTests
 
     private static Move Tap(Puzzle p, int index)
     {
-        var before = (p.Cars, p.Tray, p.Turns, p.Remaining, p.Status);
+        var before = (p.Cars, p.Tray, p.Reserve, p.Turns, p.Remaining, p.Status);
         Expect(p.TryPlan(index, out Move plan), $"No preview for legal move at {index}.");
-        Expect(before == (p.Cars, p.Tray, p.Turns, p.Remaining, p.Status), "Preview changed puzzle state.");
+        Expect(before == (p.Cars, p.Tray, p.Reserve, p.Turns, p.Remaining, p.Status), "Preview changed puzzle state.");
         Expect(p.TryMove(index, out Move move), $"Rejected legal move at {index}.");
         Expect(plan.Index == move.Index && plan.Color == move.Color && plan.Slot == move.Slot &&
             plan.Matched == move.Matched && plan.Path.SequenceEqual(move.Path), "Preview and committed move differ.");
@@ -36,6 +36,7 @@ internal static class RuleTests
         CheckGrouping();
         CheckLastSlot();
         CheckSearch();
+        BoosterTests.Run();
     }
 
     private static void CheckBoardValidation()
@@ -273,12 +274,22 @@ internal static class RuleTests
     public static void Replay(Puzzle start, int[] route, int peak = LevelData.MaxCapacity - 1)
     {
         var p = start.Clone();
-        Expect(route != null && route.Length == p.Remaining, "Solution length must equal remaining cars.");
+        Expect(route != null && route.Length == p.Remaining + p.ReserveCount,
+            "Solution length must equal the cars on the map and in reserve.");
         foreach (int index in route)
         {
+            string reserve = p.Reserve;
             var move = Tap(p, index);
             Expect(move.Slot >= 0 && move.Slot < p.Capacity, "Move selected an unavailable berth.");
+            Expect(p.Tray.Length < p.Capacity && p.Tray.Length <= peak, "Route exceeds peak limit.");
             int[] path = move.Path;
+            if (index < 0)
+            {
+                int slot = -index - 1;
+                Expect(move.Index == index && reserve[slot] == move.Color && p.Reserve[slot] == '.' && path.Length == 0,
+                    "Solver used the wrong reserve slot or tried to drive it through the yard.");
+                continue;
+            }
             Expect(path[0] == index && path[^1] < p.Width, "Route must reach a top exit.");
             for (int i = 1; i < path.Length; i++)
             {
@@ -287,8 +298,8 @@ internal static class RuleTests
                 Expect(distance == 1 && p[b] == '.' && !p.IsBorder(b),
                     "Path crosses a blocked cell or skips a turn.");
             }
-            Expect(p.Tray.Length < p.Capacity && p.Tray.Length <= peak, "Route exceeds peak limit.");
         }
-        Expect(p.Status == GameStatus.Won && p.Remaining == 0 && p.Tray == "", "Route did not finish.");
+        Expect(p.Status == GameStatus.Won && p.Remaining == 0 && p.ReserveCount == 0 && p.Tray == "",
+            "Route did not finish.");
     }
 }

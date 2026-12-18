@@ -69,6 +69,7 @@ internal static class CampaignTests
         }
         CheckLastBerth(new Puzzle(levels[5]), budget);
         CheckOpeningTree(new Puzzle(levels[5]), budget);
+        BoosterTests.CheckCampaign(levels, budget);
         Console.WriteLine($"PASS  Campaign minimum berths 3/4/5/6/7, capacity sweep {won} solvable, {lost} unsolvable");
     }
 
