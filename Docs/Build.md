@@ -1,14 +1,14 @@
-# Chạy, kiểm tra và đóng gói · Ferry Pop 7.0
+# Chạy, kiểm tra và đóng gói · Ferry Pop 7.1
 
 ## Chạy dự án
 
 1. Dùng Unity Hub thêm thư mục chứa `Assets`, `Packages` và `ProjectSettings`. Phiên bản đã kiểm tra là Unity 6000.3.12f1, đi kèm Web Build Support.
 2. Mở `Assets/Scenes/Splash.unity`. Trong Game View chọn 9:16 và nhấn **Play**. Chọn **Chơi ngay** trên trang chủ. Mở thẳng `Harbor.unity` để thử trang chủ mà bỏ qua bước tải.
-3. Giữ một xe đỏ để xem đường đi qua cửa giữa. Thả trong cùng ô để đưa xe lên phà hoặc trượt ra ngoài để hủy. Chạm đủ ba xe đỏ để ghép bộ đầu. Với xe bị chặn, các số gợi ý thứ tự dọn đường mà chưa xét sức chứa. Dùng **Gợi ý** để tìm một nước vẫn có thể thắng. **Z** hoàn tác, **H** gợi ý, **R** chơi lại. Nút bốn ô mở danh sách màn. Nhấn **Esc** để trở về ván đang chơi.
+3. Giữ một xe đỏ để xem đường đi qua cửa giữa. Thả trong cùng ô để đưa xe lên phà hoặc trượt ra ngoài để hủy. Chạm đủ ba xe đỏ để ghép bộ đầu. Với xe bị chặn, các số gợi ý thứ tự dọn đường mà chưa xét sức chứa. **Z** hoàn tác, **R** chơi lại. Nút bốn ô mở danh sách màn. Nhấn **Esc** để trở về ván đang chơi.
 
-Mỗi ngôi sao trong danh sách ghi nhận một màn đã thắng trên thiết bị. [HarborGame.WinKey](../Assets/Runtime/HarborGame.cs) dùng ID, bố cục xe và vật cản, mặt nạ viền và số chỗ trên phà để nhận diện màn. Thay tên, câu hướng dẫn hay độ dày viền vẫn giữ sao. Khi đổi cửa hoặc sức chứa, người chơi cần thắng lại để nhận sao cho bố cục mới.
+Mỗi ngôi sao trong danh sách ghi nhận một màn đã thắng trên thiết bị. [HarborGame.WinKey](../Assets/Runtime/HarborGame.cs) dùng ID, bố cục xe và vật cản, mặt nạ viền và số chỗ trên phà để nhận diện màn. Thay tên, ghi chú thiết kế hay độ dày viền vẫn giữ sao. Khi đổi cửa hoặc sức chứa, người chơi cần thắng lại để nhận sao cho bố cục mới.
 
-Hàng dự bị dùng cùng số chỗ như phà. Chạm vào xe ở hàng dưới để đưa trở lại. Hai nút nhỏ hai bên lời nhắc là **Gợi ý** và **Chơi lại**.
+Hàng dự bị dùng cùng số chỗ như phà. Chạm vào xe ở hàng dưới để đưa trở lại. Nút **Chơi lại** nằm bên phải Nam châm. Khi hết cả bốn trợ giúp, sau hai lần thua cùng một màn chưa qua, lượt chơi tiếp theo có thể hiện vệt mây tự động theo cấu hình.
 
 ## Kiểm tra trước khi xuất
 
@@ -51,7 +51,7 @@ Mở [địa chỉ cục bộ](http://127.0.0.1:8080/). Muốn mở trực tiế
 | [Điều khiển booster](../Assets/Runtime/HarborGameBoosters.cs) và [chuyển động](../Assets/Runtime/YardBoosters.cs) | Chờ xe cập phà, thực hiện thao tác, cập nhật số lượt ở thanh nút và bảng cứu lượt, rồi phát hiệu ứng. [Quy tắc và kiểm thử](Boosters.md). |
 | [HarborGame](../Assets/Runtime/HarborGame.cs) | Nhận thao tác, quản lý trạng thái giao diện, xếp hàng các chuyển động. |
 | [Yard](../Assets/Runtime/Yard.cs) | Lấy đường ngắn nhất từ logic, di chuyển xe, chèn xe cạnh màu cùng loại và thu gọn hàng. |
-| [RoadGraphic](../Assets/Runtime/Views/RoadGraphic.cs) | Vẽ vệt mây khi giữ xe hoặc xin gợi ý. Vệt mây kết thúc trước hàng đỗ. |
+| [RoadGraphic](../Assets/Runtime/Views/RoadGraphic.cs) | Vẽ vệt mây khi giữ xe, học luật hoặc nhận trợ giúp tự động. Vệt mây kết thúc trước hàng đỗ. |
 | [DeckPath](../Assets/Runtime/DeckPath.cs) | Bo góc theo chiều dài đoạn, lấy vị trí và tiếp tuyến theo quãng đường. |
 | [DeckBlocks](../Assets/Runtime/DeckBlocks.cs) | Ghép vật cản, chọn ảnh và vùng UV cho cả trình vẽ lẫn game. |
 | [Spray](../Assets/Runtime/Spray.cs) và [HarborAudio](../Assets/Runtime/HarborAudio.cs) | Tái sử dụng hạt, phát âm thanh theo lớp và nâng cao độ khi ghép liên tiếp. |

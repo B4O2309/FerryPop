@@ -1,4 +1,4 @@
-# Thiết kế và kiểm tra màn · Ferry Pop 7.0
+# Thiết kế và kiểm tra màn · Ferry Pop 7.1
 
 [Kho booster chung](LevelEditor.md#kho-booster-chung) và mốc hỗ trợ khi thua nằm trong tệp riêng. Mỗi màn lưu quà thắng lần đầu trong `firstClearRewards`. Bốn trường `undo`, `shuffle`, `reserve` và `magnet` nhận số nguyên từ 0 đến 99. Màn cũ thiếu phần này sẽ không phát quà. Các số liệu dưới đây đo độ khó khi chơi từ đầu, không dùng [booster](Boosters.md). Khi thử trong game, Dự bị và Nam châm có thể mở thêm cơ hội cứu lượt.
 
@@ -149,7 +149,7 @@ Hai lần ghép đều giải phóng cùng số chỗ. Khác biệt nằm ở nh
 ## Vì sao có thể kiểm tra nhanh?
 
 - [Puzzle](../Assets/Core/Puzzle.cs) tìm đường theo chiều rộng từ các cửa ở mép trên, bỏ qua ô viền `X` và vật cản `#`. Khi gặp xe, thuật toán đánh dấu xe đó rồi dừng nhánh. Dãy ô nối ngược về mép trên cũng chính là đường cho hoạt ảnh.
-- [Solver](../Assets/Core/Solver.cs) thử theo chiều sâu, ưu tiên màu có sẵn hai xe chờ. Khi gặp ngõ cụt, thuật toán hoàn tác và thử lựa chọn khác. Bản sao bàn chơi bảo đảm gợi ý không thay đổi ván hiện tại.
+- [Solver](../Assets/Core/Solver.cs) thử theo chiều sâu, ưu tiên màu có sẵn hai xe chờ. Khi gặp ngõ cụt, thuật toán hoàn tác và thử lựa chọn khác. Bộ giải làm việc trên bản sao nên không thay đổi ván hiện tại.
 - Tối đa 49 ô vừa trong một số 64 bit. Mỗi bit đánh dấu còn xe hay không. Bộ giải lưu cặp gồm tập xe còn trên bãi và dãy ô dự bị. Với mỗi màu, lấy số xe ban đầu trừ số còn trên bãi và số ở hàng dưới rồi chia lấy dư cho 3 sẽ biết số đang đợi trên phà. Bộ giải chỉ dùng thao tác đưa xe lên phà. Thứ tự xe trên phà không ảnh hưởng các nước đó.
 - [Bộ kiểm thử](../Tools/Check/RuleTests.cs) phát lại đường giải, kiểm tra từng ô đi qua, các sức chứa từ 3 đến 7, trường hợp ghép vào chỗ cuối, hoàn tác lúc thắng hoặc thua, đường bị chặn và giới hạn tìm kiếm.
 

@@ -1,4 +1,4 @@
-# Kiểm thử và tự đánh giá · Cảng Mây 7.0
+# Kiểm thử và tự đánh giá · Cảng Mây 7.1
 
 Ngày 18/12/2026. Unity 6000.3.12f1, .NET 10 và Chrome trên Windows. Thao tác trình duyệt được phát tự động với Playwright. [Video 5 màn](Demo.mp4) ghi hình và âm thanh trực tiếp từ bản WebGL.
 
@@ -19,14 +19,14 @@ Các phép đo độ khó bắt đầu từ bãi nguyên vẹn và không dùng 
 Bộ kiểm thử duyệt toàn bộ thứ tự chạm hợp lệ đến lượt thứ bảy, đếm riêng những thứ tự khác nhau dù chúng có thể dẫn tới cùng một trạng thái. Không chuỗi nào tạo bộ trước lượt 7. Trong 502 chuỗi, 477 chuỗi làm đầy phà, 25 chuỗi ghép được bộ. Chỉ 10 trong 25 chuỗi còn ít nhất một cách đi tới đích mà không hoàn tác.
 
 - Chọn `10, 9, 8, 15, 22, 23` theo chỉ số ô tính từ 0. Lúc này còn đúng một chỗ. Chọn xe lam ở ô 11 thì thua. Nhấn **Hoàn tác** rồi chọn xe cam ở ô 24. [Vệt mây](Boarding.png) đi vòng đầu trái thanh chắn. Phà còn 4 xe sau khi ghép. Đã xác nhận có thể thắng trong 32 lượt nữa.
-- Chọn `10, 9, 8, 7, 14, 11, 12` cũng giải phóng ba chỗ nhờ ghép vàng. Trò chơi cho phép tiếp tục. Bộ giải duyệt hết 50 trạng thái và không tìm được cách thắng từ đây. Người chơi có thể dùng **Gợi ý** để phát hiện tình huống này rồi hoàn tác.
+- Chọn `10, 9, 8, 7, 14, 11, 12` cũng giải phóng ba chỗ nhờ ghép vàng. Trò chơi cho phép tiếp tục. Bộ giải duyệt hết 50 trạng thái và không tìm được cách thắng từ đây. Có thể dùng Hoàn tác để đổi lựa chọn hoặc chơi lại.
 
 ## Kiểm thử Unity
 
 - **Ferry Pop → Tests → Level Editor** kiểm tra lưu quà mỗi bến, bật tắt hỗ trợ, thứ tự mốc, lưu kho booster chung độc lập với màn, từ chối ghi đè kho đã đổi, giá trị 0 đến 99, cọ viền, xoay vật cản, thay kích thước, tô trùng, ID trùng, lưu lại tiếng Việt, chống ghi đè khi tệp đã đổi và tạo màn 6 trong thư mục tạm. Mẫu 6 và 7 chỉ nằm trong [thư mục Editor](../Assets/Editor/BorderExamples).
 - **Tests → Fleet** kiểm tra 5 màn với 3 đến 7 chỗ. So kích thước thật của các bản thể prefab trên lưới và phà với cùng một kích thước tính theo ô, sai số dưới 0,01 đơn vị canvas. Đã kiểm tra bố cục lề lệch, mỗi ô nhận chạm, số điểm neo và trường hợp hoàn tác. Đã thử 45 trường hợp Nam châm có một hoặc hai xe chờ, trên phà từ 3 đến 7 chỗ, kể cả phà đầy. Kiểm tra riêng các hàng dự bị có từ 3 đến 7 chỗ, vị trí chạm và khoảng trống phía trên xe ở hàng đầu của màn tự tạo. Tâm xe trên đường cong được lấy mẫu mỗi 2 đơn vị canvas để phát hiện đi xuyên viền hay vật cản.
 - **Tests → Deck paths** kiểm tra các góc liên tiếp, đoạn ngắn, đích lệch, hướng đầu xe và tiếp tuyến. **Tests → Prefab links** kiểm tra tham chiếu hình ảnh, cánh quạt, UI, phông chữ và các ô đỗ.
-- **Check all levels** phát lại 114 lượt, đủ 38 bộ ba. Đối chiếu bằng SHA-256 cho thấy 382 tệp nguồn và tài nguyên bản dựng của dự án trùng với các tệp tương ứng trong bản sao dùng để dựng WebGL.
+- **Check all levels** phát lại 114 lượt, đủ 38 bộ ba. Đối chiếu bằng SHA-256 cho thấy 382 tệp đầu vào trùng với các tệp tương ứng trong bản sao dùng để dựng WebGL.
 
 ## Xe chạy đồng thời
 
@@ -50,6 +50,8 @@ Kiểm tra riêng nút âm thanh trên Home, mở và đóng Cách chơi, về H
 
 ## Giao diện buồng lái
 
+Thanh dưới có bốn booster và Chơi lại. Thử chạm vị trí cũ của bóng đèn và nhấn H. Không xuất hiện vệt mây và số xe trên phà giữ nguyên. Khi chỉ còn một chỗ, cảnh báo vẫn hiện. Khi hỗ trợ sau hai lần thua đang chờ, mở Cách chơi và thử lại màn 1 vẫn vào đúng bài học. Ở lần chơi thường, chạm xe bị chắn sẽ tạm ẩn vệt chỉ đường. Khi các số thứ tự mờ đi, đường tự hiện lại.
+
 Đã xem [bảng điều khiển và các hộp thoại](Dialogs.png) trong bản WebGL. Khung chơi 720 × 1280 và khung trình duyệt 390 × 844 đều dùng cùng vị trí chạm tính theo vùng chơi. Ở màn hình dài, phần trời xanh ngoài vùng chơi không nhận thao tác.
 
 - Mở danh sách, chọn và đóng bến. Kiểm tra dấu sao đã thắng, số bến đã qua và tên dài ở màn 5.
@@ -62,11 +64,11 @@ Kiểm tra riêng nút âm thanh trên Home, mở và đóng Cách chơi, về H
 | --- | --- |
 | Mở HTML từ ổ đĩa với chuột | Chơi liên tục từ màn 1 đến màn 5. Cả năm lần đều hiện bảng thắng, tổng 114 lượt. |
 | Giải nén ZIP, chạy qua máy chủ cục bộ | Chrome ở 390 × 844 với cảm ứng mô phỏng. Qua đủ 5 màn bằng bảng chọn bến. Chạm 38 ô viền hoặc vật cản và 20 vị trí ở rìa lưới. Không xe nào lên phà. |
-| Kích thước hiển thị | Đo vùng màu xe trước và sau khi đỗ ở 720 × 1280 (màn 3–5) và 390 × 844 (màn 1–5). Sai khác lớn nhất khi đo vùng sơn là 1 pixel trên máy tính và 1 pixel khi đo vùng chứa 95% số điểm màu trên màn hình nhỏ. Unity kiểm tra riêng kích thước hình học. |
-| Giữ, kéo ra ngoài, gợi ý | Màn 1 thấy 452 pixel trắng trong vùng đo khi giữ xe, còn 0 khi hủy. Màn 5 kiểm tra thêm vệt mây tại góc rẽ. Chạm xe bị chặn hiện [thứ tự mở đường](Blockers.png). |
+| Kích thước hiển thị | Đo vùng màu xe trước và sau khi đỗ ở 720 × 1280 (màn 3–5) và 390 × 844 (màn 1–5). Sai khác lớn nhất khi đo vùng sơn là 3 pixel trên máy tính và 1 pixel khi đo vùng chứa 95% số điểm màu trên màn hình nhỏ. Unity kiểm tra riêng kích thước hình học. |
+| Giữ, kéo ra ngoài, hủy | Màn 1 thấy 457 pixel trắng trong vùng đo khi giữ xe, còn 0 khi hủy. Màn 5 kiểm tra thêm vệt mây tại góc rẽ. Chạm xe bị chặn hiện [thứ tự mở đường](Blockers.png). |
 | Thua, hoàn tác, ghép chỗ cuối | Đã làm đầy phà ở 5 màn. Dùng Hoàn tác ở 3 màn đầu. Màn 4 dùng Dự bị để đưa 7 xe xuống hàng dưới. Màn 5 dùng Nam châm để ghép bộ khi phà đầy. Thử lại nhánh ghép ở chỗ cuối, cả 5 ván tiếp tục với đúng 2, 2, 3, 4, 4 xe. |
-| Âm thanh | Tín hiệu Web Audio trên bản ZIP đạt đỉnh 0,153 khi bật, 0 khi tắt và 0,076 khi bật lại. Trên bản HTML, chạm thêm một xe lúc tắt tiếng vẫn cho tín hiệu 0. |
-| Video | Ghi trực tiếp từ bản WebGL 7.0. Video chính giữ hình hộp Cách chơi chụp trong game khoảng 2,6 giây để đọc ví dụ, sau đó chơi đủ 5 màn tới lúc nhận cúp. Bản 5 màn dài 59,60 giây ở tốc độ 1,5913×. Bản riêng màn 5 dài 29,50 giây ở tốc độ thường. [Video booster](Boosters.mp4) dài 36,03 giây ở tốc độ thường. [Video nhận quà](Rewards.mp4) dài 29,87 giây, từ lúc nhận gợi ý đến khi cứu ván và sang màn 2. Bản đa chạm dài 51,39 giây. Cả năm bản gốc xuất H.264, 720 × 1280, 30 hình/giây, AAC stereo. Các bản xem trong repo thu về 540 × 960. |
+| Âm thanh | Tín hiệu Web Audio trên bản ZIP đạt đỉnh 0,107 khi bật, 0 khi tắt và 0,089 khi bật lại. Trên bản HTML, chạm thêm một xe lúc tắt tiếng vẫn cho tín hiệu 0. |
+| Video | Ghi trực tiếp từ bản WebGL 7.1. Video chính phát lại lời giải từ trang chủ, qua Cách chơi và 5 màn đến cảnh nhận cúp. Bản 5 màn dài 59,60 giây ở tốc độ 1,4905×. Bản riêng màn 5 dài 27,97 giây ở tốc độ thường. [Video booster](Boosters.mp4) dài 39,40 giây ở tốc độ thường. [Video nhận quà](Rewards.mp4) dài 35,20 giây, từ lúc nhận gợi ý đến khi cứu ván và sang màn 2. Bản đa chạm dài 42,27 giây. Cả năm bản gốc xuất H.264, 720 × 1280, 30 hình/giây, AAC stereo. Các bản xem trong repo thu về 540 × 960. |
 
 ## Kiểm thử booster
 
@@ -92,8 +94,8 @@ Kiểm tra riêng nút âm thanh trên Home, mở và đóng Cách chơi, về H
 ## Tự đánh giá và sửa sau khi thử
 
 - **Dễ hiểu ở lần đầu.** Ba xe đỏ cùng đi được. Thêm chỉ dẫn chạm ở màn 1 và thao tác giữ ở màn 2. Vệt mây từ bãi kết thúc ở vùng chung để tránh gắn mỗi cửa với một chỗ cố định.
-- **Độ khó.** Có thể hoàn thành cả năm màn. Thử thách tăng theo sức chứa tối thiểu và mức giảm số ván thắng mô phỏng. Màn 5 có thể quá khắt khe với người mới vì có cả những bộ ba dẫn vào ngõ cụt. Giữ bố cục đã chọn, cho phép hoàn tác và kiểm tra lại bằng gợi ý.
-- **Độ ổn định.** Tách sao hoàn thành theo bố cục để màn mới không nhận sao của màn cũ. Đổi câu hướng dẫn hoặc lề vẫn giữ sao. Kiểm tra đóng nhanh bảng chọn trong lúc hoạt ảnh đang chạy ba lần. Không ghi nhận ngoại lệ. Khi cập nhật màu xe, dùng kết quả tìm đường đã tính sẵn để tránh tạo lại đường cho từng xe.
+- **Độ khó.** Có thể hoàn thành cả năm màn. Thử thách tăng theo sức chứa tối thiểu và mức giảm số ván thắng mô phỏng. Màn 5 có thể quá khắt khe với người mới vì có cả những bộ ba dẫn vào ngõ cụt. Người chơi có thể hoàn tác, dùng trợ giúp còn lại hoặc chơi lại.
+- **Độ ổn định.** Tách sao hoàn thành theo bố cục để màn mới không nhận sao của màn cũ. Đổi ghi chú thiết kế hoặc độ dày viền vẫn giữ sao. Kiểm tra đóng nhanh bảng chọn trong lúc hoạt ảnh đang chạy ba lần. Không ghi nhận ngoại lệ. Khi cập nhật màu xe, dùng kết quả tìm đường đã tính sẵn để tránh tạo lại đường cho từng xe.
 - **Giới hạn.** Cần thử với người mới và đo hiệu năng trên điện thoại thật. Các lần chạy tự động chưa cho biết người chơi hiểu thứ tự dời xe hay không.
 
 ## Cách chạy lại

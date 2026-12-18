@@ -46,7 +46,7 @@ Cả 15 mẫu dưới đây do **Kenney** phát hành theo [Creative Commons Zer
 | [`collect`](../Assets/Resources/Audio/collect.wav) | Mỗi biểu tượng chạm nút phát một tiếng leng keng dài 220 mili giây. Nốt Fa 6 vang sau tiếng chạm đầu 39 mili giây. | Tổng hợp gốc |
 | `lose` | Khi phà đầy, dây gảy đi xuống nốt rê rồi tắt dần. | `pluck_001`, `bong_001` |
 | `undo` | Đảo tiếng kính và gió rồi khép bằng một tiếng bật gỗ. | `glass_001`, `thrusterFire_000`, `drop_002`, `impactWood_light_000` |
-| `hint` | Nốt fa, đô, fa khi bật gợi ý. | `glass_001`, `pluck_001` |
+| `hint` | Nốt fa, đô, fa khi nhận hỗ trợ tự động sau chuỗi thua. | `glass_001`, `pluck_001` |
 | `click` | Nút giao diện phát tiếng khấc ngắn, cao và khô hơn khi chạm xe. | `click1`, `rollover5`, `impactWood_light_000` |
 | `stow` | Tiếng gió và giọt nước hạ từ đô xuống fa trong 320 mili giây khi xe xuống hàng dự bị. Tiếng đỗ đánh dấu lúc chiếc cuối chạm sàn. | `drop_002`, `thrusterFire_000` |
 | `shuffle` | Trong 640 mili giây, hai luồng gió đi chéo và tám nốt sáng theo các xe đổi chỗ. | `thrusterFire_000`, `glass_001`, `rollover5` |

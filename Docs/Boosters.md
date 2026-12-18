@@ -2,7 +2,7 @@
 
 [Xem cảnh cứu phà rồi nhận quà](Rewards.mp4) · [Xem video 4 booster](Boosters.mp4) · [Hàng dự bị](Reserve.png) · [Cứu phà khi đầy](Rescue.png)
 
-Con số ở góc mỗi nút cho biết còn bao nhiêu lượt cho toàn bộ chiến dịch. Khi về 0, nút mờ đi. Hai nút nhỏ cạnh lời nhắc mở **Gợi ý** và **Chơi lại**. Muốn thử độ khó gốc, hãy giải cả năm màn mà không dùng booster. Cả năm lời giải chuẩn vẫn chỉ dùng thao tác đưa xe lên phà.
+Con số ở góc mỗi nút cho biết còn bao nhiêu lượt cho toàn bộ chiến dịch. Khi về 0, nút mờ đi. Nút **Chơi lại** ở bên phải vạch chia luôn miễn phí. Muốn thử độ khó gốc, hãy giải cả năm màn mà không dùng booster. Cả năm lời giải chuẩn vẫn chỉ dùng thao tác đưa xe lên phà.
 
 | Nút | Tác dụng | Giới hạn |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Con số ở góc mỗi nút cho biết còn bao nhiêu lượt cho toàn bộ c
 Bắt đầu với **3 Hoàn tác, 1 Tráo xe, 1 Dự bị và 1 Nam châm**. Mỗi loại có số dư riêng, dùng được bao nhiêu lượt tùy ý trong cùng một màn nếu còn trong kho. Khi chơi lại hoặc đổi bến, số dư đi theo người chơi. [Chỉnh kho, quà và mốc trợ giúp](LevelEditor.md#kho-booster-chung).
 
 - Chỉ trừ lượt sau khi thao tác thành công. Hút khi phà trống, chuyển thêm xe xuống hàng đã đầy hoặc tráo không tìm được lời giải đều giữ nguyên số lượt và lịch sử bước đi.
-- Chuyển nhiều xe xuống cùng lúc tốn một lượt Dự bị. Gọi từng xe lên lại miễn phí. Gợi ý cũng miễn phí.
+- Chuyển nhiều xe xuống cùng lúc tốn một lượt Dự bị. Gọi từng xe lên lại miễn phí.
 - Hoàn tác tốn một lượt cho mỗi bước đưa xe lên phà. Sau khi dùng Tráo xe, Dự bị hay Nam châm, phải đưa xe lên phà mới có bước để lùi. Không thể dùng Hoàn tác để lấy lại lượt booster.
 - Bảng **Kẹt bến** chỉ hiện những cách cứu còn dùng được. Lượt trên bảng này và ở hàng nút dưới lấy từ cùng một kho. Luôn có thể chơi lại.
 - Bản WebGL lưu số dư, tiến độ và lịch sử nhận quà bằng PlayerPrefs, cùng phạm vi lưu trữ của trình duyệt. Dữ liệu không đồng bộ giữa thiết bị, trình duyệt hoặc giữa bản HTML và bản chạy trên trang web. Xóa dữ liệu trang sẽ xóa cả tiến độ cục bộ.
@@ -39,7 +39,7 @@ Mình dành nhiều lượt cho sửa sai. Nam châm có thể kéo cả xe bị
 
 Khi **cả bốn loại cùng hết** và bến chưa từng được vượt qua, mỗi ván thua tại bến đó được tính một lần. Lần thua thứ hai mở gợi ý đầu ván sau. Lần thứ ba tặng [1 Hoàn tác](Assist.png), lần thứ năm tặng 1 Dự bị. Người chơi có thể dùng ngay lượt được tặng để cứu phà. Mỗi mốc chỉ kích hoạt một lần ở mỗi bến.
 
-Mở lại bảng thua sau khi cứu trong cùng ván vẫn chỉ tính một lần. Đổi bến giữ bộ đếm riêng của từng bến. Thắng sẽ xóa chuỗi thua và ngừng hỗ trợ cho bến đã vượt qua. Gợi ý thủ công và chơi lại luôn miễn phí.
+Mở lại bảng thua sau khi cứu trong cùng ván vẫn chỉ tính một lần. Đổi bến giữ bộ đếm riêng của từng bến. Thắng sẽ xóa chuỗi thua và ngừng hỗ trợ cho bến đã vượt qua.
 
 ## Thử ngay ở Bến Nắng
 

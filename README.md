@@ -1,6 +1,6 @@
 # Ferry Pop! · Cảng Mây
 
-**Unity 6000.3.12f1 · WebGL 7.0 · 5 màn · 114 xe** · [Video 1 phút](Docs/Demo.mp4) · [Nhận quà](Docs/Rewards.mp4) · [4 booster](Docs/Boosters.md) · [Nhật ký AI](Docs/AI-log.md) · [Thiết kế màn](Docs/LevelEditor.md) · [Kiểm thử](Docs/QA.md)
+**Unity 6000.3.12f1 · WebGL 7.1 · 5 màn · 114 xe** · [Video 1 phút](Docs/Demo.mp4) · [Nhận quà](Docs/Rewards.mp4) · [4 booster](Docs/Boosters.md) · [Nhật ký AI](Docs/AI-log.md) · [Thiết kế màn](Docs/LevelEditor.md) · [Kiểm thử](Docs/QA.md)
 
 Mở `FerryPop.html` trong gói chơi bằng Chrome hoặc Edge, hoặc nhấn **Play** từ [Splash.unity](Assets/Scenes/Splash.unity) trong Unity. [Hướng dẫn tự build](Docs/Build.md).
 
@@ -20,7 +20,7 @@ Dọn sạch bãi, phà và dự bị để thắng. Nếu phà vẫn đầy sau
 
 ### 2. Mình đã làm được gì, còn thiếu gì?
 
-Có thắng, thua, chơi lại, gợi ý và chọn màn. Viền phà và đệm chắn chia lối ra. Mọi cửa đều dẫn vào hàng đỗ chung. Xe giữ nguyên kích thước khi lên phà. Chạm xe bị chặn để xem [thứ tự mở lối](Docs/Blockers.png).
+Có thắng, thua, chơi lại và chọn màn. Bốn trợ giúp nằm cùng một hàng, nút **Chơi lại** ở ngoài cùng bên phải. Khi chỉ còn một chỗ, phà hiện cảnh báo. Viền phà và đệm chắn chia lối ra. Mọi cửa đều dẫn vào hàng đỗ chung. Xe giữ nguyên kích thước khi lên phà. Chạm xe bị chặn để xem [thứ tự mở lối](Docs/Blockers.png).
 
 Bốn nút dưới cùng cho phép **Hoàn tác**, **Tráo xe** khi có lời giải, chuyển xe xuống **Dự bị** và dùng **Nam châm** ghép đủ ba xe theo màu ở chỗ cuối đang có xe trên phà. Số trên nút là số lượt còn lại. Cả 5 màn dùng chung **3 Hoàn tác, 1 Tráo xe, 1 Dự bị và 1 Nam châm** lúc bắt đầu. [Quà lần đầu vượt bến](Docs/Reward.png) bổ sung tổng cộng 6 lượt ở bốn màn đầu. Màn 5 có [cúp Cảng Mây](Docs/Trophy.png). Khi hết cả bốn loại, người chơi có thể nhận [hỗ trợ khi thua](Docs/Boosters.md#hỗ-trợ-khi-thua).
 

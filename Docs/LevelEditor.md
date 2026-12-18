@@ -1,4 +1,4 @@
-# Thiết kế màn bằng Level Editor · Ferry Pop 7.0
+# Thiết kế màn bằng Level Editor · Ferry Pop 7.1
 
 **[Kho booster chung](#kho-booster-chung)** · **[Vẽ viền bản đồ](#vẽ-viền-bản-đồ)** · [Cấu hình viền trong JSON](Levels.md#cấu-hình-viền-trong-json) · [Vẽ vật cản](#chia-lối-trên-boong-bằng-vật-cản)
 
@@ -33,7 +33,7 @@ Cả năm màn dùng chung nền Cảng Mây. Để thu gọn một lưới nh�
 | --- | --- |
 | Kéo **Toàn viền** | Đặt độ dày chung cho bốn cạnh, từ 0 đến 50% cạnh một ô. Lưới co lại để vừa boong, số hàng và cột giữ nguyên. |
 | Kéo **Trái**, **Phải**, **Trên**, **Dưới** | Cộng thêm 0–50% cho từng cạnh. Với **Toàn viền** 10 và **Trái** 25, cạnh trái dày 35% một ô. Mép trên chừa lối lên phà. |
-| Chọn **Tô viền** rồi kéo từ mép vào ô trống | Các ô màu kem nối thành viền. Xe, gợi ý và bộ giải tránh các ô này. Tô một phần hàng đầu để thu hẹp cửa ra. Vạch xanh cho biết cửa còn mở. |
+| Chọn **Tô viền** rồi kéo từ mép vào ô trống | Các ô màu kem nối thành viền. Xe, vệt mây và bộ giải tránh các ô này. Tô một phần hàng đầu để thu hẹp cửa ra. Vạch xanh cho biết cửa còn mở. |
 | Chọn **Tẩy viền** hoặc kéo chuột phải trong tab viền | Tẩy từ đầu nét ở trong lưới về phía mép. Nếu thao tác làm một mảng viền bị tách rời, editor giữ nguyên ô đó. |
 | **Xóa nét** | Xóa các ô đã tô, giữ nguyên năm thanh trượt. |
 | **Đặt lại** | Xóa các ô viền và đưa cả năm giá trị về 0. Xe và vật cản vẫn ở nguyên vị trí. |
@@ -159,5 +159,7 @@ Trước khi tẩy, mỗi mẫu có 12 xe và một đường thắng 12 lượt
 Cửa sổ luôn chỉnh bản sao trong bộ nhớ. Chọn lại tên tệp ở góc trái để nạp lại từ đĩa. Nếu đổi màn khi còn thay đổi chưa lưu, cửa sổ sẽ hỏi trước khi bỏ bản nháp. Khi chỉnh trực tiếp một màn đã nạp, **Lưu JSON** ghi vào đúng tệp đó và giữ nguyên GUID, kể cả khi đổi ID. Để tạo tệp khác, dùng **Nhân bản**. Nếu tệp đã bị sửa bên ngoài kể từ lần tải, thao tác lưu bị chặn để tránh ghi đè.
 
 Dùng **Ferry Pop → Tests → Level Editor** để kiểm tra cọ viền, độ dày từng cạnh, xung đột với xe và vật cản, đổi kích thước lưới và phát lại lời giải qua một cửa duy nhất. Bộ kiểm thử còn kiểm tra sức chứa 3–7, mẫu vật cản, xoay, tẩy, ghép khối, đọc và ghi UTF-8 trong thư mục tạm, phát hiện trùng ID, bảo vệ tệp đã đổi và phát lại từng bước của chiến dịch. [Thiết kế và kiểm tra màn](Levels.md) giải thích thuật toán và cách chạy kiểm thử bằng .NET.
+
+Ô **Ghi chú thiết kế** lưu vào trường `tip` của JSON để người thiết kế ghi lại ý đồ màn chơi. Nội dung này không xuất hiện trên bàn chơi.
 
 Khi thay đổi hai bến đầu, xem [điều kiện bật hướng dẫn](Levels.md#hướng-dẫn-hai-bến-đầu). Nếu đổi vị trí xe mẫu, hãy kiểm tra lại ví dụ trong `FirstVoyage.cs`.
