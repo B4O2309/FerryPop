@@ -127,10 +127,12 @@ async function run() {
         await page.addInitScript(monitor);
         await page.goto(pathToFileURL(html).href);
         await page.waitForSelector("section",{state:"detached",timeout:60000});
-        await until("Ready 1"); await wait(750);
+        await until("[Ferry Pop] Home"); await wait(750);
         const box=await page.locator("canvas").boundingBox();
         const tap = ([x,y])=>page.mouse.click(box.x+x*box.width/900,box.y+y*box.height/1600,{delay:90});
         const speaker = [818,79];
+        await tap([450,1180]); await until("Tutorial 1");
+        await tap([790,1425]); await until("Lesson 1 skipped"); await wait(500);
         await tap(one[0]); await wait(1150);
         const on = await sample(page);
         await tap(speaker); await wait(420);
@@ -145,6 +147,7 @@ async function run() {
         assert.equal(silentMove.events.length,silent.events.length,"Muted move triggered new sources");
         assert(on.musicRates.length>0 && back.musicRates.length>0,"Missing initial or resumed music");
         await tap([87,81]); await wait(480); await tap([450,690]); await until("Ready 2"); await wait(500);
+        await tap([790,1425]); await until("Lesson 2 skipped"); await wait(400);
         const marker=await page.evaluate(()=>window.__ferryAudioQA.events.length);
         for(const [index,pos] of two.entries()){
             if (pause && index===6) {

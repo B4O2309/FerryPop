@@ -32,7 +32,8 @@ async function run() {
         };
         await page.goto(pathToFileURL(html).href);
         await page.waitForSelector("section",{state:"detached",timeout:60000});
-        await until("Ready 1");
+        await until("[Ferry Pop] Splash");
+        await until("[Ferry Pop] Home");
         await wait(400);
         const cdp=await page.context().newCDPSession(page);
         const box=await page.locator("canvas").boundingBox();
@@ -47,6 +48,10 @@ async function run() {
             await send("touchEnd");
             await wait(40);
         }
+        await tap(point(1,450,1180));
+        await until("Tutorial 1");
+        await tap(point(1,790,1425));
+        await until("Lesson 1 skipped");
         // Two fingers select the same cell, the third is dragged outside.
         // The queued reserve must see just one car after the convoy drains.
         await send("touchStart",cell(1,6,-7),cell(2,6,7),cell(3,8));
