@@ -424,6 +424,9 @@ const mirror=body=>body+'<g transform="translate(256 0) scale(-1 1)">'+body+'</g
     t.flat(oval(128,128,45),"fffdce",.92,16);
 }
 
+require("./insignia.cjs")({tile,shape,line,oval,capsule,group,repeat,relief,key,star,glint});
+require("./cabin.cjs")({tile,shape,line,oval,capsule,group,repeat,relief,key,star,glint});
+
 // Particle masks remain white so Spray can tint them at run time.
 tile("Spark",64,64).flat(group(32,32,glint),"ffffff");
 tile("Dot",64,64).flat(oval(32,32,26),"ffffff",1,3);
