@@ -160,7 +160,6 @@ namespace FerryPop
             if (Hit(p,hud.reserve)) { Request(Boost.Reserve); return true; }
             if (Hit(p,hud.magnet)) { Request(Boost.Magnet); return true; }
             if (Hit(p,hud.shuffle)) { Request(Boost.Shuffle); return true; }
-            if (Hit(p,actionHint)) { Hint(); return true; }
             if (Hit(p,hud.levels))
             {
                 CancelPress();
@@ -168,7 +167,7 @@ namespace FerryPop
                 if (animating)
                 {
                     if (puzzle.Status!=GameStatus.Playing) return true;
-                    Redraw();
+                    Redraw(preserveLesson:true);
                 }
                 SelectPage(current/hud.picker.PageSize);
                 return true;

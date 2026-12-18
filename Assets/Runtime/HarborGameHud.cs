@@ -9,6 +9,7 @@ namespace FerryPop
     {
         const string HudInk="193867";
         Text stageNumber;
+        RawImage toolbar;
 
         // Keep the prefab hit targets and the award destinations independent
         // of the painted padding on the instrument panel.
@@ -69,17 +70,21 @@ namespace FerryPop
 
         void BuildToolbar()
         {
-            // The last car row reaches y=1270. Only the shadow may touch it.
-            var toolbar=hud.origin.Find("Cloud controls").GetComponent<RawImage>();
-            Place(toolbar.rectTransform,450,1435,900,328);
+            toolbar=hud.origin.Find("Cloud controls").GetComponent<RawImage>();
+            Place(toolbar.rectTransform,450,1470,900,260);
             Face(toolbar,"Console");
-            notePanel.enabled=false;
-            Place(notePanel.rectTransform,450,1328,615,70);
-            Place(note.rectTransform,0,0,579,62);
+            // Only an urgent warning or short-lived action feedback uses this space.
+            Place(notePanel.rectTransform,450,1324,620,66);
+            Skin(notePanel,33,HudInk,.96f);
+            notePanel.gameObject.SetActive(false);
+            Place(note.rectTransform,0,0,580,60);
             note.font=Resources.Load<Font>("Fonts/NunitoBold") ?? heading.font;
             Type(note,31,"FFFFFF");
-            Utility(hud.hint,75,"Hint");
-            Utility(hud.restart,825,"Restart");
+            var replay=hud.restart;
+            var icon=replay.GetComponentInChildren<RawImage>();
+            Place(icon.rectTransform,0,-15,120,120);
+            Face(icon,"Restart");
+            Label(replay,"Label","Chơi lại",heading.font,0,68,150,47,30,HudInk);
 
             StyleBooster(hud.undo);
             StyleBooster(hud.shuffle);
@@ -87,24 +92,15 @@ namespace FerryPop
             StyleBooster(hud.magnet);
         }
 
-        static void Utility(RectTransform button,float x,string asset)
-        {
-            Place(button,x,1326,117,106);
-            var face=button.GetComponentInChildren<RawImage>();
-            Place(face.rectTransform,0,0,100,100);
-            Face(face,asset);
-        }
-
         static void StyleBooster(RectTransform button)
         {
-            Place(button,button.anchoredPosition.x,1478,204,198);
             var icon=button.GetChild(0) as RectTransform;
-            Place(icon,0,-15,162,139);
+            Place(icon,0,-15,150,129);
             var title=button.Find("Label").GetComponent<Text>();
-            Place(title.rectTransform,0,66,187,46);
-            Type(title,31,HudInk);
+            Place(title.rectTransform,0,68,164,47);
+            Type(title,30,HudInk);
             var badge=button.Find("Uses").GetComponent<RawImage>();
-            Place(badge.rectTransform,56,-59,69,69);
+            Place(badge.rectTransform,50,-58,66,66);
         }
     }
 }

@@ -84,7 +84,7 @@ namespace FerryPop.Editor
                 new EditorBuildSettingsScene(Scene, true) };
             PlayerSettings.productName = "Ferry Pop";
             PlayerSettings.companyName = "Sunny Wharf";
-            PlayerSettings.bundleVersion = "7.0.0";
+            PlayerSettings.bundleVersion = "7.1.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.WebGL, "com.sunnywharf.ferrypop");
             PlayerSettings.defaultWebScreenWidth = 900;
             PlayerSettings.defaultWebScreenHeight = 1600;

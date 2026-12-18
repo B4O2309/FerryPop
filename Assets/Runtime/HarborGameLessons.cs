@@ -38,24 +38,28 @@ namespace FerryPop
             lesson=FirstVoyage.Route(Level,puzzle);
             if(lesson==null) return;
             lessonIndex=0;
-            lessonArea=Group(hud.origin,"First voyage",450,1479,900,213);
-            foreach(var b in new[]{hud.undo,hud.reserve,hud.shuffle,hud.magnet}) b.gameObject.SetActive(false);
-            Panel(lessonArea,"Guide",0,0,865,201,47,"FFF6E4");
-            lessonSkip=HomeKey(lessonArea,"Return",337,-52,176,86,"Bỏ qua",28);
-            lessonLine=Label(lessonArea,"Instruction","",heading.font,-70,-49,654,66,35,HudInk);
-            examples=Example(lessonArea,Level.id==1?"RRR":"BYBB",0,39,132,84);
-            guideHand=Art(world,"GuideHand",0,0,102,109).rectTransform;
+            lessonArea=Group(hud.origin,"First voyage",450,1440,900,310);
+            SetToolbarVisible(false);
+            Panel(lessonArea,"Hull",0,27,920,355,69,"E3A268");
+            Panel(lessonArea,"Guide",0,24,920,337,67,"FFF6E4");
+            string goal=Level.id==1 ? "Dọn hết xe để thắng" : "Có thể chọn xen kẽ màu";
+            Label(lessonArea,"Goal",goal,heading.font,-93,-88,652,65,35,HudInk);
+            lessonLine=Label(lessonArea,"Instruction","",heading.font,-93,-28,654,56,32,"335F91");
+            lessonSkip=HomeKey(lessonArea,"Return",331,-38,183,100,"Bỏ qua",30);
+            examples=Example(lessonArea,Level.id==1?"RRR":"BYBB",0,73,132,95);
+            CreateGuideHand();
             PaintLesson();
             Debug.Log("[Ferry Pop] Tutorial "+Level.id);
         }
+
+        void CreateGuideHand() => guideHand=Art(world,"GuideHand",0,0,102,109).rectTransform;
 
         void PaintLesson()
         {
             if(lesson==null) return;
             messageUntil=0;
             bool first=Level.id==1;
-            note.color=Color.white;
-            note.text=first ? "Dọn hết xe để thắng!" : "Không cần chọn xe cùng màu liên tiếp.";
+            notePanel.gameObject.SetActive(false);
             lessonLine.text=first ? lessonIndex==0 ? "Chạm 3 xe đỏ để ghép một bộ." :
                     lessonIndex==1 ? "Chạm thêm 2 xe đỏ." : "Thêm 1 xe đỏ là đủ bộ!" :
                 lessonIndex==0 ? "Chọn xe xanh trước." :
@@ -126,7 +130,14 @@ namespace FerryPop
             lesson=null;
             Destroy(lessonArea.gameObject);
             if(guideHand) Destroy(guideHand.gameObject);
-            foreach(var b in new[]{hud.undo,hud.reserve,hud.shuffle,hud.magnet}) b.gameObject.SetActive(true);
+            SetToolbarVisible(true);
+        }
+
+        void SetToolbarVisible(bool visible)
+        {
+            toolbar.gameObject.SetActive(visible);
+            foreach(var b in new[]{hud.undo,hud.reserve,hud.shuffle,hud.magnet,hud.restart})
+                b.gameObject.SetActive(visible);
         }
     }
 }

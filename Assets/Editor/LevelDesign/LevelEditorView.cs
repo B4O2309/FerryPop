@@ -192,7 +192,7 @@ namespace FerryPop.Editor
             float tipX = narrow ? x : x + titleW + 82;
             float tipY = r.y + (narrow ? 49 : 5);
             float tipW = narrow ? w : fieldsW - titleW - 82;
-            Text(new Rect(tipX, tipY, tipW, 19), "Hướng dẫn đầu màn", Muted, bold, 11);
+            Text(new Rect(tipX, tipY, tipW, 19), "Ghi chú thiết kế", Muted, bold, 11);
             string tip = EditorGUI.TextField(new Rect(tipX, tipY+21, tipW, 22), draft.tip ?? "");
             float start = x + w - capacityW;
             Text(new Rect(start, r.y+5, capacityW, 19), "Số chỗ trên phà", Muted, bold, 11);

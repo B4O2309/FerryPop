@@ -7,7 +7,7 @@ namespace FerryPop
     {
         [Header("Portrait canvas")]
         public RectTransform origin, world, spray;
-        public RectTransform levels, hint, restart;
+        public RectTransform levels, restart;
         [Header("Boosters")]
         public RectTransform undo, shuffle, reserve, magnet;
         [Header("Status")]

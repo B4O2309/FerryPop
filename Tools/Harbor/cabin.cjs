@@ -37,23 +37,19 @@ module.exports=({tile,shape,line,oval,capsule,group,repeat,relief,key,star,glint
         const t=tile("Altitude",154,15);
         t.vinyl(capsule(77,7.5,153,14,7,.55),["5affee","0ebfaf"],3.5,{gloss:.27});
     }
-    // Molded lower console, with a recessed ticker between the two utility
-    // controls. The front is quiet to leave room for four coloured keys.
+    // One row of controls. Leave a wider gutter before the restart key.
     {
-        const t=tile("Console",900,328,1);
-        const body=capsule(450,184,922,344,77,.60);
+        const t=tile("Console",900,260,1);
+        const body=capsule(450,149,920,275,72,.60);
         t.flat(body,shadow,.21,6,0,-5);
         t.vinyl(body,shell,22,{gloss:.14});
-        const ledge=capsule(450,207,879,214,61);
-        t.vinyl(ledge,enamel,15,{gloss:.12});
-        const label=capsule(450,57,626,80,40,.58);
-        t.flat(label,"fffef1",.95,1,0,3);
-        t.vinyl(label,["ffce8d","fff2df"],6,{inset:true,gloss:.16});
-        t.vinyl(capsule(450,57,616,70,35,.57),navy,10,{inset:true,gloss:.09});
-        for(const x of [41,859]) bolt(t,x,287,7);
-        for(const x of [238,450,662]){
-            t.flat(line("M"+x+" 156v88",3),"ffffff",.93,.6,2,2);
-            t.flat(line("M"+x+" 156v88",2.5),"d5a36c",.49,.4);
+        t.vinyl(capsule(450,133,880,215,55),enamel,15,{gloss:.12});
+        for(const x of [38,862]) bolt(t,x,215,6);
+        for(const x of [189,363,537,717]){
+            const last=x===717, start=last?57:79, height=last?138:90;
+            const d="M"+x+" "+start+"v"+height;
+            t.flat(line(d,last?5:3),"ffffff",.93,.6,2,2);
+            t.flat(line(d,last?4:2.5),"d5a36c",last ? .67 : .42,.4);
         }
     }
     // Slightly wider than the hit surface to keep the soft shadow in the image.

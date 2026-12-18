@@ -20,7 +20,7 @@ namespace FerryPop
         Yard yard;
         readonly DeckRim deckRim = new DeckRim();
         Spray fx;
-        RectTransform world, surface, modal, actionUndo, actionHint, actionRestart;
+        RectTransform world, surface, modal, actionUndo, actionRestart;
         Text heading, count, note, popup;
         RawImage progress, notePanel;
         float progressWidth;
@@ -48,7 +48,6 @@ namespace FerryPop
             surface=hud.world;
             actionUndo=hud.undo;
             actionRestart=hud.restart;
-            actionHint=hud.hint;
             speaker=hud.speaker;
             heading=hud.heading;
             note=hud.note;
@@ -86,23 +85,23 @@ namespace FerryPop
             if(home) home.gameObject.SetActive(false);
             parkedGame=false;
             current=index;
+            if(practiceLevel!=Level.id) practiceLevel=0;
             bool guide=campaign.Begin(WinKey(Level));
             puzzle=new Puzzle(Level,stock);
             total=puzzle.Remaining;
             Redraw();
-            if (guide)
+            if (guide) SaveCampaign();
+            // Explicit practice already shows the first move. Never stack two routes.
+            if (!guide || practiceLevel==Level.id) BeginLesson();
+            if (guide && lesson==null)
             {
-                SaveCampaign();
-                Hint();
-                Message("Đi theo vệt mây để bắt đầu nhé!");
-                Debug.Log($"[Ferry Pop] Auto hint {Level.id}");
+                ShowRecoveryRoute();
             }
-            else BeginLesson();
             LogStock("Ready "+Level.id);
         }
-        void Redraw()
+        void Redraw(bool preserveLesson=false)
         {
-            ClearLesson();
+            if (!preserveLesson) ClearLesson();
             CancelPress();
             StopAllCoroutines();
             animating=false;
@@ -113,10 +112,11 @@ namespace FerryPop
             if (world) Destroy(world.gameObject);
             world=Group(surface,"Level "+Level.id);
             yard=new Yard(hud,puzzle,world,fx,sound,deckRim);
+            if (lesson!=null) CreateGuideHand();
             SetHudDestination();
             messageUntil=streak=0;
             popup.enabled=false;
-            Scale(actionUndo,1); Scale(actionHint,1); Scale(actionRestart,1);
+            Scale(actionUndo,1); Scale(actionRestart,1);
             UpdateProgress(total-puzzle.Remaining-puzzle.Tray.Length-puzzle.ReserveCount);
             DefaultNote();
             if (puzzle.Status==GameStatus.Lost) Finish(false);
@@ -133,17 +133,19 @@ namespace FerryPop
         {
             if(lesson!=null) { PaintLesson();return; }
             bool warning=puzzle.Tray.Length==puzzle.Capacity-1;
-            notePanel.color=Color.white;
-            note.color=warning?Gold:Color.white;
-            notePanel.gameObject.SetActive(true);
-            note.text=warning?"Còn 1 chỗ! Hãy ghép ba hoặc dùng trợ giúp.":
-                puzzle.ReserveCount>0?"Chạm xe ở hàng dưới để lên phà.":
-                puzzle.Turns==0 && !string.IsNullOrEmpty(Level.tip)?Level.tip:
-                puzzle.Turns<3 && current==0?"Ghép 3 xe cùng màu để giải phóng chỗ.":
-                $"Còn {puzzle.Capacity-puzzle.Tray.Length} chỗ trên phà";
+            notePanel.gameObject.SetActive(warning);
+            if (!warning) return;
+            note.color=Gold;
+            note.text="Phà chỉ còn 1 chỗ!";
         }
         void Message(string text, bool warn=false)
         {
+            if (lesson!=null)
+            {
+                lessonLine.text=text;
+                messageUntil=Time.time+1.6f;
+                return;
+            }
             notePanel.gameObject.SetActive(true);
             note.color=warn?Gold:Color.white;
             note.text=text;
@@ -190,7 +192,6 @@ namespace FerryPop
                 if (Input.GetKeyDown(KeyCode.Z) && lesson==null) Undo();
                 if (Input.GetKeyDown(KeyCode.Escape) && !boosting && !animating && !testing)
                     ShowHome(true);
-                if (Input.GetKeyDown(KeyCode.H)) Hint();
             }
         }
         static bool Hit(Vector2 screen, RectTransform target) =>
@@ -305,22 +306,14 @@ namespace FerryPop
             StartCoroutine(Bounce(actionUndo));
             Message("Đã hoàn tác bước đưa xe vừa rồi.");
         }
-        void Hint()
+        // One automatic recovery after a configured losing streak with an empty wallet.
+        void ShowRecoveryRoute()
         {
-            CancelPress();
-            if(lesson!=null) { PaintLesson();sound.Play("hint");return; }
-            if (puzzle.Status!=GameStatus.Playing || boosting || queued!=Boost.None) return;
-            StartCoroutine(Bounce(actionHint));
             var answer=Solver.Solve(puzzle);
+            if (answer.Moves==null || answer.Moves.Length==0) return;
             sound.Play("hint");
-            if (answer.Moves==null)
-                Message(answer.Exhausted ? "Chưa tìm kịp đường đi." :
-                    puzzle.CanUndo ? "Hãy thử hoàn tác để đổi hướng." : "Thử dùng trợ giúp hoặc chơi lại.",true);
-            else
-            {
-                yard.Hint(answer.Moves[0]);
-                Message(answer.Moves[0]<0?"Đưa xe dự bị được đánh dấu lên phà.":"Theo vệt mây để lên phà.");
-            }
+            yard.Hint(answer.Moves[0]);
+            Debug.Log($"[Ferry Pop] Auto hint {Level.id}");
         }
 
         // Dialog actions are routed separately so touches never pass through to a car.

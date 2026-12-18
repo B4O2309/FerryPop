@@ -70,7 +70,7 @@ namespace FerryPop.Editor
                 hud.picker.titles.Length==hud.picker.PageSize,"Invalid level picker page.");
             Require(hud.victory.stars.Length==3,"Three reward stars required.");
             foreach(var file in new[]{"Manifest","Altitude","Console","Cabin","PortBanner","SignalBanner",
-                "Sail","Return","Calling","Stop","StarWings","PilotWings","RescueWings","Levels","Hint","Restart","Close"})
+                "Sail","Return","Calling","Stop","StarWings","PilotWings","RescueWings","Levels","Restart","Close"})
                 Require(Resources.Load<Texture2D>("Art/Harbor/"+file),"Missing wheelhouse artwork "+file);
             foreach(var file in new[]{"PrizeGlow","PrizePanel","GiftBase","GiftLid","Trophy","Card950","BoosterCount"})
                 Require(Resources.Load<Texture2D>("Art/Harbor/"+file),"Missing reward artwork "+file);
