@@ -107,6 +107,31 @@ namespace FerryPop
         public static Quaternion RotationFor(Vector2 tangent) =>
             Quaternion.Euler(0, 0, Mathf.Atan2(-tangent.x, -tangent.y) * Mathf.Rad2Deg);
 
+        // Test a disc against the untravelled polyline, including just the
+        // remaining fraction of the current segment. Bends have 12 chords.
+        public bool IntersectsTail(Vector2 center,float distance,Vector2 start,float radius)
+        {
+            float radius2=radius*radius;
+            if ((center-start).sqrMagnitude<radius2) return true;
+            int index=distances.BinarySearch(distance);
+            for (int i=index<0 ? ~index : index+1;i<points.Count;i++)
+            {
+                var end=points[i];
+                if (Mathf.Max(start.x,end.x)+radius>=center.x &&
+                    Mathf.Min(start.x,end.x)-radius<=center.x &&
+                    Mathf.Max(start.y,end.y)+radius>=center.y &&
+                    Mathf.Min(start.y,end.y)-radius<=center.y)
+                {
+                    var axis=end-start;
+                    float dot=Vector2.Dot(center-start,axis);
+                    float t=Mathf.Clamp01(dot/Mathf.Max(.000001f,axis.sqrMagnitude));
+                    if ((center-(start+axis*t)).sqrMagnitude<radius2) return true;
+                }
+                start=end;
+            }
+            return false;
+        }
+
         public Quaternion RotationAt(float distance)
         {
             Sample(distance, out var tangent);
