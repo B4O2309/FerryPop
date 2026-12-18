@@ -10,6 +10,22 @@ namespace FerryPop.Editor
     public static class HarborBuild
     {
         const string Scene = "Assets/Scenes/Harbor.unity";
+        const string Splash = "Assets/Scenes/Splash.unity";
+
+        [UnityEditor.Callbacks.PostProcessBuild(1000)]
+        public static void EmbedLaunchArt(BuildTarget target,string folder)
+        {
+            if(target!=BuildTarget.WebGL || PlayerSettings.WebGL.template!="PROJECT:Wharf") return;
+            string path=Path.Combine(folder,"index.html");
+            var page=File.ReadAllText(path);
+            foreach(string name in new[]{"Sky","CloudBar","Wordmark","SignalBanner","Skyship"})
+            {
+                var bytes=File.ReadAllBytes($"ArtSource/Launch/{name}.webp");
+                page=page.Replace("__PREVIEW_"+name+"__",Convert.ToBase64String(bytes));
+            }
+            if(page.Contains("__PREVIEW_")) throw new BuildFailedException("Loading illustration missing");
+            File.WriteAllText(path,page,new System.Text.UTF8Encoding(false));
+        }
 
         [MenuItem("Ferry Pop/Check all levels")]
         public static void Check()
@@ -18,6 +34,12 @@ namespace FerryPop.Editor
             foreach (var level in Catalog.Load())
             {
                 var puzzle = new Puzzle(level);
+                if(level.id==1 || level.id==2)
+                {
+                    var route=FirstVoyage.Route(level,puzzle);
+                    Debug.Log(route==null ? $"[Guide] {level.id} skipped for this layout" :
+                        $"[Guide] PASS {level.id} has a solution after {string.Join(",",route)}");
+                }
                 var solution = Solver.Solve(puzzle, 300000);
                 if (solution.Moves == null)
                     throw new InvalidDataException($"Level {level.id}: " +
@@ -54,10 +76,15 @@ namespace FerryPop.Editor
             settings.Dispose();
             if (!File.Exists(Scene)) throw new BuildFailedException("Missing playable scene " + Scene);
             PrefabChecks.Run();
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
+            if(!File.Exists(Splash)) throw new BuildFailedException("Missing splash scene");
+            foreach(var name in new[]{"SkyshipHull","SkyshipFan","Wordmark","GuideHand","CloudBar"})
+                if(!Resources.Load<Texture2D>("Art/Harbor/"+name))
+                    throw new BuildFailedException("Missing launch art "+name);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Splash,true),
+                new EditorBuildSettingsScene(Scene, true) };
             PlayerSettings.productName = "Ferry Pop";
             PlayerSettings.companyName = "Sunny Wharf";
-            PlayerSettings.bundleVersion = "6.2.0";
+            PlayerSettings.bundleVersion = "7.0.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.WebGL, "com.sunnywharf.ferrypop");
             PlayerSettings.defaultWebScreenWidth = 900;
             PlayerSettings.defaultWebScreenHeight = 1600;
