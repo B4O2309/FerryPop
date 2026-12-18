@@ -83,6 +83,7 @@ namespace FerryPop.Editor
             else
             {
                 draft.border ??= new MapBorder();
+                draft.boosters ??= new BoosterLimits();
                 MarkDirty();
             }
         }

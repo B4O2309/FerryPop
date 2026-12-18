@@ -6,12 +6,13 @@ namespace FerryPop
 {
     public static class Catalog
     {
-        // Populate an initialized instance so a legacy file keeps the seven-berth
-        // default. An explicit zero still reaches validation as an invalid value.
+        // Populate an initialized instance so older files inherit missing settings.
+        // An explicit zero is meaningful for boosters and must survive loading.
         public static LevelData FromJson(string json)
         {
             var level = new LevelData();
             JsonUtility.FromJsonOverwrite(json, level);
+            level.boosters ??= new BoosterLimits();
             return level;
         }
 

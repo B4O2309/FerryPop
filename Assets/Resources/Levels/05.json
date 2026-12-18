@@ -3,6 +3,12 @@
   "title": "Eo Song Đảo",
   "tip": "Giữ chỗ cuối để ghép bộ ba.",
   "trayCapacity": 7,
+  "boosters": {
+    "undo": 3,
+    "shuffle": 1,
+    "reserve": 2,
+    "magnet": 1
+  },
   "border": {
     "thickness": 6,
     "left": 2,

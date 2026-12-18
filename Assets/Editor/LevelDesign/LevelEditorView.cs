@@ -117,7 +117,9 @@ namespace FerryPop.Editor
             bool narrow = content < 722;
             float side = narrow ? content : Mathf.Clamp(content * .42f, 330, 440);
             float left = narrow ? content : content - side - 10;
-            float metadata = narrow ? 105 : 63;
+            float detailsHeight = narrow ? 105 : 63;
+            float boostersHeight = narrow ? 86 : 63;
+            float metadata = detailsHeight + 9 + boostersHeight;
             const float paletteHeight = 344;
             const float solverOffset = paletteHeight + 9;
             const float minimumHeight = solverOffset + 260;
@@ -132,7 +134,8 @@ namespace FerryPop.Editor
                 Header(content);
                 scroll = GUI.BeginScrollView(new Rect(0, 157, position.width, position.height - 157), scroll,
                     new Rect(0, 0, full, total));
-                Metadata(new Rect(12, 0, content, metadata), narrow);
+                Metadata(new Rect(12, 0, content, detailsHeight), narrow);
+                BoosterPanel(new Rect(12, detailsHeight + 9, content, boostersHeight), narrow);
                 var previewSize = Board(new Rect(12, mainTop, left, boardHeight), side);
                 float right = narrow ? 12 : 22 + left;
                 PalettePanel(new Rect(right, rightTop, side, paletteHeight));
@@ -205,6 +208,41 @@ namespace FerryPop.Editor
             draft.title = title;
             draft.tip = tip;
             Changed(true);
+        }
+
+        private void BoosterPanel(Rect r, bool narrow)
+        {
+            Fill(r, Panel);
+            float x = r.x + 12, w = r.width - 24;
+            Text(new Rect(x, r.y + (narrow ? 5 : 10), 164, 20), "Lượt booster mỗi lần chơi", Mint, bold);
+            Text(new Rect(narrow ? x+w-158 : x, r.y + (narrow ? 5 : 32), 158, 20),
+                $"0 để tắt   ·   Tối đa {BoosterLimits.MaxUses} lượt", Muted, label, 11);
+
+            float left = narrow ? x : x + 176;
+            float top = r.y + (narrow ? 29 : 6);
+            float step = (x + w - left + 8) / 4;
+            void Counter(string name, int index, ref int uses)
+            {
+                float start = left + index * step, width = step - 8;
+                bool invalid = uses < 0 || uses > BoosterLimits.MaxUses;
+                Text(new Rect(start, top, width, 19), name, invalid ? Coral : uses == 0 ? Muted : Ink, center, 11);
+                float y = top + 21;
+                float button = Mathf.Min(25, width * .25f);
+                bool less = Press(new Rect(start, y, button, 24), "−", uses > 0);
+                int next = EditorGUI.IntField(new Rect(start+button+3, y+1, width-2*button-6, 22), uses);
+                bool more = Press(new Rect(start+width-button, y, button, 24), "+", uses < BoosterLimits.MaxUses);
+                if (less || more)
+                    next = Mathf.Clamp(uses + (more ? 1 : -1), 0, BoosterLimits.MaxUses);
+                if (next == uses) return;
+                // A typed number is one edit. Each click on a stepper stands alone.
+                Remember(less || more ? -1 : 8 + index);
+                uses = next;
+                Changed(!less && !more);
+            }
+            Counter("Hoàn tác", 0, ref draft.boosters.undo);
+            Counter("Tráo xe", 1, ref draft.boosters.shuffle);
+            Counter("Dự bị", 2, ref draft.boosters.reserve);
+            Counter("Nam châm", 3, ref draft.boosters.magnet);
         }
 
         private void PalettePanel(Rect r)
