@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using static FerryPop.HarborStyle;
 using static FerryPop.Ui;
 
 namespace FerryPop
@@ -22,7 +23,6 @@ namespace FerryPop
         readonly List<Prize> prizes=new List<Prize>(4);
         bool revealing, collecting;
         RectTransform prizePanel;
-        const float CardY=743, PanelY=-51;
 
         void LogStock(string context) => Debug.Log($"[Ferry Pop] {context} • stock {stock.undo}/{stock.shuffle}/{stock.reserve}/{stock.magnet}");
 
@@ -41,40 +41,32 @@ namespace FerryPop
             return image;
         }
 
-        Text PrizeText(Transform parent,string label,float x,float y,float w,int size,Color color)
-        {
-            var text=Group(parent,"Caption",x,y,w,size*1.55f).gameObject.AddComponent<Text>();
-            text.font=heading.font;
-            text.fontSize=size;
-            text.resizeTextForBestFit=true;
-            text.resizeTextMinSize=16;
-            text.resizeTextMaxSize=size;
-            text.alignment=TextAnchor.MiddleCenter;
-            text.alignByGeometry=true;
-            text.raycastTarget=false;
-            text.color=color;
-            text.text=label;
-            return text;
-        }
-
         void PreparePrize(BoosterReward reward,bool trophy,bool assistance)
         {
             var card=results.card;
-            Pos(card,450,CardY);
-            card.sizeDelta=new Vector2(750,950);
-            card.GetComponent<RawImage>().texture=Resources.Load<Texture2D>("Art/Harbor/Card950");
-            // Keep both side stars clear of the longest headline during their bounce.
-            foreach (var star in results.stars)
-                star.anchoredPosition+=Vector2.up*201;
-            Pos(results.headline.rectTransform,0,-377);
-            Pos(results.detail.rectTransform,0,-262);
-            Pos(results.primary,0,194);
-            Pos(results.restart,0,329);
-            prizePanel=Art(card,"PrizePanel",0,PanelY,632,316).rectTransform;
-            var glow=Art(prizePanel,"PrizeGlow",0,-2,316,316);
-            glow.color=new Color(1,.95f,.65f,.36f);
-            string title=assistance?"Quà tiếp sức":reward!=null?"Quà vượt màn":"Cúp Cảng Mây";
-            PrizeText(prizePanel,title,0,-111,552,38,Hex("ffdf66"));
+            foreach (var star in results.stars) star.gameObject.SetActive(false);
+            results.primary.gameObject.SetActive(!assistance);
+            results.restart.gameObject.SetActive(!assistance);
+            float top=assistance ? -344 : -424;
+            Sheet(card,assistance ? 764 : 730,-2*top);
+            string title=assistance ? "Quà tiếp sức" : trophy ? results.headline.text : "Qua bến!";
+            string detail=assistance ? $"Thêm trợ giúp sau {campaign.Losses} lần kẹt bến" :
+                trophy ? results.detail.text : $"Đã ghép {total/3} bộ ba";
+            ResultHeader(top,true,title,detail);
+            if (assistance)
+                Label(card,"Delivery","Đang chuyển quà vào kho…",heading.font,0,275,ContentWidth,52,31,TicketMuted);
+            else
+            {
+                string action=reward==null ? results.primaryText.text :
+                    current+1<levels.Length ? "Nhận quà và đi tiếp" : "Nhận quà và chọn bến";
+                ActionButton(results.primary,action,0,207,ContentWidth,true);
+                ActionButton(results.restart,"Chơi lại",0,330,ContentWidth,false);
+            }
+            prizePanel=Panel(card,"Prize",0,top+405,ContentWidth,298,28,TicketSky).rectTransform;
+            var glow=Art(prizePanel,"PrizeGlow",0,0,278,278);
+            glow.color=new Color(1,.94f,.64f,.44f);
+            string caption=assistance ? "Cảng Mây gửi bạn" : trophy ? "Cúp Cảng Mây" : "Quà vượt màn";
+            Label(prizePanel,"Heading",caption,heading.font,0,-103,540,49,30,TicketTeal);
             var box=Group(prizePanel,"Surprise",0,12);
             Art(box,"GiftBase",0,0,205,205);
             var lid=Art(box,"GiftLid",0,0,205,205);
@@ -87,15 +79,17 @@ namespace FerryPop
                 if (reward.reserve>0) count++;
                 if (reward.magnet>0) count++;
             }
-            float pitch=Mathf.Min(205,596f/count);
-            float width=Mathf.Min(185,pitch*.96f);
+            // Distribute the actual award list. The final stage can have four
+            // booster types in addition to its cup.
+            float pitch=Mathf.Min(208,(ContentWidth-24)/count);
+            float width=Mathf.Min(173,pitch*.85f);
             int index=0;
             float Column() => (index++-(count-1)*.5f)*pitch;
             RectTransform cup=null;
             if (trophy)
             {
-                float size=count==1 ? 219 : width;
-                cup=Art(prizePanel,"Trophy",Column(),count==1?30:5,size,size).rectTransform;
+                float size=count==1 ? 202 : width;
+                cup=Art(prizePanel,"Trophy",Column(),count==1?28:4,size,size).rectTransform;
                 Scale(cup,0);
             }
             if (reward!=null)
@@ -106,10 +100,11 @@ namespace FerryPop
                     float x=Column();
                     var token=Group(prizePanel,kind+" Prize",x,5,width,width);
                     Art(token,kind.ToString(),0,0,width,width*.856f);
-                    float diameter=Mathf.Clamp(width*.48f,65,81);
-                    var badge=Art(token,"BoosterCount",width*.33f,width*.25f,diameter,diameter);
-                    PrizeText(badge.transform,"+"+amount,0,-1,diameter*.73f,amount<10?33:25,Color.white);
-                    var label=PrizeText(prizePanel,name,x,105,pitch-4,28,Color.white);
+                    float diameter=Mathf.Clamp(width*.43f,53,67);
+                    var badge=Panel(token,"Quantity",width*.30f,width*.24f,diameter,diameter,diameter*.5f,TicketInk);
+                    Label(badge.transform,"Quantity","+"+amount,heading.font,0,0,diameter*.86f,
+                        diameter*.72f,amount<10?31:25,"FFFFFF");
+                    var label=Label(prizePanel,"Booster",name,heading.font,x,104,pitch-8,49,29,TicketInk);
                     label.enabled=false;
                     Scale(token,0);
                     prizes.Add(new Prize{icon=token,button=button,counter=counter,
@@ -132,7 +127,7 @@ namespace FerryPop
 
         IEnumerator OpenBox(RectTransform box,RawImage lid,RawImage glow,RectTransform cup)
         {
-            var center=new Vector2(450,CardY+PanelY);
+            var center=CanvasPoint(prizePanel);
             for (float t=0;t<.82f;t+=Time.deltaTime)
             {
                 float shake=Mathf.Clamp01((t-.29f)*2);
@@ -289,13 +284,7 @@ namespace FerryPop
             collecting=true;
             CreateResult(true);
             hud.spray.SetAsLastSibling();
-            foreach (var star in results.stars) star.gameObject.SetActive(false);
-            results.headline.text="Cảng Mây gửi bạn";
-            results.detail.text=$"Thêm trợ giúp sau {campaign.Losses} lần kẹt bến";
-            results.primary.gameObject.SetActive(false);
-            results.restart.gameObject.SetActive(false);
             PreparePrize(reward,false,true);
-            PrizeText(results.card,"Đang chuyển quà vào kho…",0,240,620,34,Hex("344a91"));
             yield return new WaitForSeconds(1.94f);
             yield return FlyPrizes();
             Destroy(modal.gameObject);

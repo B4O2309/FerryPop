@@ -65,6 +65,7 @@ namespace FerryPop
             fx=new Spray(hud);
             LoadStock();
             CreateCounters();
+            BuildHud();
             Load(0);
         }
 
@@ -113,7 +114,7 @@ namespace FerryPop
             if (world) Destroy(world.gameObject);
             world=Group(surface,"Level "+Level.id);
             yard=new Yard(hud,puzzle,world,fx,sound,deckRim);
-            heading.text=testing?$"Thử {Level.id}":$"Màn {Level.id}";
+            SetHudDestination();
             messageUntil=streak=0;
             popup.enabled=false;
             Scale(actionUndo,1); Scale(actionHint,1); Scale(actionRestart,1);
@@ -124,7 +125,7 @@ namespace FerryPop
         void UpdateProgress(int cleared)
         {
             displayed=cleared;
-            count.text=$"{cleared} / {total}";
+            count.text=$"{cleared} / {total} xe";
             float width=progressWidth*cleared/total;
             progress.enabled=width>0;
             progress.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width);
@@ -134,12 +135,12 @@ namespace FerryPop
             bool warning=puzzle.Tray.Length==puzzle.Capacity-1;
             notePanel.color=Color.white;
             note.color=warning?Gold:Color.white;
-            notePanel.gameObject.SetActive(warning || puzzle.ReserveCount>0 || puzzle.Turns==0 || current==0 && puzzle.Turns<3);
+            notePanel.gameObject.SetActive(true);
             note.text=warning?"Còn 1 chỗ! Hãy ghép ba hoặc dùng trợ giúp.":
                 puzzle.ReserveCount>0?"Chạm xe ở hàng dưới để lên phà.":
                 puzzle.Turns==0 && !string.IsNullOrEmpty(Level.tip)?Level.tip:
                 puzzle.Turns<3 && current==0?"Ghép 3 xe cùng màu để giải phóng chỗ.":
-                $"Trên phà có {puzzle.Tray.Length} / {puzzle.Capacity} xe. Ghép 3 xe cùng màu.";
+                $"Còn {puzzle.Capacity-puzzle.Tray.Length} chỗ trên phà";
         }
         void Message(string text, bool warn=false)
         {
@@ -244,6 +245,7 @@ namespace FerryPop
             {
                 sound.Toggle();
                 speaker.texture=sound.Enabled?hud.audible:hud.muted;
+                SetSpeakerIcon();
                 return;
             }
             if (Hit(p,actionRestart)) { sound.Play("click"); Load(current); StartCoroutine(Bounce(actionRestart)); return; }
@@ -393,7 +395,6 @@ namespace FerryPop
         // Dialog actions are routed separately so touches never pass through to a car.
         void Close()
         {
-            if (mode==ScreenMode.Lost) SetToolbar(true);
             if (modal) Destroy(modal.gameObject);
             modal=null;
             mode=ScreenMode.Play;
@@ -405,21 +406,7 @@ namespace FerryPop
             mode=ScreenMode.Select;
             picker=Instantiate(hud.picker,hud.origin,false);
             modal=(RectTransform)picker.transform;
-            int start=page*picker.PageSize;
-            for (int j=0;j<picker.PageSize;j++)
-            {
-                int i=start+j;
-                picker.destinations[j].gameObject.SetActive(i<levels.Length);
-                if (i>=levels.Length) continue;
-                var level=levels[i];
-                picker.destinations[j].texture=i==current?picker.selected:picker.regular;
-                picker.titles[j].text=$"{level.id:00}   ·   {level.title}";
-                picker.stars[j].enabled=campaign.Cleared(WinKey(level));
-            }
-            picker.previous.gameObject.SetActive(page>0);
-            picker.next.gameObject.SetActive(start+picker.PageSize<levels.Length);
-            picker.footer.enabled=levels.Length<=picker.PageSize;
-            picker.footer.text="Booster dùng chung cho mọi màn";
+            LayoutPicker();
             StartCoroutine(Bounce(picker.card));
         }
 
@@ -445,8 +432,6 @@ namespace FerryPop
             yard.Depart();
             for (int i=0;i<results.stars.Length;i++)
                 StartCoroutine(Reward(results.stars[i],i));
-            results.headline.text=last?"Hoàn thành!":"Cất cánh!";
-            results.detail.text=$"{Level.title}  ·  Đã ghép {total/3} bộ xe";
             results.primaryText.text=last?"Chọn bến":"Màn tiếp theo";
             int cleared=0, triples=0;
             foreach (var level in levels)
@@ -467,6 +452,7 @@ namespace FerryPop
                 if (reward!=null) results.primaryText.text="Nhận & tiếp tục";
                 PreparePrize(reward,finale,false);
             }
+            else LayoutVictory();
         }
 
         void CreateResult(bool won)
