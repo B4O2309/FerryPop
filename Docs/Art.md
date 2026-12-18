@@ -1,4 +1,4 @@
-# Mỹ thuật · Cảng Mây 5.7
+# Mỹ thuật · Cảng Mây 5.8
 
 [Cả năm màn](Campaign.png) · [Bến Nắng](SunPier.png) · [Cầu Gió](WindBridge.png) · [Vịnh San Hô](CloudPort.png) · [Đảo Vẹt](Tower.png) · [Eo Song Đảo](Boarding.png)
 
@@ -10,6 +10,7 @@ Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống
 - Cả năm màn dùng chung nền **Sky** và thân phà **Airship**. Ở Bến Nắng, viền ôm các góc để ba xe đỏ nổi bật trước cửa giữa. Cầu Gió có hai cửa tách rời, Vịnh San Hô có một cửa rộng lệch trái. Đảo Vẹt mở ba cửa xen kẽ, Eo Song Đảo thu còn một cửa. Hàng đinh tán và hai dải đỏ chạy liền từ mép phà đến mặt boong. Bản [Vườn Mây cũ](../ArtSource/CloudPort52/Garden.png) lưu ngoài thư mục Assets.
 - `Dock.prefab` xác định vùng đặt xe, vật cản và lối ra. [DeckPath](../Assets/Runtime/DeckPath.cs) bo góc theo đường đi hợp lệ. [Yard](../Assets/Runtime/Yard.cs) xoay xe theo tiếp tuyến trong [khúc cua quanh thanh chắn](Corner.png). Khi chạm xe bị chặn, [các số trên xe](Blockers.png) chỉ thứ tự dọn đường. Giữ xe đã có đường để xem [vệt mây qua đầu trái của thanh chắn](OrangeTurn.png).
 - **[Fleet](../Assets/Resources/Art/Harbor/Fleet.png)** chứa sáu xe trên hai hàng. Từ bản 5.1, đầu xe và hai đèn pha nằm ở mép trên. Đuôi xe có hai đèn đỏ và biển số. Vệt mây chuyển động phát ra phía sau đuôi xe. `Car.prefab` lưu sáu vùng UV theo thứ tự `R B Y G P O`. Game và trình vẽ màn dùng chung thứ tự này. Các biểu tượng nổi màu trắng trên nóc giúp nhận biết nhóm xe khi khó phân biệt màu sơn.
+- **ReserveBay** dùng viền xanh ngọc và dấu mũi tên hướng lên. Mỗi chỗ nằm thẳng bên dưới ô chính. Hàng này mờ đi khi xe từ bãi đi qua. Các nút Hoàn tác, Tráo xe, Dự bị và Nam châm dùng bốn màu riêng. Hai nút Gợi ý và Chơi lại nằm cạnh dòng chỉ dẫn.
 - **Balloon** là khinh khí cầu xuất hiện hai bên bảng thắng. Các tia sáng, sao và dải giấy đi theo nhịp âm thanh. [Chạm mây](Audio.md) mô tả ba mốc âm khi ghép xe.
 
 ## Viền theo hình dạng lưới

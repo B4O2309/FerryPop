@@ -1,4 +1,4 @@
-# Thiết kế màn bằng Level Editor · Ferry Pop 5.7
+# Thiết kế màn bằng Level Editor · Ferry Pop 5.8
 
 **[Vẽ viền bản đồ](#vẽ-viền-bản-đồ)** · [Cấu hình viền trong JSON](Levels.md#cấu-hình-viền-trong-json) · [Vẽ vật cản](#chia-lối-trên-boong-bằng-vật-cản)
 
@@ -46,7 +46,7 @@ Hãy chừa ít nhất một ô ở hàng trên cùng cho xe ra. Nếu vật c�
 
 ## Chọn số chỗ và bố cục
 
-Trong mục **Số chỗ trên phà** cạnh tên bến, chọn từ **3 đến 7**. Các ô trong bảng **Bộ giải** cập nhật ngay. Đổi số chỗ sẽ dừng phát lại và bỏ kết quả kiểm tra cũ. Nhấn **Kiểm tra** để tìm lời giải với sức chứa mới. Có thể hoàn tác hoặc làm lại từng lần đổi.
+Trong mục **Số chỗ trên phà** cạnh tên bến, chọn từ **3 đến 7**. Số ô [Dự bị](Boosters.md) tự thay đổi theo số chỗ này. Màn vẫn cần có lời giải khi không dùng booster. Nếu bạn đặt xe ngay ở hàng đầu, bản chơi tự chừa khoảng trống trên lưới cho hàng dự bị. Khoảng này vẫn giữ nguyên sau khi di chuyển hoặc hoàn tác. Các ô trong bảng **Bộ giải** cập nhật ngay. Đổi số chỗ sẽ dừng phát lại và bỏ kết quả kiểm tra cũ. Nhấn **Kiểm tra** để tìm lời giải với sức chứa mới. Có thể hoàn tác hoặc làm lại từng lần đổi.
 
 Màn mới mặc định có 7 chỗ. **Nhân bản** giữ sức chứa của màn gốc. **Lưu JSON** ghi số chỗ vào `trayCapacity`. Khi mở tệp cũ thiếu trường này, công cụ dùng 7 chỗ. Nếu tệp ghi số ngoài khoảng cho phép, hãy chọn lại một giá trị hợp lệ trước khi lưu.
 

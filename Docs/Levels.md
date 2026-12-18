@@ -1,4 +1,6 @@
-# Thiết kế và kiểm tra màn · Ferry Pop 5.7
+# Thiết kế và kiểm tra màn · Ferry Pop 5.8
+
+Các số liệu dưới đây đo độ khó khi chơi từ đầu, không dùng [booster](Boosters.md). Khi thử trong game, Dự bị và Nam châm có thể mở thêm cơ hội cứu lượt.
 
 **[Cấu hình viền trong JSON](#cấu-hình-viền-trong-json)** · [Vẽ trực tiếp trong Unity](LevelEditor.md#vẽ-viền-bản-đồ) · [Đo độ khó](#đo-độ-khó)
 
@@ -138,7 +140,7 @@ Xe cam đầu tiên mở hai nhánh. Thử cùng một khởi đầu `10, 9, 8` 
 | --- | --- |
 | `15, 22, 23, 11` | Xe lam lấp chỗ cuối mà chưa ghép được bộ. Phà đầy, người chơi thua và có thể hoàn tác. |
 | `15, 22, 23, 24` | [Xe cam thứ ba](OrangeTurn.png) đi qua các ô `24, 23, 22, 15, 8, 9, 10, 3` để ghép bộ. Phà còn 4 xe, có đường thắng trong 32 lượt tiếp theo. |
-| `7, 14, 11, 12` | Xe vàng thứ ba cũng giải phóng 3 chỗ. Ván vẫn tiếp diễn nhưng bộ giải xác nhận từ đây không thể thắng nếu không hoàn tác. |
+| `7, 14, 11, 12` | Xe vàng thứ ba cũng giải phóng 3 chỗ. Ván vẫn tiếp diễn nhưng bộ giải xác nhận từ đây không thể thắng nếu chỉ đưa xe lên phà. |
 
 Hai lần ghép đều giải phóng cùng số chỗ. Khác biệt nằm ở những xe được mở đường cho lượt sau. Đó là lý do cần tính xa hơn bộ ba gần nhất.
 
@@ -148,5 +150,5 @@ Hai lần ghép đều giải phóng cùng số chỗ. Khác biệt nằm ở nh
 
 - [Puzzle](../Assets/Core/Puzzle.cs) tìm đường theo chiều rộng từ các cửa ở mép trên, bỏ qua ô viền `X` và vật cản `#`. Khi gặp xe, thuật toán đánh dấu xe đó rồi dừng nhánh. Dãy ô nối ngược về mép trên cũng chính là đường cho hoạt ảnh.
 - [Solver](../Assets/Core/Solver.cs) thử theo chiều sâu, ưu tiên màu có sẵn hai xe chờ. Khi gặp ngõ cụt, thuật toán hoàn tác và thử lựa chọn khác. Bản sao bàn chơi bảo đảm gợi ý không thay đổi ván hiện tại.
-- Tối đa 49 ô vừa trong một số 64 bit. Mỗi bit đánh dấu còn xe hay không. Cùng bố cục ban đầu và cùng tập xe còn lại thì số xe mỗi màu trên phà bằng phần dư khi chia số xe đã lấy của màu đó cho 3. Thứ tự trên phà không ảnh hưởng đến các lượt hợp lệ. Nhờ vậy việc bỏ qua trạng thái đã thăm không làm mất lời giải.
+- Tối đa 49 ô vừa trong một số 64 bit. Mỗi bit đánh dấu còn xe hay không. Bộ giải lưu cặp gồm tập xe còn trên bãi và dãy ô dự bị. Với mỗi màu, lấy số xe ban đầu trừ số còn trên bãi và số ở hàng dưới rồi chia lấy dư cho 3 sẽ biết số đang đợi trên phà. Bộ giải chỉ dùng thao tác đưa xe lên phà. Thứ tự xe trên phà không ảnh hưởng các nước đó.
 - [Bộ kiểm thử](../Tools/Check/RuleTests.cs) phát lại đường giải, kiểm tra từng ô đi qua, các sức chứa từ 3 đến 7, trường hợp ghép vào chỗ cuối, hoàn tác lúc thắng hoặc thua, đường bị chặn và giới hạn tìm kiếm.

@@ -1,8 +1,8 @@
 # Ferry Pop! · Cảng Mây
 
-**Unity 6000.3.12f1 · WebGL · 5 màn · 114 xe** · [Video 1 phút](Docs/Demo.mp4) · [Nhật ký AI](Docs/AI-log.md) · [Thiết kế màn](Docs/LevelEditor.md) · [Kiểm thử](Docs/QA.md)
+**Unity 6000.3.12f1 · WebGL 5.8 · 5 màn · 114 xe** · [Video 1 phút](Docs/Demo.mp4) · [4 booster](Docs/Boosters.md) · [Nhật ký AI](Docs/AI-log.md) · [Thiết kế màn](Docs/LevelEditor.md) · [Kiểm thử](Docs/QA.md)
 
-Mở `FerryPop.html` trong gói chơi bằng Chrome hoặc Edge. [Hướng dẫn tự build](Docs/Build.md). Trong Unity, mở [Harbor.unity](Assets/Scenes/Harbor.unity) và nhấn **Play**. Chạm xe để lên phà. Giữ để xem đường, kéo ra ngoài để hủy. Ba xe cùng màu tự rời phà. Dọn sạch bãi để thắng. Nếu phà vẫn đầy sau khi xét bộ ba, bạn thua.
+Mở `FerryPop.html` trong gói chơi bằng Chrome hoặc Edge. [Hướng dẫn tự build](Docs/Build.md). Trong Unity, mở [Harbor.unity](Assets/Scenes/Harbor.unity) và nhấn **Play**. Chạm xe để lên phà. Giữ để xem đường, kéo ra ngoài để hủy. Ba xe cùng màu tự rời phà. Dọn sạch bãi, phà và dự bị để thắng. Nếu phà vẫn đầy sau khi xét bộ ba, bạn có thể cứu lượt hoặc chơi lại.
 
 ![Năm bến từ cửa giữa đến ngã ba chữ T](Docs/Campaign.png)
 
@@ -12,13 +12,15 @@ Mở `FerryPop.html` trong gói chơi bằng Chrome hoặc Edge. [Hướng dẫn
 
 ### 2. Mình đã làm được gì, còn thiếu gì?
 
-Có thắng, thua, chơi lại, hoàn tác, gợi ý và chọn màn. Viền phà và đệm chắn chia lối ra. Mọi cửa đều dẫn vào hàng đỗ chung. Xe giữ nguyên kích thước khi lên phà. Chạm xe bị chặn để xem [thứ tự mở lối](Docs/Blockers.png).
+Có thắng, thua, chơi lại, gợi ý và chọn màn. Viền phà và đệm chắn chia lối ra. Mọi cửa đều dẫn vào hàng đỗ chung. Xe giữ nguyên kích thước khi lên phà. Chạm xe bị chặn để xem [thứ tự mở lối](Docs/Blockers.png).
+
+Bốn nút dưới cùng cho phép **Hoàn tác**, **Tráo xe** khi có lời giải, chuyển xe xuống **Dự bị** và dùng **Nam châm** ghép đủ ba xe theo màu ở chỗ cuối đang có xe trên phà. [Cách chơi và tình huống minh họa](Docs/Boosters.md).
 
 Mỗi màn là [một tệp JSON](Assets/Resources/Levels). Trong **Ferry Pop → Level Editor**, có thể vẽ màn 6, kiểm tra lời giải, chơi thử rồi lưu mà không cần sửa mã. Mình mới kiểm tra bằng trình duyệt trên máy tính và cảm ứng mô phỏng. Chưa đo hiệu năng trên điện thoại thật hoặc thử với người chơi mới.
 
 ### 3. Màn 5 khó hơn màn 1 ở đâu?
 
-Màn 1 mở sẵn ba xe đỏ. Mình tăng dần số màu, đặt vật cản để xe phải đi vòng và điều chỉnh số chỗ. Ở màn 5, chỉ một xe đi được lúc đầu. Phải dùng đến chỗ thứ bảy mới ghép được bộ đầu tiên. Trong [tình huống này](Docs/Boarding.png), xe lam đi được nhưng sẽ làm đầy phà. Xe cam đi vòng xa hơn lại ghép được bộ ba và mở đường thắng. Trong 502 cách chọn bảy xe đầu, chỉ 10 cách còn đường thắng mà không cần hoàn tác.
+Khi chơi không dùng booster, màn 1 mở sẵn ba xe đỏ. Mình tăng dần số màu, đặt vật cản để xe phải đi vòng và điều chỉnh số chỗ. Ở màn 5, chỉ một xe đi được lúc đầu. Phải dùng đến chỗ thứ bảy mới ghép được bộ đầu tiên. Trong [tình huống này](Docs/Boarding.png), xe lam đi được nhưng sẽ làm đầy phà. Xe cam đi vòng xa hơn lại ghép được bộ ba và mở đường thắng. Trong 502 cách chọn bảy xe đầu, chỉ 10 cách còn đường thắng mà không cần hoàn tác.
 
 | Màn | 1 | 2 | 3 | 4 | 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -33,5 +35,5 @@ Mình sẽ đưa điện thoại cho 5 người chưa biết luật, không hư�
 ### Nguồn tài nguyên
 
 - **Nhạc nền** · *Chạm mây* là nhạc gốc của dự án, viết bằng [Python và NumPy](Tools/Sound/render.py). Khi ghép liên tiếp, tiếng ghép tăng 0, 2, 4 rồi 7 bán âm. Nhạc nền giữ nguyên tốc độ và cao độ.
-- **Hiệu ứng âm thanh** · 15 mẫu của **Kenney** theo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) từ [Interface Sounds](https://kenney.nl/assets/interface-sounds), [UI Audio](https://kenney.nl/assets/ui-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) và [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds). Mẫu đã được cắt, lọc, đổi cao độ và phối cùng âm tổng hợp cho 10 hiệu ứng. Xem [từng mẫu và hiệu ứng sử dụng](Docs/Audio.md) cùng [tệp nguồn và giấy phép](Tools/Sound/Kenney).
+- **Hiệu ứng âm thanh** · 15 mẫu của **Kenney** theo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) từ [Interface Sounds](https://kenney.nl/assets/interface-sounds), [UI Audio](https://kenney.nl/assets/ui-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) và [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds). Mẫu đã được cắt, lọc, đổi cao độ và phối cùng âm tổng hợp cho 13 hiệu ứng. Xem [từng mẫu và hiệu ứng sử dụng](Docs/Audio.md) cùng [tệp nguồn và giấy phép](Tools/Sound/Kenney).
 - **Hình ảnh và chữ** · [Mỹ thuật](Docs/Art.md) từ ImageGen và mã dựng giao diện. [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) theo [SIL OFL 1.1](Docs/Nunito-OFL.txt).

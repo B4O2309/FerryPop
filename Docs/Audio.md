@@ -6,7 +6,7 @@
 
 **Chạm mây** là bản nhạc gốc dài 38,4 giây ở giọng Fa trưởng. Nhạc có 16 ô nhịp 4/4, tốc độ 100 phách/phút. Câu mở đầu nhảy từ la lên đô, rê, fa rồi đáp nhẹ xuống đô. Đoạn này xuất hiện lại ở ô nhịp 13 bằng tiếng hộp nhạc. Trong hai đoạn nghỉ ở ô nhịp 8 và 16, tiếng bass thưa dần để lộ ba nốt dẫn vào câu tiếp theo.
 
-Bản nhạc được viết và tổng hợp trong [render.py](../Tools/Sound/render.py) bằng Python và NumPy. Marimba, hộp nhạc và dây gảy đan xen trên nền đàn phím và bass. Bản 5.7 giữ nguyên [music.wav](../Assets/Resources/Audio/music.wav) của bản 5.6. Không dùng mẫu Kenney trong nhạc nền.
+Bản nhạc được viết và tổng hợp trong [render.py](../Tools/Sound/render.py) bằng Python và NumPy. Marimba, hộp nhạc và dây gảy đan xen trên nền đàn phím và bass. Bản 5.8 giữ nguyên [music.wav](../Assets/Resources/Audio/music.wav) của bản 5.6. Không dùng mẫu Kenney trong nhạc nền.
 
 Khi ghép ba xe, câu chính là **Đô 5 → Fa 5 → Đô 6**. Hộp nhạc đáp bằng **Fa 5 → Đô 6 → Fa 6 → Đô 7**. Nếu hai lần ghép cách nhau dưới 3,2 giây, [HarborGame](../Assets/Runtime/HarborGame.cs) tăng bậc của chuỗi. Từ lần thứ tư, cao độ giữ ở bậc cuối. Khi ngắt chuỗi, tiếng ghép trở về bậc đầu.
 
@@ -46,16 +46,19 @@ Cả 15 mẫu dưới đây do **Kenney** phát hành theo [Creative Commons Zer
 | `undo` | Đảo tiếng kính và gió rồi khép bằng một tiếng bật gỗ. | `glass_001`, `thrusterFire_000`, `drop_002`, `impactWood_light_000` |
 | `hint` | Nốt fa, đô, fa khi bật gợi ý. | `glass_001`, `pluck_001` |
 | `click` | Nút giao diện phát tiếng khấc ngắn, cao và khô hơn khi chạm xe. | `click1`, `rollover5`, `impactWood_light_000` |
+| `stow` | Tiếng gió và giọt nước hạ từ đô xuống fa trong 320 mili giây khi xe xuống hàng dự bị. Tiếng đỗ đánh dấu lúc chiếc cuối chạm sàn. | `drop_002`, `thrusterFire_000` |
+| `shuffle` | Trong 640 mili giây, hai luồng gió đi chéo và tám nốt sáng theo các xe đổi chỗ. | `thrusterFire_000`, `glass_001`, `rollover5` |
+| `magnet` | Xung hút dồn nhịp trong 570 mili giây, nối vào `match` khi đủ ba xe. | `engineCircular_000`, `select_002`, `glass_001` |
 
 ## Dựng lại và kiểm tra
 
-[11 tệp WAV](../Assets/Resources/Audio) dùng PCM 16 bit, 32 kHz. Nhạc có hai kênh, hiệu ứng có một kênh. Python 3.12 và NumPy 2.3.5 được dùng cho bản này. Chạy từ thư mục gốc dự án.
+[14 tệp WAV](../Assets/Resources/Audio) dùng PCM 16 bit, 32 kHz. Nhạc có hai kênh, hiệu ứng có một kênh. Python 3.12 và NumPy 2.3.5 được dùng cho bản này. Chạy từ thư mục gốc dự án.
 
 ```sh
 # Kiểm tra tệp đang có, giấy phép, mã băm và mốc ghép xe
 python Tools/Sound/render.py --check
 
-# Chỉ phối lại 10 hiệu ứng rồi kiểm tra
+# Chỉ phối lại 13 hiệu ứng rồi kiểm tra
 python Tools/Sound/render.py
 
 # Chỉ dựng lại nhạc nền gốc khi cần

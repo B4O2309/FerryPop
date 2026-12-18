@@ -12,7 +12,8 @@ Mình chọn Car Match và Unity, chốt bối cảnh Cảng Mây sau khi xem c�
 | Bố cục | Codex | Dựng ảnh thử 5 cách kết hợp viền và vật cản. | Mình duyệt từng lối ra trước khi áp dụng. Đối chiếu số xe từng màu và số chỗ với bộ màn cũ. |
 | Độ khó | Codex, .NET | Chạy bộ giải ở 25 tổ hợp màn và số chỗ. | Tăng số xe chưa đủ để chứng minh màn khó hơn. Số chỗ ít nhất để thắng tăng từ 3 lên 7. |
 | Chỗ cuối | Codex, .NET | So các nhánh ở lượt 7 của màn 5. | Có nhánh ghép được ba xe vàng nhưng hết đường thắng. Kiểm tra đến cuối ván và lưu cả hai nhánh làm ca kiểm thử. |
-| Âm thanh | Codex, Unity | Phối 15 mẫu Kenney CC0 cho 10 hiệu ứng. | Mình muốn giữ nhạc và nốt ghép tăng dần. So mã băm nhạc gốc và đo cao độ từng bộ ba trên web. |
+| Âm thanh | Codex, Unity | Phối 15 mẫu Kenney CC0 cho 13 hiệu ứng. | Mình muốn giữ nhạc và nốt ghép tăng dần. So mã băm nhạc gốc và đo cao độ từng bộ ba trên web. |
+| Booster | Codex, Unity | Thêm hàng dự bị và kiểm tra từng lần tráo. | Mình yêu cầu Nam châm dùng màu cuối phà. Thử khi xe vừa chạm được xếp vào giữa và xe cần hút bị chắn. |
 | Bàn giao | Codex, Chrome | Phát lại lời giải, ghi hình và âm thanh game. | Kiểm tra thêm nhánh thua, hoàn tác và chơi lại. Tách số liệu mô phỏng khỏi nhận xét của người chơi thật. |
 
 [Kiểm thử](QA.md) · [Cách tái hiện hai nhánh ở màn 5](Levels.md) · [Nguồn và cách tạo tài nguyên](Art.md) · [Nguồn âm thanh](Audio.md)

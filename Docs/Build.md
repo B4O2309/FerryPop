@@ -1,4 +1,4 @@
-# Chạy, kiểm tra và đóng gói · Ferry Pop 5.7
+# Chạy, kiểm tra và đóng gói · Ferry Pop 5.8
 
 ## Chạy dự án
 
@@ -7,6 +7,8 @@
 3. Giữ một xe đỏ để xem đường đi qua cửa giữa. Thả trong cùng ô để đưa xe lên phà hoặc trượt ra ngoài để hủy. Chạm đủ ba xe đỏ để ghép bộ đầu. Với xe bị chặn, các số gợi ý thứ tự dọn đường mà chưa xét sức chứa. Dùng **Gợi ý** để tìm một nước vẫn có thể thắng. **Z** hoàn tác, **H** gợi ý, **R** chơi lại. Nút bốn ô mở danh sách màn. Nhấn **Esc** để trở về ván đang chơi.
 
 Mỗi ngôi sao trong danh sách ghi nhận một màn đã thắng trên thiết bị. [HarborGame.WinKey](../Assets/Runtime/HarborGame.cs) dùng ID, bố cục xe và vật cản, mặt nạ viền và số chỗ trên phà để nhận diện màn. Thay tên, câu hướng dẫn hay độ dày viền vẫn giữ sao. Khi đổi cửa hoặc sức chứa, người chơi cần thắng lại để nhận sao cho bố cục mới. Khi khởi động, trò chơi luôn mở màn đầu.
+
+Hàng dự bị dùng cùng số chỗ như phà. Chạm vào xe ở hàng dưới để đưa trở lại. Hai nút nhỏ hai bên lời nhắc là **Gợi ý** và **Chơi lại**.
 
 ## Kiểm tra trước khi xuất
 
@@ -36,6 +38,7 @@ Mở [địa chỉ cục bộ](http://127.0.0.1:8080/). Muốn mở trực tiế
 | [Core](../Assets/Core) | Luật và tìm đường bằng C# thuần. Bộ giải và trò chơi dùng chung quy tắc chuyển trạng thái. |
 | [Resources/Levels](../Assets/Resources/Levels) | Một JSON mỗi màn. Xem [mẫu màn 6](Levels.md). |
 | [Catalog](../Assets/Runtime/Catalog.cs) | Đọc tất cả màn, sắp xếp và kiểm tra mã trùng. |
+| [Điều khiển booster](../Assets/Runtime/HarborGameBoosters.cs) và [chuyển động](../Assets/Runtime/YardBoosters.cs) | Chờ xe đã chạm cập phà, thực hiện thao tác và phát hiệu ứng. [Quy tắc và kiểm thử](Boosters.md). |
 | [HarborGame](../Assets/Runtime/HarborGame.cs) | Nhận thao tác, quản lý trạng thái giao diện, xếp hàng các chuyển động. |
 | [Yard](../Assets/Runtime/Yard.cs) | Lấy đường ngắn nhất từ logic, di chuyển xe, chèn xe cạnh màu cùng loại và thu gọn hàng. |
 | [RoadGraphic](../Assets/Runtime/Views/RoadGraphic.cs) | Vẽ vệt mây khi giữ xe hoặc xin gợi ý. Vệt mây kết thúc trước hàng đỗ. |
@@ -71,7 +74,7 @@ Sau khi chỉnh prefab, chọn **Ferry Pop → Tests → Prefab links** để ph
 
 ## Dựng lại tài nguyên
 
-Các PNG, WAV và font đã có sẵn. Chỉ chạy các lệnh tương ứng khi muốn xuất lại tài nguyên từ mã. Công cụ tạo ảnh giao diện dùng Node.js 22+ và sharp 0.35.5. Phần âm thanh dùng Python 3 và NumPy. Lệnh mặc định chỉ phối lại 10 hiệu ứng từ [15 mẫu CC0 của Kenney](../Tools/Sound/Kenney/sources.json). Lệnh `python Tools/Sound/render.py --theme` dành riêng cho việc dựng lại nhạc nền. Để kiểm tra bản có sẵn, chỉ cần chạy lệnh cuối.
+Các PNG, WAV và font đã có sẵn. Chỉ chạy các lệnh tương ứng khi muốn xuất lại tài nguyên từ mã. Công cụ tạo ảnh giao diện dùng Node.js 22+ và sharp 0.35.5. Phần âm thanh dùng Python 3 và NumPy. Lệnh mặc định chỉ phối lại 13 hiệu ứng từ [15 mẫu CC0 của Kenney](../Tools/Sound/Kenney/sources.json). Lệnh `python Tools/Sound/render.py --theme` dành riêng cho việc dựng lại nhạc nền. Để kiểm tra bản có sẵn, chỉ cần chạy lệnh cuối.
 
 ```sh
 npm install --no-save --no-package-lock sharp@0.35.5
