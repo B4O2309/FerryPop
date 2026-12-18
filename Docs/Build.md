@@ -1,12 +1,12 @@
-# Chạy, kiểm tra và đóng gói · Ferry Pop 6.2
+# Chạy, kiểm tra và đóng gói · Ferry Pop 7.0
 
 ## Chạy dự án
 
 1. Dùng Unity Hub thêm thư mục chứa `Assets`, `Packages` và `ProjectSettings`. Phiên bản đã kiểm tra là Unity 6000.3.12f1, đi kèm Web Build Support.
-2. Mở `Assets/Scenes/Harbor.unity`. Trong Game View chọn 9:16 và nhấn **Play**. Scene chứa một bản thể của prefab GameplayHUD. HarborGame lấy các tham chiếu từ HUD và nạp màn đầu tiên khi vào Play.
+2. Mở `Assets/Scenes/Splash.unity`. Trong Game View chọn 9:16 và nhấn **Play**. Chọn **Chơi ngay** trên trang chủ. Mở thẳng `Harbor.unity` để thử trang chủ mà bỏ qua bước tải.
 3. Giữ một xe đỏ để xem đường đi qua cửa giữa. Thả trong cùng ô để đưa xe lên phà hoặc trượt ra ngoài để hủy. Chạm đủ ba xe đỏ để ghép bộ đầu. Với xe bị chặn, các số gợi ý thứ tự dọn đường mà chưa xét sức chứa. Dùng **Gợi ý** để tìm một nước vẫn có thể thắng. **Z** hoàn tác, **H** gợi ý, **R** chơi lại. Nút bốn ô mở danh sách màn. Nhấn **Esc** để trở về ván đang chơi.
 
-Mỗi ngôi sao trong danh sách ghi nhận một màn đã thắng trên thiết bị. [HarborGame.WinKey](../Assets/Runtime/HarborGame.cs) dùng ID, bố cục xe và vật cản, mặt nạ viền và số chỗ trên phà để nhận diện màn. Thay tên, câu hướng dẫn hay độ dày viền vẫn giữ sao. Khi đổi cửa hoặc sức chứa, người chơi cần thắng lại để nhận sao cho bố cục mới. Khi khởi động, trò chơi luôn mở màn đầu.
+Mỗi ngôi sao trong danh sách ghi nhận một màn đã thắng trên thiết bị. [HarborGame.WinKey](../Assets/Runtime/HarborGame.cs) dùng ID, bố cục xe và vật cản, mặt nạ viền và số chỗ trên phà để nhận diện màn. Thay tên, câu hướng dẫn hay độ dày viền vẫn giữ sao. Khi đổi cửa hoặc sức chứa, người chơi cần thắng lại để nhận sao cho bố cục mới.
 
 Hàng dự bị dùng cùng số chỗ như phà. Chạm vào xe ở hàng dưới để đưa trở lại. Hai nút nhỏ hai bên lời nhắc là **Gợi ý** và **Chơi lại**.
 
@@ -20,9 +20,18 @@ dotnet run --project Tools/Check -c Release -- --campaign --simulate
 
 Với một bản nháp riêng, truyền đường dẫn tệp thay hai tùy chọn trên. Trong Unity, chạy **Ferry Pop → Tests → Level Editor** để kiểm tra quá trình vẽ, lưu, nạp và phát lại. **Fleet** trong cùng menu kiểm tra kích thước xe thực tế, hướng xe, viền, đường cong và cách ghi nhận sao. [Hướng dẫn kiểm thử](QA.md) có các bước thao tác trực tiếp.
 
+## Khởi động và tiến độ
+
+Build Settings đặt [Splash](../Assets/Scenes/Splash.unity) trước [Harbor](../Assets/Scenes/Harbor.unity). Trên WebGL, trang tải hiển thị tiến độ khởi tạo Unity tới 90%. [HarborSplash](../Assets/Runtime/HarborSplash.cs) tải Harbor bất đồng bộ và cập nhật đoạn cuối tới khi [sẵn sàng lên phà](Splash.png). Home và bàn chơi cùng nằm trong Harbor.
+
+- Home đề xuất bến đầu chưa hoàn thành. Từ ván đang chơi, mở danh sách bến rồi về trang chủ. **Tiếp tục** khôi phục đúng ván trong phiên đó. Tải lại trang sẽ bắt đầu lại bến đề xuất. Tiến độ qua bến, kho trợ giúp và trạng thái từng bài hướng dẫn được lưu cục bộ.
+- Ở hai bến đầu, thử làm theo bàn tay hoặc chọn **Bỏ qua** để mở ngay thanh trợ giúp. Mở **Cách chơi → Thử từ màn 1** để bắt đầu lại từ Bến Nắng. Chơi thử bằng Level Editor đưa thẳng tới bãi đã chọn.
+
+Để kiểm thử từ một hồ sơ Chrome trống sau khi đóng gói, dùng Node.js có `playwright` và `sharp`, chạy `node Tools/Check/web-home.cjs` hoặc thêm `--mobile`. [Kịch bản](../Tools/Check/web-home.cjs) kiểm tra thứ tự scene, âm thanh, quay lại ván dở, tập lại, ghép xen màu và nạp lại trang. Ảnh cùng kết quả nằm trong `Build/Tests/Home`.
+
 ## Xuất WebGL
 
-Chọn **Ferry Pop → Build WebGL**. Công cụ kiểm tra các liên kết prefab, xác thực JSON, tìm và phát lại lời giải trước khi xuất `Build/Web`. Các tệp trong thư mục này có thể đưa lên hosting tĩnh hỗ trợ WebGL 2 và MIME `application/wasm`. Với máy đã có Python và Node.js, chạy từ thư mục gốc dự án.
+Chọn **Ferry Pop → Build WebGL**. Sau khi xuất, Unity nhúng ảnh WebP từ `ArtSource/Launch` vào trang tải. Nếu đổi logo hoặc phà, xuất lại ảnh giao diện rồi chạy `node Tools/Harbor/loading.cjs` trước khi build. Công cụ kiểm tra các liên kết prefab, xác thực JSON, tìm và phát lại lời giải trước khi xuất `Build/Web`. Các tệp trong thư mục này có thể đưa lên hosting tĩnh hỗ trợ WebGL 2 và MIME `application/wasm`. Với máy đã có Python và Node.js, chạy từ thư mục gốc dự án.
 
 ```sh
 # Chỉ phục vụ trên máy cục bộ
@@ -92,6 +101,7 @@ Các PNG, WAV và font đã có sẵn. Chỉ chạy các lệnh tương ứng kh
 ```sh
 npm install --no-save --no-package-lock sharp@0.35.5
 node Tools/Harbor/render.cjs
+node Tools/Harbor/loading.cjs
 python Tools/Sound/render.py
 python Tools/Sound/render.py --check
 ```

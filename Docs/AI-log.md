@@ -17,6 +17,7 @@ Mình chọn Car Match và Unity, chốt bối cảnh Cảng Mây sau khi xem c�
 | Quà | Codex, Chrome | Lưu quà cùng tiến độ trước khi mở hộp. | Mình chọn kho chung và cho chỉnh từng bến. Thử đóng trang lúc mở quà, chơi lại và thua liên tiếp khi cạn kho. |
 | Đa chạm | Codex, Unity | Tách chuyển động khỏi việc cập phà. | Mình muốn chọn liên tục mà xe vẫn giữ khoảng cách. Thử dồn mọi lượt của mỗi màn ở 12, 30 và 60 FPS. |
 | Giao diện | Codex, Unity | Dựng nút nổi và huy hiệu bằng mã. | Mình muốn bảng chọn màn và kết quả cùng phong cách với phà. Dùng chung màu men, đinh tán và sọc đỏ. Xem lại từng trạng thái khi còn và hết lượt trợ giúp. |
+| Học luật | Codex, Unity | Dựng Home và hai bài hướng dẫn. | Mình muốn người chơi thấy xe khác màu có thể xen giữa. Thử xanh, vàng, xanh, xanh rồi kiểm tra xe vàng ở lại và màn vẫn giải được. |
 | Bàn giao | Codex, Chrome | Phát lại lời giải, ghi hình và âm thanh game. | Kiểm tra thêm nhánh thua, hoàn tác và chơi lại. Tách số liệu mô phỏng khỏi nhận xét của người chơi thật. |
 
 [Kiểm thử](QA.md) · [Cách tái hiện hai nhánh ở màn 5](Levels.md) · [Nguồn và cách tạo tài nguyên](Art.md) · [Nguồn âm thanh](Audio.md)

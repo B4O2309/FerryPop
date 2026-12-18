@@ -1,4 +1,4 @@
-# Mỹ thuật · Cảng Mây 6.2
+# Mỹ thuật · Cảng Mây 7.0
 
 [Cả năm màn](Campaign.png) · [Bến Nắng](SunPier.png) · [Cầu Gió](WindBridge.png) · [Vịnh San Hô](CloudPort.png) · [Đảo Vẹt](Tower.png) · [Eo Song Đảo](Boarding.png)
 
@@ -55,7 +55,7 @@ Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống
 
 ImageGen tích hợp tạo `Airship`, `Pod`, `Fender`, `Engine`, `Tower` và `Vent` theo các phác thảo boong phà. Từ [concept 02 ban đầu](Concept-CloudPort.png), bản 5.0 tiếp tục dùng `Sky`, `Fleet` và `Balloon`. Ảnh cũ được lưu tại [ArtSource/CloudPort4](../ArtSource/CloudPort4) ngoài thư mục Resources. Các prompt trước đây cho thân phà rời `Ferry`, khay `Dock` và thùng `Crate` được lưu bên dưới để đối chiếu.
 
-[render.cjs](../Tools/Harbor/render.cjs) dựng 53 PNG từ hình vector bằng Sharp, gồm cánh quạt, viền ô, bảng mây, nút và hiệu ứng. Trong số đó có 13 hình mới cho bảng điều khiển và hộp thoại. Các lệnh xuất lại nằm trong [hướng dẫn build](Build.md). Chữ hiển thị bằng Nunito theo [SIL OFL](Nunito-OFL.txt).
+[render.cjs](../Tools/Harbor/render.cjs) dựng các PNG từ hình vector bằng Sharp, gồm cánh quạt, viền ô, bảng mây, nút và hiệu ứng. Trong đó có 13 hình cho bảng điều khiển và hộp thoại. Các lệnh xuất lại nằm trong [hướng dẫn build](Build.md). Chữ hiển thị bằng Nunito theo [SIL OFL](Nunito-OFL.txt).
 
 ## Prompt tham khảo để dựng lại hình 5.0
 
@@ -108,3 +108,7 @@ Based on the supplied original concept reference ONLY recreate the small hot air
 ### Crate.png
 
 Only isolate the single puffy toasted biscuit-colored toy block with X from the provided original image. Redraw one centered 3D toy block precisely like the top center obstacle on row two of the reference, seen from straight orthographic top view aligned perfectly square. Just ONE simple puffy apricot-biscuit orange square block made from soft vinyl foam with large pillowy rounded corners and a recessed gently darkened inset square, with a thick raised oversized X shape made of the same colored orange material with round tips seamlessly molded into it. Gentle velvet microtexture, soft studio light from upper left, occlusion at the bottom, dimensional just like the game. Tile fills 95% width and height of the 1:1 canvas. No wood, no outlines, no text, no bevel border outside, no rotated parts, no background, no cast shadow outside, no cars, no board, no scenery. Transparent PNG outside silhouette.
+
+## Từ trang tải đến Home
+
+[Logo](../Tools/Harbor/wordmark.cjs) đặt trên dải băng đỏ của cảng. [Phà](../Tools/Harbor/skyship.cjs) chở ba xe, dùng cùng lớp men xanh và cánh quạt vàng như bàn chơi. [Trang tải](../Tools/Harbor/loading.cjs) dùng ảnh WebP tĩnh để hiện trước khi Unity khởi động. Trên [Home](Home.png), thân phà lơ lửng và hai cánh quạt xoay độc lập. Tay chỉ và hàng xe ví dụ chỉ xuất hiện khi học. [Xem cả luồng](Launch.png).

@@ -1,4 +1,4 @@
-# Thiết kế màn bằng Level Editor · Ferry Pop 6.2
+# Thiết kế màn bằng Level Editor · Ferry Pop 7.0
 
 **[Kho booster chung](#kho-booster-chung)** · **[Vẽ viền bản đồ](#vẽ-viền-bản-đồ)** · [Cấu hình viền trong JSON](Levels.md#cấu-hình-viền-trong-json) · [Vẽ vật cản](#chia-lối-trên-boong-bằng-vật-cản)
 
@@ -159,3 +159,5 @@ Trước khi tẩy, mỗi mẫu có 12 xe và một đường thắng 12 lượt
 Cửa sổ luôn chỉnh bản sao trong bộ nhớ. Chọn lại tên tệp ở góc trái để nạp lại từ đĩa. Nếu đổi màn khi còn thay đổi chưa lưu, cửa sổ sẽ hỏi trước khi bỏ bản nháp. Khi chỉnh trực tiếp một màn đã nạp, **Lưu JSON** ghi vào đúng tệp đó và giữ nguyên GUID, kể cả khi đổi ID. Để tạo tệp khác, dùng **Nhân bản**. Nếu tệp đã bị sửa bên ngoài kể từ lần tải, thao tác lưu bị chặn để tránh ghi đè.
 
 Dùng **Ferry Pop → Tests → Level Editor** để kiểm tra cọ viền, độ dày từng cạnh, xung đột với xe và vật cản, đổi kích thước lưới và phát lại lời giải qua một cửa duy nhất. Bộ kiểm thử còn kiểm tra sức chứa 3–7, mẫu vật cản, xoay, tẩy, ghép khối, đọc và ghi UTF-8 trong thư mục tạm, phát hiện trùng ID, bảo vệ tệp đã đổi và phát lại từng bước của chiến dịch. [Thiết kế và kiểm tra màn](Levels.md) giải thích thuật toán và cách chạy kiểm thử bằng .NET.
+
+Khi thay đổi hai bến đầu, xem [điều kiện bật hướng dẫn](Levels.md#hướng-dẫn-hai-bến-đầu). Nếu đổi vị trí xe mẫu, hãy kiểm tra lại ví dụ trong `FirstVoyage.cs`.

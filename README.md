@@ -1,8 +1,14 @@
 # Ferry Pop! · Cảng Mây
 
-**Unity 6000.3.12f1 · WebGL 6.2 · 5 màn · 114 xe** · [Video 1 phút](Docs/Demo.mp4) · [Nhận quà](Docs/Rewards.mp4) · [4 booster](Docs/Boosters.md) · [Nhật ký AI](Docs/AI-log.md) · [Thiết kế màn](Docs/LevelEditor.md) · [Kiểm thử](Docs/QA.md)
+**Unity 6000.3.12f1 · WebGL 7.0 · 5 màn · 114 xe** · [Video 1 phút](Docs/Demo.mp4) · [Nhận quà](Docs/Rewards.mp4) · [4 booster](Docs/Boosters.md) · [Nhật ký AI](Docs/AI-log.md) · [Thiết kế màn](Docs/LevelEditor.md) · [Kiểm thử](Docs/QA.md)
 
-Mở `FerryPop.html` trong gói chơi bằng Chrome hoặc Edge. [Hướng dẫn tự build](Docs/Build.md). Trong Unity, mở [Harbor.unity](Assets/Scenes/Harbor.unity) và nhấn **Play**. Chạm xe để lên phà. Chạm nhanh nhiều xe hoặc dùng nhiều ngón cùng lúc. Xe có đường trống khởi hành ngay, xe cùng lối giữ khoảng cách. Giữ để xem đường, kéo ra ngoài để hủy từng xe. Ba xe cùng màu tự rời phà. Dọn sạch bãi, phà và dự bị để thắng. Nếu phà vẫn đầy sau khi xét bộ ba, bạn có thể cứu lượt hoặc chơi lại.
+Mở `FerryPop.html` trong gói chơi bằng Chrome hoặc Edge, hoặc nhấn **Play** từ [Splash.unity](Assets/Scenes/Splash.unity) trong Unity. [Hướng dẫn tự build](Docs/Build.md).
+
+![Tải game, trang chủ, cách chơi và hai bài hướng dẫn](Docs/Launch.png)
+
+Chọn **Chơi ngay**. Ở Bến Nắng, chạm ba xe đỏ để ghép bộ đầu. Ở Cầu Gió, thử đưa lên phà một xe xanh, một xe vàng rồi hai xe xanh. **Ba xe xanh vẫn ghép được, còn xe vàng tiếp tục chờ.** Bạn có thể bỏ qua bài hướng dẫn hoặc mở **Cách chơi → Thử từ màn 1** để tập lại.
+
+Dọn sạch bãi, phà và dự bị để thắng. Nếu phà vẫn đầy sau khi xét bộ ba, bạn có thể cứu lượt hoặc chơi lại. Giữ xe để xem đường, kéo ra ngoài để hủy. Có thể chạm nhanh hoặc dùng nhiều ngón. Xe cùng lối tự giữ khoảng cách.
 
 ![Năm bến từ cửa giữa đến ngã ba chữ T](Docs/Campaign.png)
 

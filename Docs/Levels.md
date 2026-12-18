@@ -1,4 +1,4 @@
-# Thiết kế và kiểm tra màn · Ferry Pop 6.2
+# Thiết kế và kiểm tra màn · Ferry Pop 7.0
 
 [Kho booster chung](LevelEditor.md#kho-booster-chung) và mốc hỗ trợ khi thua nằm trong tệp riêng. Mỗi màn lưu quà thắng lần đầu trong `firstClearRewards`. Bốn trường `undo`, `shuffle`, `reserve` và `magnet` nhận số nguyên từ 0 đến 99. Màn cũ thiếu phần này sẽ không phát quà. Các số liệu dưới đây đo độ khó khi chơi từ đầu, không dùng [booster](Boosters.md). Khi thử trong game, Dự bị và Nam châm có thể mở thêm cơ hội cứu lượt.
 
@@ -152,3 +152,7 @@ Hai lần ghép đều giải phóng cùng số chỗ. Khác biệt nằm ở nh
 - [Solver](../Assets/Core/Solver.cs) thử theo chiều sâu, ưu tiên màu có sẵn hai xe chờ. Khi gặp ngõ cụt, thuật toán hoàn tác và thử lựa chọn khác. Bản sao bàn chơi bảo đảm gợi ý không thay đổi ván hiện tại.
 - Tối đa 49 ô vừa trong một số 64 bit. Mỗi bit đánh dấu còn xe hay không. Bộ giải lưu cặp gồm tập xe còn trên bãi và dãy ô dự bị. Với mỗi màu, lấy số xe ban đầu trừ số còn trên bãi và số ở hàng dưới rồi chia lấy dư cho 3 sẽ biết số đang đợi trên phà. Bộ giải chỉ dùng thao tác đưa xe lên phà. Thứ tự xe trên phà không ảnh hưởng các nước đó.
 - [Bộ kiểm thử](../Tools/Check/RuleTests.cs) phát lại đường giải, kiểm tra từng ô đi qua, các sức chứa từ 3 đến 7, trường hợp ghép vào chỗ cuối, hoàn tác lúc thắng hoặc thua, đường bị chặn và giới hạn tìm kiếm.
+
+## Hướng dẫn hai bến đầu
+
+[FirstVoyage](../Assets/Core/FirstVoyage.cs) thử các ô 6, 8, 12 ở màn 1 và 5, 9, 7, 13 ở màn 2 trên bản sao của bàn. Ô được đánh số từ 0. Bài hướng dẫn chỉ bật khi đúng màu, có thể đi, ghép được bộ đầu ở bước cuối, còn đúng số xe dự kiến trên phà và bộ giải tìm thấy đường thắng. Nếu dữ liệu mới không còn khớp, game bỏ qua bài đó. Chơi thử trong Level Editor luôn bỏ qua hướng dẫn. Để thử như người mới, chạy từ Splash rồi chọn **Cách chơi → Thử từ màn 1**.
