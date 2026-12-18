@@ -23,6 +23,7 @@ namespace FerryPop.Editor
             var scene = EditorSceneManager.NewPreviewScene();
             try
             {
+                CheckReserve(hud,scene);
                 foreach (var level in levels)
                 {
                     if (level.border != null && level.border.Active) CheckPerimeter(hud, level, scene);
@@ -79,6 +80,37 @@ namespace FerryPop.Editor
             level.trayCapacity = 5;
             level.rows[1] = "BBB";
             Check(first != HarborGame.WinKey(level), "Replacing the cars should reset completion.");
+        }
+
+        static void CheckReserve(HarborHud hud, Scene scene)
+        {
+            // Full top row exercises the tightest clearance on a custom map.
+            for (int n=3;n<=7;n++)
+            {
+                var sample=new LevelData { id=1, title="Reserve", trayCapacity=n,
+                    rows=new[] { "RRRBB", "..B..", ".....", "....." } };
+                var model=new Puzzle(sample);
+                Check(model.TryMove(0,out _) && model.TryReserve(out _),"Cannot prepare reserve.");
+                var root=new GameObject("Reserve test",typeof(RectTransform));
+                SceneManager.MoveGameObjectToScene(root,scene);
+                using var rim=new DeckRim();
+                var yard=new Yard(hud,model,(RectTransform)root.transform,null,null,rim);
+                var shelf=root.transform.Find("Reserve");
+                var dock=root.GetComponentInChildren<DockView>();
+                var ferry=root.GetComponentInChildren<FerryView>();
+                float top=-((RectTransform)dock.transform).anchoredPosition.y-dock.grid.anchoredPosition.y-dock.grid.sizeDelta.y*.5f;
+                Check(shelf && shelf.GetComponentsInChildren<CarView>().Length==1,"Missing spare car.");
+                for (int i=0;i<n;i++)
+                {
+                    var bay=(RectTransform)shelf.Find("Reserve "+(i+1));
+                    var point=new Vector2(bay.anchoredPosition.x,-bay.anchoredPosition.y);
+                    float expected=((RectTransform)ferry.transform).anchoredPosition.x+ferry.LocalBay(i).x;
+                    Check(Mathf.Abs(point.x-expected)<.01f && point.y+bay.sizeDelta.y*.5f<=top,"Misaligned reserve bay.");
+                    Check(yard.SpareAt(point)==(i==0 ? 0 : -1),"Reserve selected wrong slot.");
+                }
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+            Debug.Log("[Fleet] PASS 3–7 reserve seats, hits, alignment and top row clearance.");
         }
 
         static void CheckSizes(HarborHud hud, LevelData level, Scene scene)
@@ -153,12 +185,25 @@ namespace FerryPop.Editor
                 "Left and right margins shifted the board incorrectly.");
             var initial = hud.dock.grid;
             float y0 = -((RectTransform)hud.dock.transform).anchoredPosition.y - initial.anchoredPosition.y;
+            // Measure from the bottom of the real, resized berth. Boards with
+            // a selectable first row must leave room for one more row below it.
+            float allowedHeight=initial.sizeDelta.y;
+            if (level.rows[0].IndexOfAny(LevelData.Colors.ToCharArray())>=0)
+            {
+                var ferry=root.GetComponentInChildren<FerryView>();
+                var first=ferry.berths[0];
+                float lowerBayBottom=-((RectTransform)ferry.transform).anchoredPosition.y-
+                    first.anchoredPosition.y+first.rect.height*1.5f;
+                float taken=Mathf.Max(0,lowerBayBottom+12-(y0-allowedHeight*.5f));
+                y0+=taken*.5f;
+                allowedHeight-=taken;
+            }
             Check(Mathf.Abs((center.y-y0)/cell.y - (edge.top-edge.bottom)*.005f) < .001f,
                 "Top and bottom margins shifted the board incorrectly.");
             var extent = Vector2.Scale(cell, new Vector2(
                 puzzle.Width + (2*edge.thickness + edge.left + edge.right)*.01f,
                 puzzle.Height + (2*edge.thickness + edge.top + edge.bottom)*.01f));
-            var envelope = Vector2.Min(initial.sizeDelta, Vector2.Scale(hud.dock.maxCell,
+            var envelope = Vector2.Min(new Vector2(initial.sizeDelta.x,allowedHeight), Vector2.Scale(hud.dock.maxCell,
                 new Vector2(puzzle.Width, puzzle.Height)));
             Check(Vector2.Distance(extent, envelope) < .01f, "Insets changed the outer deck dimensions.");
             for (int i = 0; i < level.rows.Length*puzzle.Width; i++)
