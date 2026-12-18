@@ -107,7 +107,7 @@ namespace FerryPop.Editor
             Setup();
             Check();
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-                scenes = new[] { Scene },
+                scenes = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes),
                 locationPathName = "Build/Web",
                 target = BuildTarget.WebGL,
                 options = BuildOptions.None
