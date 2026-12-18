@@ -159,7 +159,17 @@ async function run(){
   await practice('11');
   await tap(790,1425);
   await until('Lesson 1 skipped',0,3000);
-  await shot('12-skipped');
+  const idle=await shot('12-skipped');
+  // The old lightbulb and H key must not start a solver route.
+  // Ignore the spinning propellers and sky by sampling the central deck.
+  const aisle=[[450,685],122,336];
+  await tap(75,1326);
+  const oldTap=await shot('12-old-tap');
+  await page.keyboard.press('h',{delay:150});
+  await wait(400);
+  const oldKey=await shot('12-old-key');
+  assert(diff(idle,oldTap,...aisle)<2,'Route appeared after tapping the former hint area');
+  assert(diff(idle,oldKey,...aisle)<2,'Route appeared after pressing H');
   const tutorials=count('Tutorial 1'),starts=count('Ready 1');
   await page.keyboard.press('r',{delay:160});
   await until('Ready 1',starts,6000);

@@ -59,10 +59,10 @@ async function run() {
         await send("touchMove",cell(1,6,-7),cell(2,6,7),cell(3,7));
         await wait(50);
         await send("touchEnd");
-        await tap(point(4,556,1470));
+        await tap(point(4,450,1467));
         await until("Reserve • 1 • tray 0 • reserve 1");
         await wait(620);
-        await tap(point(5,829,1318));
+        await tap(point(5,805,1467));
         await until("Ready 1 • stock 3/1/0/1");
         // End three contacts in one browser dispatch. Losing even one
         // prevents the nine-tap win. Subsequent releases overlap in time.
