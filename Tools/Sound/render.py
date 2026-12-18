@@ -1,17 +1,23 @@
-"""Ferry Pop • Chạm mây. Render with Python 3 and NumPy. No samples or sound fonts."""
+"""Ferry Pop • Chạm mây. Original score and Kenney CC0 layers. See Docs/Audio.md."""
 
 import argparse
+import hashlib
+import io
 import math
 import wave
 from pathlib import Path
 
 import numpy as np
 
+from samples import Samples
+
 OUT = Path(__file__).resolve().parents[2] / "Assets" / "Resources" / "Audio"
 RATE = 32_000
 TAU = 2 * np.pi
 BEAT = .6  # 100 bpm in 4/4.
-RNG = np.random.default_rng(11278)
+SEED = 11278
+RNG = np.random.default_rng(SEED)
+THEME_SHA256 = "534830f7f79ef7803c965fc27d4794432398d3da5a9db89ce8f7db334979ca0d"
 
 
 def hz(midi):
@@ -100,15 +106,28 @@ class Mix:
             n = min(round(.040 * RATE), len(x) // 5)
             x[-n:] *= np.linspace(1, 0, n)[:, None]
         x = np.tanh(1.22 * x / np.max(np.abs(x)))
+        if not self.loop:
+            # Soft saturation adds a small DC bias. Remove it within the sound
+            # envelope, so the first and last PCM samples still meet silence.
+            power = np.pad(x[:, 0]**2, 640)
+            energy = np.cumsum(power)
+            weight = energy[1280:] - energy[:-1280]
+            weight *= np.minimum(1, np.minimum(np.arange(len(x)), np.arange(len(x))[::-1]) / 320)
+            x[:, 0] -= x.sum() * weight / weight.sum()
         pcm = np.rint(32767 * peak * x / np.max(np.abs(x))).astype("<i2")
         if self.loop:
             # Cut both channels at a gentle point in the existing circular signal.
             # Shift by <2 ms. No added samples, fades, or time stretching.
             edges = np.abs(np.diff(pcm[-65:].astype(np.int32), axis=0)).max(axis=1)
             pcm = np.roll(pcm, len(edges) - int(np.argmin(edges)), axis=0)
-        with wave.open(str(OUT / f"{name}.wav"), "wb") as file:
+        buffer = io.BytesIO()
+        with wave.open(buffer, "wb") as file:
             file.setparams((pcm.shape[1], 2, RATE, 0, "NONE", "not compressed"))
             file.writeframes(pcm.tobytes())
+        data = buffer.getvalue()
+        if name == "music" and hashlib.sha256(data).hexdigest() != THEME_SHA256:
+            raise ValueError("Render differs from the original Chạm mây. Kept music.wav unchanged.")
+        (OUT / f"{name}.wav").write_bytes(data)
 
 
 def mallet(midi, kind="marimba", length=1):
@@ -184,6 +203,8 @@ def snap():
 
 def theme():
     """Chạm mây. F major, slightly swung sixteenth notes."""
+    global RNG
+    RNG = np.random.default_rng(SEED)
     mix = Mix(64 * BEAT, loop=True)
     # Bass, alternating note, voicing. Middle voices remain below the melody.
     chords = {
@@ -285,62 +306,82 @@ def bop(midi, strength=1.0, length=.098):
 
 
 def actions():
-    # Soft rubber button and a spring under it.
+    """Cảng Mây. Tuned toy, wood, wind and glass layers, rendered entirely offline."""
+    global RNG
+    RNG = np.random.default_rng(SEED)
+    s = Samples(RATE)
+    # Short bubble on input, lower landing on arrival. Leave the upper octave
+    # to the three-note match so that rapid taps never sound like free matches.
     m = Mix(.13)
-    m.add(0, bop(72), .76)
-    m.add(.002, mallet(83,"key",.65), .215)
-    m.add(.005, sweep(214,106,.117,.026,.0014,.88), .44)
-    m.save("tap", .365)
+    m.add(0, s("drop_002", .87, length=.091), .64)
+    m.add(0, s("impactWood_light_000", .96, length=.098), .44)
+    m.add(.004, s("click1", 1.12, start=.002, length=.047), .24)
+    m.add(.002, bop(72), .33)
+    m.save("tap", .338)
 
-    # Miniature wind-up motor. A toothed wheel accelerates, then coasts.
+    # A wind-up car. Variable-rate engine under a filtered air stream, with
+    # wheel ticks spaced more tightly during acceleration and wider on braking.
     m = Mix(.37)
-    t = times(.352)
-    frequency = 135 + 227 * np.sin(np.pi * (t / .424)) + 3 * np.sin(102 * t)
-    phase = TAU * np.cumsum(frequency) / RATE
-    wheel = (.73 + .27 * np.sin(phase / 12))
-    motor = np.sin(phase + .56 * np.sin(2 * phase)) + .176 * np.sin(phase * 2.03)
-    m.add(0, motor * wheel * envelope(t,.109,.106), .553)
-    m.add(0, noise(.35,655,3080,.105,.138), .33)
-    for i, start in enumerate([.046,.088,.123,.153,.180,.206,.235,.271]):
-        m.add(start, mallet(76+i,"key",.36), .024 - .001*i)
-    m.save("drive", .134)
+    t = times(.37)
+    turn = np.sin(np.pi * t / .37)
+    engine = s("spaceEngineSmall_002", lambda u: 1.02 + .74*np.sin(np.pi*u/.37),
+               start=.65, length=.37, attack=.024, release=.062, low=85, high=2200)
+    m.add(0, engine * turn**.67, .82)
+    air = s("thrusterFire_000", 1.14, start=.28, length=.37, low=520, high=4100)
+    m.add(0, air * turn**1.4, .44)
+    for i, onset in enumerate([.013,.073,.115,.147,.178,.209,.248,.296]):
+        m.add(onset, s("footstep_carpet_003", 1.48+.34*np.sin(i*.45), length=.047), .102)
+    m.save("drive", .112)
 
-    # Cushion compression, then a higher rubber rebound.
     m = Mix(.25)
-    m.add(0, sweep(258,111,.185,.043,.002,.79), .8)
-    m.add(.002, noise(.134,710,2520,.031,.006), .11)
-    m.add(.034, bop(65,1.22), .44)
-    m.add(.092, bop(72,.78,.074), .157)
-    m.save("park", .39)
+    m.add(0, s("impactSoft_medium_000", 1.32), .84)
+    m.add(.001, s("impactWood_light_000", hz(60)/353), .48)
+    m.add(.005, sweep(240,108,.125,.031,.0015,.72), .31)
+    m.add(.045, s("bong_001", hz(65)/232, length=.11), .43)
+    m.add(.091, s("drop_003", hz(72)/733, length=.113), .215)
+    m.save("park", .389)
 
-    # Double squeeze of a tiny toy horn.
+    # Two short horn squeezes answer the blocked-car shake.
     m = Mix(.35)
     for start, midi in [(0,65),(.136,60)]:
         t = times(.186)
-        phase = TAU * hz(midi) * (t - .0016 * (1 - np.exp(-99*t)) - t*t*.27)
+        phase = TAU * hz(midi) * (t - .0016 * (1 - np.exp(-99*t)) - t*t*.22)
         horn = np.sin(phase + .73 * np.sin(phase)) + .28 * np.sin(phase * 1.012)
-        m.add(start, horn * envelope(t,.066,.012), .624)
-        m.add(start, sweep(270,142,.128,.028,.002,.45), .35)
-    m.save("block", .43)
+        m.add(start, s("select_002", hz(midi)/601, high=3600), .41)
+        m.add(start, s("bong_001", hz(midi)/232, length=.112), .44)
+        m.add(start, horn * envelope(t,.048,.009), .557)
+    m.save("block", .366)
 
+    # Keep C-F-C and the original ascending music-box response. Three layers
+    # start together at each VFX anchor. The Unity voice shifts the entire clip.
     m = Mix(.92)
-    # C-F-C stays open even at the fourth consecutive combo (+7 semitones).
     for i, pitch in enumerate([72,77,84]):
         pos = .085*i
-        m.add(pos, bop(pitch, 1.18), .86)
+        m.add(pos, s("drop_003", hz(pitch)/733, length=.078, release=.027), .55)
+        m.add(pos, s("impactGlass_light_000", hz(pitch+12)/1080,
+                     length=.075, release=.025, high=3800), .245)
+        m.add(pos, bop(pitch, 1.18), .72)
         m.add(pos, mallet(pitch, length=.261), .49)
-        m.add(pos, sweep(246+i*29,130+i*12,.129,.024,.0017,.84), .56)
-        m.add(pos+.001, noise(.063,1760,5490,.014,.001), .073)
-    m.add(.17, sweep(182,81,.295,.064,.0014,.47), .686)
-    m.add(.19, noise(.443,3180,7300,.076,.033), .069)
-    # A high arpeggio carries a small trail of stars out past the last impact.
+        m.add(pos, sweep(246+i*29,130+i*12,.129,.024,.0017,.84), .54)
+    m.add(.17, s("impactSoft_medium_000", .90), .59)
+    m.add(.17, sweep(182,81,.295,.064,.0014,.47), .46)
     for pos, pitch, gain in [(.205,77,.21),(.274,84,.166),(.331,89,.113),(.377,96,.072)]:
         m.add(pos, mallet(pitch,"musicbox",.55), gain)
-    m.save("match", .647)
+        m.add(pos, s("glass_001", hz(pitch+12)/1916), gain*.43)
+    m.save("match", .557)
 
+    # Airship lift, three star reveals, then the F6 answer to the theme.
     m = Mix(1.96)
-    # Answer the music-box theme with a bouncing F6 cadence.
-    for pos, pitch in [(0,65),(.115,69),(.221,72),(.371,77),(.565,74),(.67,76),(.82,77)]:
+    t = times(1.35)
+    rotor = s("engineCircular_000", lambda u: .62 + .91*u, start=.72, length=1.35,
+              low=82, high=1650, attack=.085, release=.28)
+    m.add(0, rotor * np.sin(np.pi*t/1.35), .23)
+    m.add(.04, s("thrusterFire_000", .89, start=1.73, length=1.30,
+                 low=610, high=4500, attack=.35, release=.62), .26)
+    for pos, pitch in [(.09,81),(.21,84),(.33,89)]:
+        m.add(pos, s("glass_001", hz(pitch+12)/1916), .274)
+        m.add(pos, s("drop_003", hz(pitch)/733), .25)
+    for pos, pitch in [(0,65),(.09,69),(.21,72),(.33,77),(.565,74),(.67,76),(.82,77)]:
         m.add(pos, mallet(pitch, length=1.18), .41)
         m.add(pos+.006, mallet(pitch+12, "musicbox",.69), .123)
         m.add(pos+.008, pizz(pitch-12,.46), .262)
@@ -352,37 +393,41 @@ def actions():
     for i, pitch in enumerate([65,69,72,74,77,81,84,89,93]):
         m.add(.871 + i*.055, mallet(pitch, "musicbox",.69), .195 - .013*i)
     m.add(.801, noise(.81,3420,7250,.138,.038), .088)
-    m.save("win", .639)
+    m.save("win", .525)
 
     m = Mix(1.41)
-    # A soft descent to the relative minor without a harsh buzzer.
     for pos, pitch in [(0,74),(.16,72),(.33,69),(.49,65),(.707,62)]:
-        m.add(pos, mallet(pitch), .49)
+        m.add(pos, mallet(pitch), .46)
         m.add(pos+.005, pizz(pitch-12,.35), .322)
+        m.add(pos, s("pluck_001", hz(pitch)/1319, high=3900), .36)
+    m.add(.707, s("bong_001", hz(50)/232), .39)
     m.add(.71, bass(38,.46), .371)
-    m.add(.72, sweep(307,227,.649,.245,.029,.24), .172)
-    m.save("lose", .42)
+    m.save("lose", .395)
 
+    # Pull a chime back into the original cell and release a gentle spring.
     m = Mix(.43)
-    m.add(0, noise(.213,1350,5980,.069,.019)[::-1], .106)
-    m.add(.005, mallet(77,"musicbox",.103)[::-1], .146)
-    m.add(.025, sweep(1065,286,.239,.112,.073,.32), .53)
-    m.add(.217, bop(67,1.23), .349)
-    m.add(.218, mallet(72,length=.32), .253)
-    m.save("undo", .438)
+    m.add(0, s("glass_001", .65, length=.208, reverse=True, attack=.071), .33)
+    m.add(0, s("thrusterFire_000", 1.3, start=.61, length=.214, reverse=True,
+               low=720, high=3800, attack=.134), .31)
+    m.add(.005, mallet(77,"musicbox",.103)[::-1], .122)
+    m.add(.021, sweep(912,309,.218,.09,.056,.24), .48)
+    m.add(.198, s("drop_002", hz(72)/798), .46)
+    m.add(.211, s("impactWood_light_000", .94), .34)
+    m.save("undo", .376)
 
     m = Mix(.73)
     for start, pitch in [(0,77),(.118,84),(.198,89)]:
-        m.add(start, mallet(pitch,"musicbox",.58), .329)
-        m.add(start, bop(pitch-12), .223)
-    m.add(.198, noise(.416,3180,7970,.109,.031), .029)
-    m.save("hint", .405)
+        m.add(start, s("glass_001", hz(pitch+12)/1916), .229)
+        m.add(start, s("pluck_001", hz(pitch)/1319, high=4800), .152)
+        m.add(start, mallet(pitch,"musicbox",.58), .29)
+        m.add(start, bop(pitch-12), .146)
+    m.save("hint", .383)
 
     m = Mix(.113)
-    m.add(0, mallet(81,"key",.69), .454)
-    m.add(.005, sweep(444,236,.096,.023,.0016,.48), .64)
-    m.add(.02, noise(.059,2050,5920,.009), .079)
-    m.save("click", .37)
+    m.add(0, s("click1", 1.14, start=.002, length=.062), .64)
+    m.add(.008, s("rollover5", .91, start=.001, length=.093), .49)
+    m.add(.006, s("impactWood_light_000", 1.45, length=.084), .32)
+    m.save("click", .311)
 
 
 def check_headroom(clips):
@@ -405,8 +450,9 @@ def check_headroom(clips):
         effects = np.zeros(round(6.2 * RATE))
         for start, name, shift in events:
             x = clips[name][:,0]
-            if shift:
-                x = np.interp(np.arange(0,len(x),2**(shift/12)), np.arange(len(x)), x)
+            if name == "drive" or shift:
+                rate = .37 / (.208 if stress else .31) if name == "drive" else 2**(shift/12)
+                x = np.interp(np.arange(0,len(x),rate), np.arange(len(x)), x)
             pos = round(start * RATE)
             effects[pos:pos + len(x)] += x * master * (motor if name == "drive" else 1)
         # A variable start time lets us catch peaks coincident with the bass drum.
@@ -419,14 +465,14 @@ def check_headroom(clips):
             worst = max(worst, np.max(np.abs(effects[candidates, None] + looped[i+candidates])))
         label = "12 taps + pitched combo" if stress else "6 taps + win"
         print(f"{label}, music {music:.2f}, SFX {master:.2f}, drive {motor * master:.3f}: peak {worst:.3f}")
-        if music < 1:
-            assert worst < .95, "Leave headroom for overlapping transients"
+        assert worst < (1 if music == 1 else .95), "Leave headroom for overlapping transients"
 
 
 def check():
     def db(x):
         return 20 * math.log10(x)
 
+    Samples(RATE)  # Check committed sources and licenses even in read-only mode.
     files = list(OUT.glob("*.wav"))
     seconds = {"tap":.13, "drive":.37, "park":.25, "block":.35, "match":.92,
                "win":1.96, "lose":1.41, "undo":.43, "hint":.73, "click":.113,
@@ -445,6 +491,7 @@ def check():
         rms = np.sqrt(np.mean(x ** 2))
         assert .01 < rms < peak < .80
         if path.stem == "music":
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == THEME_SHA256, "The released Chạm mây loop changed"
             assert x.shape[1] == 2
             # Validate the loop seam against the median change in one sample.
             jump = np.max(np.abs(x[-1] - x[0]))
@@ -452,6 +499,7 @@ def check():
             print(f"Loop seam change {jump * 32768:.0f} (median {median * 32768:.0f} PCM units)")
             assert jump <= median
         else:
+            assert abs(x.mean()) < 1 / 32768, f"DC offset in {path.stem}"
             assert x.shape[1] == 1 and x[0, 0] == 0 and x[-1, 0] == 0
         print(f"{path.stem:6s} {len(x)/RATE:6.3f}s   peak {db(peak):5.1f}   RMS {db(rms):5.1f} dBFS")
     # Guard the musical/visual timing contract. Each of the three onsets
@@ -469,9 +517,14 @@ def check():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Verify the committed mix without writing")
-    if not parser.parse_args().check:
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Verify the committed mix without writing")
+    mode.add_argument("--theme", action="store_true", help="Rebuild only the original 38.4 s loop")
+    args = parser.parse_args()
+    if not args.check:
         OUT.mkdir(parents=True, exist_ok=True)
-        theme()
-        actions()
+        if args.theme:
+            theme()
+        else:
+            actions()
     check()
