@@ -66,9 +66,20 @@ namespace FerryPop
         void TickReserve()
         {
             if (!shelf.gameObject.activeSelf) return;
-            // The crossing lane is above the shelf. Dim it only while a car
-            // passes over the reserve, keeping the moving car clearly visible.
-            float target=crossing ? .28f : 1;
+            // The spare deck retracts locally under crossing traffic. Only
+            // the occupied projection is tucked away, all slot IDs stay fixed.
+            for (int j=0;j<spareCars.Length;j++)
+            {
+                if (!spareCars[j]) continue;
+                float scale=1;
+                for (int i=0;i<Lane.Count;i++)
+                {
+                    float separation=Vector2.Distance(Lane[i].point,SparePoint(j));
+                    scale=Mathf.Min(scale,Mathf.Clamp01(2*separation/carSize.y-1.1f));
+                }
+                Scale(spareCars[j].rectTransform,scale);
+            }
+            float target=crossing || Lane.Count>0 ? .42f : 1;
             if (shelf.alpha!=target)
                 shelf.alpha=Mathf.MoveTowards(shelf.alpha,target,Time.deltaTime*6);
         }

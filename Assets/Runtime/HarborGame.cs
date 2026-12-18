@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using static FerryPop.Ui;
@@ -28,11 +27,8 @@ namespace FerryPop
         RawImage speaker;
         float messageUntil, nextShimmer, lastMatch;
         bool animating;
-        const int MousePointer = -1;
         // Negative source IDs belong to the reserve. Keep "no touch" distinct.
         const int NoCell=int.MinValue;
-        int pressedCell=NoCell, pointer;
-        readonly Queue<Move> pending = new Queue<Move>();
         LevelData Level => levels[current];
         // Keep stars across cosmetic edits, but not when a designer replaces the puzzle.
         internal static string WinKey(LevelData level)
@@ -106,7 +102,6 @@ namespace FerryPop
             CancelPress();
             StopAllCoroutines();
             animating=false;
-            pending.Clear();
             ResetPrize();
             ResetBoosters();
             fx.Clear();
@@ -161,7 +156,13 @@ namespace FerryPop
             }
             yard.Tick(time);
             if (messageUntil>0 && time>=messageUntil) { messageUntil=0; DefaultNote(); }
-            if (collecting) return;
+            if (collecting)
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                FerryPop_ReadContacts(contacts,contacts.Length/4);
+#endif
+                return;
+            }
             ReadPointer();
             if (collecting) return;
             if (Input.GetKeyDown(KeyCode.R))
@@ -190,120 +191,32 @@ namespace FerryPop
             return index<0 ? NoCell:index;
         }
 
-        void CancelPress()
-        {
-            if (pressedCell==NoCell) return;
-            pressedCell=NoCell;
-            yard.ClearPreview();
-        }
         void OnApplicationFocus(bool focused) { if (!focused) CancelPress(); }
         void OnApplicationPause(bool paused) { if (paused) CancelPress(); }
         void OnDisable() => CancelPress();
         void OnDestroy() => deckRim.Dispose();
 
-        void ReadPointer()
+        void Dispatch(Move move)
         {
-            int touches=Input.touchCount;
-            if (touches>0)
-            {
-                // Resolve the previous finger first, even if a new tap starts in the same frame.
-                if (pressedCell!=NoCell)
-                {
-                    for (int i=0;i<touches;i++)
-                    {
-                        var t=Input.GetTouch(i);
-                        if (t.fingerId!=pointer) continue;
-                        if (t.phase==TouchPhase.Canceled || t.phase==TouchPhase.Began) break;
-                        TrackPress(t.position,t.phase==TouchPhase.Ended);
-                        if (pressedCell!=NoCell) return;
-                        break;
-                    }
-                    CancelPress();
-                }
-                for (int i=0;i<touches && pressedCell==NoCell;i++)
-                {
-                    var t=Input.GetTouch(i);
-                    if (t.phase==TouchPhase.Began) Press(t.position,t.fingerId);
-                }
-                return;
-            }
-
-            if (pointer!=MousePointer) CancelPress();
-            Vector2 p=Input.mousePosition;
-            if (Input.GetMouseButtonDown(0)) Press(p,MousePointer);
-            if (pressedCell==NoCell) return;
-            // A short click may report both button transitions in one update.
-            if (Input.GetMouseButtonUp(0)) TrackPress(p,true);
-            else if (Input.GetMouseButton(0)) TrackPress(p,false);
-            else CancelPress();
-        }
-
-        void Press(Vector2 p, int id)
-        {
-            if (mode!=ScreenMode.Play) { DialogTap(p); return; }
-            if (Hit(p,speaker.rectTransform))
-            {
-                sound.Toggle();
-                speaker.texture=sound.Enabled?hud.audible:hud.muted;
-                SetSpeakerIcon();
-                return;
-            }
-            if (Hit(p,actionRestart)) { sound.Play("click"); Load(current); StartCoroutine(Bounce(actionRestart)); return; }
-            if (Hit(p,actionUndo)) { Undo(); return; }
-            if (boosting || queued!=Boost.None) return;
-            if (Hit(p,hud.reserve)) { Request(Boost.Reserve); return; }
-            if (Hit(p,hud.magnet)) { Request(Boost.Magnet); return; }
-            if (Hit(p,hud.shuffle)) { Request(Boost.Shuffle); return; }
-            if (Hit(p,actionHint)) { Hint(); return; }
-            if (Hit(p,hud.levels))
-            {
-                sound.Play("click");
-                if (animating)
-                {
-                    if (puzzle.Status!=GameStatus.Playing) return;
-                    Redraw();
-                }
-                SelectPage(current/hud.picker.PageSize);
-                return;
-            }
-            if (puzzle.Status!=GameStatus.Playing) return;
-            int cell=CellAt(p);
-            if (cell==NoCell || (cell>=0 && puzzle[cell]=='.')) return;
-            if (cell>=0 && !puzzle.CanMove(cell))
-            {
-                sound.Play("block");
-                Message(puzzle[cell]=='#'?"Khối chắn cố định. Hãy đi vòng.":yard.BlockMessage(cell),true);
-                StartCoroutine(yard.Block(cell));
-                return;
-            }
-            pointer=id;
-            pressedCell=cell;
-            yard.Preview(cell);
-        }
-
-        void TrackPress(Vector2 p, bool released)
-        {
-            int cell=pressedCell;
-            if (mode!=ScreenMode.Play || CellAt(p)!=cell) { CancelPress(); return; }
-            if (!released) return;
-            CancelPress();
-            if (!puzzle.TryMove(cell,out var move)) return;
             sound.Play("tap");
-            yard.MarkBoarding(move);
-            pending.Enqueue(move);
+            yard.Dispatch(move);
             messageUntil=0;
             DefaultNote();
             if (!animating) StartCoroutine(Drain());
         }
+
         IEnumerator Drain()
         {
             animating=true;
-            while (pending.Count>0)
+            while (yard.Boarding)
             {
-                var move=pending.Dequeue();
-                if (move.Matched) NextMatch();
-                yield return yard.Sail(move,streak-1,pending.Count);
-                if (move.Matched) ShowMatch();
+                // All cars are advanced by Yard.Tick. Only a landing changes
+                // parked order, progress and the pitch of the next match.
+                while (!yard.ReadyToDock) yield return null;
+                bool triple=yard.FirstMove.Matched;
+                if (triple) NextMatch();
+                yield return yard.Dock(streak-1);
+                if (triple) ShowMatch();
             }
             animating=false;
             if (queued!=Boost.None && puzzle.Status!=GameStatus.Won)

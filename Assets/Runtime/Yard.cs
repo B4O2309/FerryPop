@@ -67,8 +67,8 @@ namespace FerryPop
             origin=center+Location(dock.grid)-new Vector2(stepX*(puzzle.Width-1)/2,stepY*(puzzle.Height-1)/2);
             // Keep the shared turning lane between the rim and the active berths.
             float bayY=Bay(0).y;
-            exitY=Mathf.Max(center.y+Location(dock.exit).y,
-                Mathf.Min((origin.y+bayY)*.5f,bayY+carSize.y+4));
+            exitY=Mathf.Max(center.y+Location(dock.exit).y,bayY+carSize.y+5);
+            Lane=new BoardingLane(Mathf.Min(step*.985f,carSize.y*1.05f),bayY+carSize.y+2);
             float shelfBottom=SparePoint(0).y+vessel.berths[0].sizeDelta.y*.5f+10;
             rim.Attach(vessel.hull,puzzle,origin-cell*.5f,cell,Mathf.Max(exitY+carSize.x*.5f,shelfBottom));
             cars=new RawImage[puzzle.Width*puzzle.Height];
@@ -128,9 +128,9 @@ namespace FerryPop
             {
                 var from=SparePoint(-1-move.Index);
                 var to=Bay(move.Slot);
-                float gap=(from.y-to.y)*.36f;
-                return new DeckPath(new[] { from, from+Vector2.down*gap,
-                    to-Vector2.down*gap, to },radius);
+                // Use the lower row as a transverse lane. Traversing the
+                // midpoint would cut into the silhouettes of parked cars.
+                return new DeckPath(new[] { from, new Vector2(to.x,from.y), to },radius);
             }
             int n=move.Path.Length;
             var route=new Vector2[n+(boarding ? 3 : 1)];
@@ -219,6 +219,7 @@ namespace FerryPop
         }
         public void Tick(float time)
         {
+            AdvanceTraffic(Time.deltaTime);
             TickReserve();
             if(order && time>=orderUntil) ClearOrder();
             float launch=departure<0 ? 0 : Mathf.Clamp01((time-departure)/1.35f);
@@ -254,61 +255,109 @@ namespace FerryPop
             }
             if (generation==actionId && puzzle[i]!='.') Pos(car.rectTransform,pos.x,pos.y);
         }
-        public void MarkBoarding(Move move)
+        // The model records releases immediately. Bind a car once, then let
+        // steering and movement run independently of the arrival animation.
+        internal BoardingLane Lane { get; }
+        readonly Queue<Move> waiting=new();
+        readonly List<Rider> rolling=new(7);
+        sealed class Rider
+        {
+            public RawImage image;
+            public bool audible;
+            public float nextPuff;
+        }
+        bool docking;
+        float opening;
+        public bool Boarding => Lane.Count>0 || waiting.Count>0;
+        public bool ReadyToDock => Lane.Arrived;
+        public Move FirstMove => Lane[0].move;
+
+        public void Dispatch(Move move)
         {
             var car=SourceCar(move.Index);
             car.color=Color.white;
-            fx.Ring(SourcePoint(move.Index),Select,stepX*.73f);
+            var start=SourcePoint(move.Index);
+            Pos(car.rectTransform,start.x,start.y);
+            fx.Ring(start,Select,stepX*.73f);
+            waiting.Enqueue(move);
+            Launch();
             Refresh();
         }
 
-        // Keep the tap order even when consecutive cars are travelling different distances.
-        public IEnumerator Sail(Move move, int streak, int backlog)
+        // Cars returning from the lower deck use a short lift through the
+        // crossing lane. Keep those transitions exclusive to that lane.
+        void Launch()
         {
-            var car=SourceCar(move.Index);
-            var rect=car.rectTransform;
-            if (move.Index<0)
+            while (waiting.Count>0 && Lane.Count<7)
             {
-                spareCars[-1-move.Index]=null;
-                rect.SetParent(deck,false);
-                SyncReserve();
-            }
-            else cars[move.Index]=null;
-            crossing=move.Index>=0;
-            rect.SetAsLastSibling();
-            var color=Paint[move.Color];
-            var path=Route(move,true);
-            float speed=Mathf.Min(2.4f,1+backlog*.45f);
-            // A sideways exit needs a short turn before the wheels start rolling.
-            var initial=path.RotationAt(0);
-            float steering=Quaternion.Angle(rect.localRotation,initial)/950f/speed;
-            var resting=rect.localRotation;
-            for (float t=0;t<steering;t+=Time.deltaTime)
-            {
-                rect.localRotation=Quaternion.Slerp(resting,initial,Mathf.SmoothStep(0,1,t/steering));
-                yield return null;
-            }
-            float duration=(.35f+path.Length*.00035f)/speed;
-            sound.PlayDrive(duration);
-            float nextPuff=0;
-            for (float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
-            {
-                float t=elapsed/duration;
-                float distance=path.Length*Mathf.Lerp(t,Mathf.SmoothStep(0,1,t),.66f);
-                Vector2 pt=path.Sample(distance,out var tangent);
-                Pos(rect,pt.x,pt.y);
-                rect.localRotation=DeckPath.RotationFor(tangent);
-                if (elapsed>=nextPuff)
+                bool lift=waiting.Peek().Index<0;
+                if (Lane.Count>0 && (lift || Lane[0].move.Index<0)) break;
+                if (lift && docking) break;
+                var move=waiting.Dequeue();
+                var car=SourceCar(move.Index);
+                if (lift)
                 {
-                    fx.Trail(pt-tangent*(carSize.y*.43f),color,tangent);
-                    nextPuff=elapsed+.025f;
+                    spareCars[-1-move.Index]=null;
+                    car.rectTransform.SetParent(deck,false);
+                    Scale(car.rectTransform,1);
+                    SyncReserve();
                 }
-                float shift=Mathf.SmoothStep(0,1,t*1.6f);
-                for (int i=move.Slot;i<parked.Count;i++)
-                    PositionParked(i,Vector2.Lerp(vessel.LocalBay(i),vessel.LocalBay(i+1),shift));
-                yield return null;
+                else cars[move.Index]=null;
+                car.rectTransform.SetAsLastSibling();
+                Lane.Add(move,Route(move,true));
+                rolling.Add(new Rider { image=car });
             }
-            crossing=false;
+        }
+
+        void AdvanceTraffic(float dt)
+        {
+            if (waiting.Count>0) Launch();
+            if (Lane.Count==0) return;
+            if (!docking)
+            {
+                int slot=FirstMove.Slot;
+                opening=slot>=parked.Count ? 1 : Mathf.Min(1,opening+dt/.105f);
+                float shift=Mathf.SmoothStep(0,1,opening);
+                for (int i=slot;i<parked.Count;i++)
+                    PositionParked(i,Vector2.Lerp(vessel.LocalBay(i),vessel.LocalBay(i+1),shift));
+            }
+            // Bound the substep on frame stalls. Intersections are swept even
+            // inside a substep, including a car braking at a merge.
+            dt=Mathf.Min(dt,.1f);
+            int steps=Mathf.Max(1,Mathf.CeilToInt(dt*60));
+            for (int k=0;k<steps;k++) Lane.Step(dt/steps,!docking && opening>=1);
+            for (int i=0;i<Lane.Count;i++)
+            {
+                var trip=Lane[i];
+                var view=rolling[i];
+                var rect=view.image.rectTransform;
+                Pos(rect,trip.point.x,trip.point.y);
+                var turn=DeckPath.RotationFor(trip.heading);
+                rect.localRotation=trip.turn>=trip.steering ? turn :
+                    Quaternion.Slerp(Quaternion.identity,turn,Mathf.SmoothStep(0,1,trip.turn/trip.steering));
+                if (trip.speed<=0) continue;
+                if (!view.audible)
+                {
+                    view.audible=true;
+                    sound.PlayDrive(trip.duration,Lane.Count);
+                }
+                if (Time.time>=view.nextPuff)
+                {
+                    fx.Trail(trip.point-trip.heading*(carSize.y*.43f),Paint[trip.move.Color],trip.heading);
+                    view.nextPuff=Time.time+.022f+.004f*Lane.Count;
+                }
+            }
+        }
+
+        public IEnumerator Dock(int streak)
+        {
+            var move=FirstMove;
+            var car=rolling[0].image;
+            var rect=car.rectTransform;
+            var color=Paint[move.Color];
+            Lane.RemoveFirst();
+            rolling.RemoveAt(0);
+            opening=0;
             rect.SetParent(ferry,false);
             rect.localRotation=Quaternion.identity;
             var arrival=vessel.LocalBay(move.Slot);
@@ -320,16 +369,16 @@ namespace FerryPop
             if (!move.Matched)
             {
                 sound.Play("park");
-                // The deck spring absorbs the landing without resizing the car.
-                yield return new WaitForSeconds(.085f);
+                // Next car can approach on the very next frame.
                 yield break;
             }
 
+            docking=true;
             int start=move.Slot-2;
             sound.Play("match",streak);
             float beat=.085f/HarborAudio.Pitch(streak);
             int burst=0;
-            for (float elapsed=0;elapsed<.36f;elapsed+=Time.deltaTime)
+            for (float elapsed=0;elapsed<.335f;elapsed+=Time.deltaTime)
             {
                 while (burst<3 && elapsed>=burst*beat)
                 {
@@ -338,25 +387,26 @@ namespace FerryPop
                 }
                 for (int i=0;i<3;i++)
                 {
-                    float t=Mathf.Clamp01((elapsed-i*beat)/.18f);
-                    float scale=1+.42f*Mathf.Sin(Mathf.PI*t)-t*t;
+                    float t=Mathf.Clamp01((elapsed-i*beat)/.155f);
+                    float scale=1-t*t;
                     var item=parked[start+i].rectTransform;
                     Scale(item,Mathf.Max(0,scale));
                     var slot=vessel.LocalBay(start+i);
                     Pos(item,slot.x,slot.y-70*t*t);
-                    item.localEulerAngles=new Vector3(0,0,20*(1-i)*t);
+                    item.localEulerAngles=new Vector3(0,0,9*(1-i)*t);
                 }
                 yield return null;
             }
             for (int i=0;i<3;i++) Object.Destroy(parked[start+i].gameObject);
             parked.RemoveRange(start,3);
-            for (float t=0;t<1 && start<parked.Count;t+=Time.deltaTime/.12f)
+            for (float t=0;t<1 && start<parked.Count;t+=Time.deltaTime/.095f)
             {
                 for (int i=start;i<parked.Count;i++)
                     PositionParked(i,Vector2.Lerp(vessel.LocalBay(i+3),vessel.LocalBay(i),Mathf.SmoothStep(0,1,t)));
                 yield return null;
             }
             for (int i=start;i<parked.Count;i++) PositionParked(i,vessel.LocalBay(i));
+            docking=false;
         }
     }
 }
