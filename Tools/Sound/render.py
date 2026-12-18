@@ -429,6 +429,44 @@ def actions():
     m.add(.006, s("impactWood_light_000", 1.45, length=.084), .32)
     m.save("click", .311)
 
+    # Lower the spare deck on a soft descending fifth. The landing has
+    # its own park cue at 320 ms, so leave the final frames quiet.
+    m = Mix(.32)
+    t = times(.32)
+    arc = np.sin(np.pi*t/.32)
+    phase = TAU * np.cumsum(hz(72) * 2**(-7*t/(12*.32))) / RATE
+    m.add(0, s("drop_002", hz(72)/798, length=.11), .37)
+    m.add(0, (np.sin(phase) + .18*np.sin(2*phase)) * arc**1.4, .17)
+    m.add(0, s("thrusterFire_000", .92, start=.89, length=.32,
+               low=440, high=3600) * arc, .33)
+    m.save("stow", .279)
+
+    # Two crossing gusts and a glint on each passing roof.
+    m = Mix(.64)
+    for pos, offset, reverse in [(0, .32, False), (.22, 1.76, True)]:
+        air = s("thrusterFire_000", lambda u: .84+1.2*np.sin(np.pi*u/.42),
+                start=offset, length=.42, low=340, high=5100, reverse=reverse)
+        m.add(pos, air * np.sin(np.pi*times(.42)/.42)**1.7, .67)
+    for pos, note in [(0,65),(.102,69),(.181,72),(.242,77),(.311,81),(.386,77),(.46,72),(.538,69)]:
+        m.add(pos, s("glass_001", hz(note+12)/1916, length=.16, release=.06), .16)
+        m.add(pos, s("rollover5", hz(note)/540, length=.078), .13)
+        m.add(pos, mallet(note, "musicbox", .18), .131)
+    m.save("shuffle", .316)
+
+    # Accelerating magnetic pulse resolves into the separate match at 570 ms.
+    m = Mix(.57)
+    t = times(.57)
+    u = t/.57
+    pulse = .69+.31*np.sin(TAU*(4*t+14*t*t))
+    lift = np.sin(np.pi*u**2)**.55 * pulse
+    phase = TAU * np.cumsum(hz(53) * 2**(2*u*u)) / RATE
+    m.add(0, np.sin(phase + .58*np.sin(2*phase)) * lift, .21)
+    m.add(0, s("engineCircular_000", lambda x: .69+2.5*x, start=1.3, length=.57,
+               low=110, high=3300) * lift, .39)
+    m.add(0, s("select_002", .82), .26)
+    m.add(.30, s("glass_001", .73, length=.26, reverse=True, attack=.15, release=.018), .24)
+    m.save("magnet", .305)
+
 
 def check_headroom(clips):
     """Test the volume contract, then stress the pitched combo at faster tap rates."""
@@ -476,7 +514,7 @@ def check():
     files = list(OUT.glob("*.wav"))
     seconds = {"tap":.13, "drive":.37, "park":.25, "block":.35, "match":.92,
                "win":1.96, "lose":1.41, "undo":.43, "hint":.73, "click":.113,
-               "music":64 * BEAT}
+               "stow":.32, "shuffle":.64, "magnet":.57, "music":64 * BEAT}
     assert sorted(p.stem for p in files) == sorted(seconds)
     assert sum(p.stat().st_size for p in files) < 5_500_000
     clips = {}
