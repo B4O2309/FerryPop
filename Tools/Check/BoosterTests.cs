@@ -12,7 +12,8 @@ internal static class BoosterTests
     }
 
     private static Puzzle Board(int capacity, params string[] rows) =>
-        new Puzzle(new LevelData { id = 1, title = "Boosters", rows = rows, trayCapacity = capacity });
+        new Puzzle(new LevelData { id = 1, title = "Boosters", rows = rows, trayCapacity = capacity },
+            new BoosterStock { undo = 3, shuffle = 1, reserve = 3, magnet = 2 });
 
     private static void Tap(Puzzle p, params int[] cells)
     {

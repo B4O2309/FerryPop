@@ -12,6 +12,7 @@ namespace FerryPop
         {
             var level = new LevelData();
             JsonUtility.FromJsonOverwrite(json, level);
+            level.firstClearRewards ??= new BoosterReward();
             return level;
         }
 
@@ -20,6 +21,7 @@ namespace FerryPop
             if (string.IsNullOrWhiteSpace(json)) throw new ArgumentException("Tệp kho booster trống.");
             var stock = new BoosterStock();
             JsonUtility.FromJsonOverwrite(json, stock);
+            stock.assistance ??= new LossAssistance();
             return stock;
         }
 

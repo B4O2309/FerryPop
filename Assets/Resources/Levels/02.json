@@ -3,6 +3,12 @@
   "title": "Cầu Gió",
   "tip": "Giữ xe để xem đường qua hai cửa.",
   "trayCapacity": 5,
+  "firstClearRewards": {
+    "undo": 0,
+    "shuffle": 0,
+    "reserve": 1,
+    "magnet": 0
+  },
   "border": {
     "thickness": 24,
     "left": 2,

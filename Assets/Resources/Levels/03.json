@@ -3,6 +3,12 @@
   "title": "Vịnh San Hô",
   "tip": "Mở lối bên trái hoặc phải thanh chắn.",
   "trayCapacity": 6,
+  "firstClearRewards": {
+    "undo": 1,
+    "shuffle": 1,
+    "reserve": 0,
+    "magnet": 0
+  },
   "border": {
     "thickness": 14,
     "left": 5,

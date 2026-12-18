@@ -1,6 +1,24 @@
 {
-    "undo": 5,
-    "shuffle": 2,
-    "reserve": 3,
-    "magnet": 2
+    "undo": 3,
+    "shuffle": 1,
+    "reserve": 1,
+    "magnet": 1,
+    "assistance": {
+        "enabled": true,
+        "hintAt": 2,
+        "firstAt": 3,
+        "secondAt": 5,
+        "firstReward": {
+            "undo": 1,
+            "shuffle": 0,
+            "reserve": 0,
+            "magnet": 0
+        },
+        "secondReward": {
+            "undo": 0,
+            "shuffle": 0,
+            "reserve": 1,
+            "magnet": 0
+        }
+    }
 }

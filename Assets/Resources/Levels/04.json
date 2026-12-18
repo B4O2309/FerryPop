@@ -3,6 +3,12 @@
   "title": "Đảo Vẹt",
   "tip": "Ba cửa cùng dùng 7 chỗ đỗ.",
   "trayCapacity": 7,
+  "firstClearRewards": {
+    "undo": 0,
+    "shuffle": 0,
+    "reserve": 1,
+    "magnet": 1
+  },
   "border": {
     "thickness": 4,
     "left": 2,

@@ -37,6 +37,7 @@ internal static class RuleTests
         CheckLastSlot();
         CheckSearch();
         BoosterTests.Run();
+        ProgressTests.Run();
     }
 
     private static void CheckBoardValidation()
