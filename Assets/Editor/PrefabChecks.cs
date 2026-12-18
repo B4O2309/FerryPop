@@ -69,6 +69,10 @@ namespace FerryPop.Editor
             Require(hud.picker.PageSize>0 && hud.picker.stars.Length==hud.picker.PageSize &&
                 hud.picker.titles.Length==hud.picker.PageSize,"Invalid level picker page.");
             Require(hud.victory.stars.Length==3,"Three reward stars required.");
+            foreach(var file in new[]{"PrizeGlow","PrizePanel","GiftBase","GiftLid","Trophy","Card950","BoosterCount"})
+                Require(Resources.Load<Texture2D>("Art/Harbor/"+file),"Missing reward artwork "+file);
+            foreach(var file in new[]{"reveal","collect"})
+                Require(Resources.Load<AudioClip>("Audio/"+file),"Missing reward sound "+file);
             foreach(var id in AssetDatabase.FindAssets("t:Prefab",new[]{"Assets/Prefabs"}))
             {
                 var go=AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(id));

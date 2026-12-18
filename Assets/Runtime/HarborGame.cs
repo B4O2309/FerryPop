@@ -87,10 +87,18 @@ namespace FerryPop
         void Load(int index)
         {
             current=index;
+            bool guide=campaign.Begin(WinKey(Level));
             puzzle=new Puzzle(Level,stock);
             total=puzzle.Remaining;
             Redraw();
-            Debug.Log($"[Ferry Pop] Ready {Level.id}");
+            if (guide)
+            {
+                SaveCampaign();
+                Hint();
+                Message("Đi theo vệt mây để bắt đầu nhé!");
+                Debug.Log($"[Ferry Pop] Auto hint {Level.id}");
+            }
+            LogStock("Ready "+Level.id);
         }
         void Redraw()
         {
@@ -98,6 +106,7 @@ namespace FerryPop
             StopAllCoroutines();
             animating=false;
             pending.Clear();
+            ResetPrize();
             ResetBoosters();
             fx.Clear();
             Close();
@@ -151,8 +160,14 @@ namespace FerryPop
             }
             yard.Tick(time);
             if (messageUntil>0 && time>=messageUntil) { messageUntil=0; DefaultNote(); }
+            if (collecting) return;
             ReadPointer();
-            if (Input.GetKeyDown(KeyCode.R)) Load(current);
+            if (collecting) return;
+            if (Input.GetKeyDown(KeyCode.R))
+            {
+                if (mode==ScreenMode.Won) LeaveVictory(true);
+                else Load(current);
+            }
             else if (Input.GetKeyDown(KeyCode.Escape) && mode==ScreenMode.Select) Close();
             else if (mode==ScreenMode.Play)
             {
@@ -352,7 +367,7 @@ namespace FerryPop
                 Message(puzzle.UndoLeft==0 ? "Đã hết lượt Hoàn tác." : "Chưa có bước đưa xe để hoàn tác.",true);
                 return;
             }
-            RecordUse(Boost.Undo);
+            SaveCampaign();
             sound.Play("undo");
             Redraw();
             StartCoroutine(Bounce(actionUndo));
@@ -399,7 +414,7 @@ namespace FerryPop
                 var level=levels[i];
                 picker.destinations[j].texture=i==current?picker.selected:picker.regular;
                 picker.titles[j].text=$"{level.id:00}   ·   {level.title}";
-                picker.stars[j].enabled=!testing && PlayerPrefs.GetInt(WinKey(level),0)!=0;
+                picker.stars[j].enabled=campaign.Cleared(WinKey(level));
             }
             picker.previous.gameObject.SetActive(page>0);
             picker.next.gameObject.SetActive(start+picker.PageSize<levels.Length);
@@ -413,26 +428,52 @@ namespace FerryPop
             Debug.Log($"[Ferry Pop] {puzzle.Status} {Level.id} in {puzzle.Turns} taps");
             mode=won?ScreenMode.Won:ScreenMode.Lost;
             bool last=current==levels.Length-1;
-            if (won && !testing)
-            {
-                PlayerPrefs.SetInt(WinKey(Level),1);
-                PlayerPrefs.Save();
-            }
+            bool first=won && !campaign.Cleared(WinKey(Level));
+            var reward=won ? campaign.Win(Level.firstClearRewards) : campaign.Lose();
+            SaveCampaign();
+            LogStock("Outcome "+Level.id+" first="+first+" losses="+campaign.Losses);
             sound.Play(won?"win":"lose");
+            if (!won && reward!=null)
+            {
+                StartCoroutine(AssistanceGift(reward));
+                return;
+            }
+
+            CreateResult(won);
+            if (!won) { ShowRescue(); return; }
+            fx.Celebrate();
+            yard.Depart();
+            for (int i=0;i<results.stars.Length;i++)
+                StartCoroutine(Reward(results.stars[i],i));
+            results.headline.text=last?"Hoàn thành!":"Cất cánh!";
+            results.detail.text=$"{Level.title}  ·  Đã ghép {total/3} bộ xe";
+            results.primaryText.text=last?"Chọn bến":"Màn tiếp theo";
+            int cleared=0, triples=0;
+            foreach (var level in levels)
+                if (campaign.Cleared(WinKey(level)))
+                {
+                    cleared++;
+                    foreach (var row in level.rows)
+                        foreach (char cell in row) if (LevelData.Colors.IndexOf(cell)>=0) triples++;
+                }
+            bool finale=!testing && (last || first && cleared==levels.Length);
+            if (reward!=null || finale)
+            {
+                if (finale)
+                {
+                    results.headline.text=cleared==levels.Length ? "Trọn hành trình!" : "Về đích!";
+                    results.detail.text=$"Đã qua {cleared}/{levels.Length} bến  ·  {triples/3} bộ ba";
+                }
+                if (reward!=null) results.primaryText.text="Nhận & tiếp tục";
+                PreparePrize(reward,finale,false);
+            }
+        }
+
+        void CreateResult(bool won)
+        {
             results=Instantiate(won?hud.victory:hud.defeat,hud.origin,false);
             modal=(RectTransform)results.transform;
             StartCoroutine(Bounce(results.card));
-            if (won)
-            {
-                fx.Celebrate();
-                yard.Depart();
-                for (int i=0;i<results.stars.Length;i++)
-                    StartCoroutine(Reward(results.stars[i],i));
-                results.headline.text=last?"Hoàn thành!":"Cất cánh!";
-                results.detail.text=$"{Level.title}  ·  Đã ghép {total/3} bộ xe";
-                results.primaryText.text=last?"Chọn bến":"Màn tiếp theo";
-            }
-            else ShowRescue();
         }
         IEnumerator Reward(RectTransform star,int number)
         {
@@ -461,13 +502,15 @@ namespace FerryPop
             }
             else if (mode==ScreenMode.Lost && Hit(p,rescueReserve)) Request(Boost.Reserve);
             else if (mode==ScreenMode.Lost && Hit(p,rescueMagnet)) Request(Boost.Magnet);
-            else if (Hit(p,results.restart)) { sound.Play("click"); Load(current); }
+            else if (Hit(p,results.restart))
+            {
+                if (mode==ScreenMode.Won) LeaveVictory(true);
+                else { sound.Play("click"); Load(current); }
+            }
             else if (Hit(p,results.primary))
             {
                 if (mode==ScreenMode.Lost) { Undo(); return; }
-                sound.Play("click");
-                if (current+1<levels.Length) Load(current+1);
-                else { Load(0); SelectPage(0); }
+                LeaveVictory(false);
             }
         }
     }

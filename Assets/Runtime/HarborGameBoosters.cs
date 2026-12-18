@@ -13,32 +13,63 @@ namespace FerryPop
         bool boosting;
         RectTransform rescueReserve,rescueMagnet;
 
-        BoosterStock stock;
+        CampaignProgress campaign;
+        BoosterStock stock => campaign.Stock;
         Counter undoCount,shuffleCount,reserveCount,magnetCount;
-
-        // One wallet for the whole campaign. Save spent amounts independently
-        // of level progress. A designer playtest never spends the player's stock.
+        const string ProgressKey="ferrypop.campaign.1";
         const string SpentKey="ferrypop.spent.";
+
         void LoadStock()
         {
-            stock=Catalog.LoadBoosters();
-            if (testing || Application.isEditor) return;
-            int Balance(Boost action,int initial) =>
-                initial-Mathf.Clamp(PlayerPrefs.GetInt(SpentKey+action,0),0,initial);
-            stock.undo=Balance(Boost.Undo,stock.undo);
-            stock.shuffle=Balance(Boost.Shuffle,stock.shuffle);
-            stock.reserve=Balance(Boost.Reserve,stock.reserve);
-            stock.magnet=Balance(Boost.Magnet,stock.magnet);
+            var initial=Catalog.LoadBoosters();
+            if (testing)
+            {
+                campaign=new CampaignProgress(initial);
+                return;
+            }
+            string saved=PlayerPrefs.GetString(ProgressKey,"");
+            if (saved.Length>0)
+            {
+                campaign=new CampaignProgress(initial,JsonUtility.FromJson<CampaignSave>(saved));
+                return;
+            }
+
+            // Migrate the previous stars and spending exactly once. Credit each
+            // cleared board before subtracting uses consumed in the older player.
+            campaign=new CampaignProgress(initial);
+            foreach (var level in levels)
+            {
+                string key=WinKey(level);
+                if (PlayerPrefs.GetInt(key,0)==0) continue;
+                campaign.Begin(key);
+                campaign.Win(level.firstClearRewards);
+            }
+            int Remaining(Boost action,int count) =>
+                count-Mathf.Clamp(PlayerPrefs.GetInt(SpentKey+action,0),0,count);
+            stock.undo=Remaining(Boost.Undo,stock.undo);
+            stock.shuffle=Remaining(Boost.Shuffle,stock.shuffle);
+            stock.reserve=Remaining(Boost.Reserve,stock.reserve);
+            stock.magnet=Remaining(Boost.Magnet,stock.magnet);
+            SaveCampaign();
         }
 
-        void RecordUse(Boost action)
+        void SaveCampaign()
         {
-            if (testing || Application.isEditor) return;
-            string key=SpentKey+action;
-            int spent=Mathf.Clamp(PlayerPrefs.GetInt(key,0),0,BoosterStock.MaxUses-1);
-            PlayerPrefs.SetInt(key,spent+1);
+            if (testing) return;
+            PlayerPrefs.SetString(ProgressKey,JsonUtility.ToJson(campaign.Snapshot()));
             PlayerPrefs.Save();
         }
+
+#if UNITY_EDITOR
+        public static void ResetPlayerProgress()
+        {
+            foreach (var level in Catalog.Load()) PlayerPrefs.DeleteKey(WinKey(level));
+            foreach (var action in new[]{Boost.Undo,Boost.Shuffle,Boost.Reserve,Boost.Magnet})
+                PlayerPrefs.DeleteKey(SpentKey+action);
+            PlayerPrefs.SetString(ProgressKey,JsonUtility.ToJson(new CampaignSave()));
+            PlayerPrefs.Save();
+        }
+#endif
 
         // Counters stay legible when the artwork is dimmed. They are children of
         // the original buttons, so the loss dialog gets the same values on clone.
@@ -65,7 +96,7 @@ namespace FerryPop
 
             public void Show(int value)
             {
-                number.fontSize=value<10 ? 38 : 31;
+                number.fontSize=value<10 ? 38 : value<100 ? 31 : value<1000 ? 22 : 16;
                 number.text=value.ToString();
                 if (icon) icon.color=value>0 ? Color.white : new Color(.55f,.63f,.75f,.65f);
             }
@@ -160,7 +191,7 @@ namespace FerryPop
                 yield break;
             }
 
-            RecordUse(action);
+            SaveCampaign();
             RefreshCounters();
             if (rescue) Close();
             boosting=true;
@@ -194,6 +225,8 @@ namespace FerryPop
         {
             results.detail.text=puzzle.Tray.Length>=puzzle.Capacity?
                 $"Phà đã đầy cả {puzzle.Capacity} chỗ.":"Không còn đường lên phà.";
+            if (campaign.HintPending)
+                results.detail.text="Chơi lại để xem nước đi gợi ý.";
             rescueReserve=rescueMagnet=null;
             notePanel.gameObject.SetActive(false);
             messageUntil=0;
