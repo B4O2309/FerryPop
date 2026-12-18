@@ -7,13 +7,38 @@ namespace FerryPop
 {
     public sealed partial class HarborGame
     {
-        enum Boost { None, Shuffle, Reserve, Magnet }
+        enum Boost { None, Undo, Shuffle, Reserve, Magnet }
         readonly System.Random deals=new System.Random();
         Boost queued;
         bool boosting;
         RectTransform rescueReserve,rescueMagnet;
 
+        BoosterStock stock;
         Counter undoCount,shuffleCount,reserveCount,magnetCount;
+
+        // One wallet for the whole campaign. Save spent amounts independently
+        // of level progress. A designer playtest never spends the player's stock.
+        const string SpentKey="ferrypop.spent.";
+        void LoadStock()
+        {
+            stock=Catalog.LoadBoosters();
+            if (testing || Application.isEditor) return;
+            int Balance(Boost action,int initial) =>
+                initial-Mathf.Clamp(PlayerPrefs.GetInt(SpentKey+action,0),0,initial);
+            stock.undo=Balance(Boost.Undo,stock.undo);
+            stock.shuffle=Balance(Boost.Shuffle,stock.shuffle);
+            stock.reserve=Balance(Boost.Reserve,stock.reserve);
+            stock.magnet=Balance(Boost.Magnet,stock.magnet);
+        }
+
+        void RecordUse(Boost action)
+        {
+            if (testing || Application.isEditor) return;
+            string key=SpentKey+action;
+            int spent=Mathf.Clamp(PlayerPrefs.GetInt(key,0),0,BoosterStock.MaxUses-1);
+            PlayerPrefs.SetInt(key,spent+1);
+            PlayerPrefs.Save();
+        }
 
         // Counters stay legible when the artwork is dimmed. They are children of
         // the original buttons, so the loss dialog gets the same values on clone.
@@ -135,6 +160,7 @@ namespace FerryPop
                 yield break;
             }
 
+            RecordUse(action);
             RefreshCounters();
             if (rescue) Close();
             boosting=true;

@@ -16,8 +16,10 @@ internal static class CampaignTests
         ("XXX.XXX", 3, 39, 7, new[] { 10 })
     };
 
-    public static void Run(IReadOnlyDictionary<int, LevelData> levels, IReadOnlyDictionary<int, int> minima, int budget)
+    public static void Run(IReadOnlyDictionary<int, LevelData> levels, IReadOnlyDictionary<int, int> minima,
+        int budget, BoosterStock stock)
     {
+        var empty = new BoosterStock { undo = 0, shuffle = 0, reserve = 0, magnet = 0 };
         int won = 0, lost = 0;
         for (int id = 1; id <= Targets.Length; id++)
         {
@@ -29,7 +31,7 @@ internal static class CampaignTests
             if (!levels.TryGetValue(id, out var level))
                 throw new InvalidOperationException($"Campaign level {id:00} is missing.");
             var target = Targets[id - 1];
-            var p = new Puzzle(level);
+            var p = new Puzzle(level, stock);
             Require(p.Remaining == target.cars && p.Capacity == target.berths, "car or berth count changed.");
             Require(level.rows.Sum(row => row.Count(c => c == '#')) == target.obstacles, "obstacle count changed.");
             Require(level.border?.mask?.FirstOrDefault() == target.rim, $"expected top rim {target.rim}.");
@@ -54,9 +56,8 @@ internal static class CampaignTests
             {
                 var variant = new Puzzle(new LevelData
                 {
-                    id = id, title = level.title, rows = level.rows, border = level.border, trayCapacity = n,
-                    boosters = new BoosterLimits { undo = 0, shuffle = 0, reserve = 0, magnet = 0 }
-                });
+                    id = id, title = level.title, rows = level.rows, border = level.border, trayCapacity = n
+                }, empty);
                 var result = Solver.Solve(variant, budget);
                 Require(!result.Exhausted, $"budget reached testing {n} berths.");
                 Require((result.Moves != null) == (n >= minimum), $"unexpected outcome with {n} berths.");
@@ -68,9 +69,9 @@ internal static class CampaignTests
                 }
             }
         }
-        CheckLastBerth(new Puzzle(levels[5]), budget);
-        CheckOpeningTree(new Puzzle(levels[5]), budget);
-        BoosterTests.CheckCampaign(levels, budget);
+        CheckLastBerth(new Puzzle(levels[5], stock), budget);
+        CheckOpeningTree(new Puzzle(levels[5], empty), budget);
+        BoosterTests.CheckCampaign(levels, budget, stock);
         Console.WriteLine($"PASS  Campaign minimum berths 3/4/5/6/7, capacity sweep {won} solvable, {lost} unsolvable");
     }
 
@@ -125,7 +126,7 @@ internal static class CampaignTests
         bool allowed = p.UndoLeft > 0;
         if (blue.CanUndo != allowed || blue.Undo() != allowed ||
             (allowed && (blue.UndoLeft != p.UndoLeft - 1 || blue.Tray != p.Tray || blue.Cars != p.Cars)))
-            throw new InvalidOperationException("Campaign 05: undo after a loss ignored the level limit.");
+            throw new InvalidOperationException("Campaign 05: undo after a loss ignored the shared stock.");
         if (!p.TryMove(24, out var move) || !move.Path.SequenceEqual(new[] { 24, 23, 22, 15, 8, 9, 10, 3 }) ||
             !move.Matched || p.Tray != "PPGR" || p.Status != GameStatus.Playing)
             throw new InvalidOperationException("Campaign 05: orange must detour left and clear three cars before loss.");

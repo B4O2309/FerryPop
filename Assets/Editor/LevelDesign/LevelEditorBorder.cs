@@ -50,7 +50,7 @@ namespace FerryPop.Editor
             Slider("Trên", 3, y+128, ref border.top);
             Slider("Dưới", 4, y+153, ref border.bottom);
             // One slider drag is a single history item, just like one stroke.
-            if (field >= 3 && field <= 7 && Event.current.rawType == EventType.MouseUp) field = -1;
+            if (field >= 3 && Event.current.rawType == EventType.MouseUp) field = -1;
 
             Fill(new Rect(x, y+183, w, 1), Well, 0);
             float unit = (w+6)/3;

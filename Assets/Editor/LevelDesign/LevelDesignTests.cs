@@ -130,39 +130,45 @@ namespace FerryPop.Editor
             Debug.Log("[Level Editor] PASS legacy, invalid and per-level capacities, minimum and replay.");
         }
 
-        private static void CheckBoosters()
+        private static void CheckBoosterStock()
         {
-            const string legacy = "{\"id\":1,\"title\":\"Bến cũ\",\"rows\":[\"RRR\"]}";
-            LevelData Parse(string limits) => LevelFiles.Parse(legacy.Replace("{", "{\"boosters\":" + limits + ","));
-            bool Defaults(BoosterLimits b) => b.undo == 3 && b.shuffle == 1 && b.reserve == 2 && b.magnet == 1;
+            var defaults = new BoosterStock();
+            Expect(defaults.undo == 5 && defaults.shuffle == 2 && defaults.reserve == 3 && defaults.magnet == 2,
+                "campaign defaults");
+            var loaded = Catalog.LoadBoosters();
+            var copy = loaded.Copy();
+            copy.undo++;
+            Expect(copy.undo != loaded.undo && loaded.undo == Catalog.LoadBoosters().undo, "independent stock copies");
+            var partial = Catalog.ParseBoosters("{\"undo\":0,\"magnet\":99}");
+            Expect(partial.undo == 0 && partial.magnet == BoosterStock.MaxUses &&
+                partial.shuffle == defaults.shuffle && partial.reserve == defaults.reserve, "preserve disabled boosters");
+            var board = LevelFiles.Parse("{\"id\":1,\"title\":\"Bến cũ\",\"rows\":[\"RRR\"],\"boosters\":{\"undo\":1}}");
+            Expect(!JsonUtility.ToJson(board).Contains("\"boosters\""), "level snapshots never contain stock");
 
-            var level = LevelFiles.Parse(legacy);
-            Expect(Defaults(level.boosters) && Defaults(Parse("null").boosters), "legacy and null allowances");
-            level.boosters = null;
-            Expect(Defaults(level.GetBoosterLimits()), "runtime fallback for missing limits");
-            level = Parse("{\"undo\":0,\"magnet\":99}");
-            Expect(level.boosters.undo == 0 && level.boosters.magnet == BoosterLimits.MaxUses &&
-                level.boosters.shuffle == 1 && level.boosters.reserve == 2, "partial settings retain explicit zeros");
-            var spent = level.GetBoosterLimits();
-            spent.magnet--;
-            Expect(level.GetBoosterLimits().magnet == 99, "a playthrough cannot spend the next attempt's uses");
-
-            foreach (string key in new[] { "undo", "shuffle", "reserve", "magnet" })
-                foreach (int n in new[] { -1, BoosterLimits.MaxUses + 1 })
-                {
-                    var bad = Parse("{\"" + key + "\":" + n + "}");
-                    Expect(LevelFiles.CheckShapeAndColors(bad) != null, "editor rejects invalid " + key);
-                    Reject(bad.Validate, "invalid " + key + " " + n);
-                }
-
-            level.boosters = new BoosterLimits { undo = 0, shuffle = 0, reserve = 0, magnet = 0 };
-            LevelFiles.Resize(level, 4, 2);
-            var duplicate = LevelFiles.Parse(JsonUtility.ToJson(level));
-            Expect(duplicate.boosters.undo == 0 && duplicate.boosters.shuffle == 0 &&
-                duplicate.boosters.reserve == 0 && duplicate.boosters.magnet == 0 &&
-                LevelAnalysis.Analyze(duplicate).Status == LevelAnalysis.Outcome.Solved,
-                "resizing, undo snapshots, duplication and solver allow all boosters off");
-            Debug.Log("[Level Editor] PASS booster defaults, limits, independent attempts and disabled boosters.");
+            string folder = Path.Combine("Temp", "FerryPopTests");
+            string path = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                string initial = LevelFiles.WriteStock(path, partial, null);
+                foreach (string key in new[] { "undo", "shuffle", "reserve", "magnet" })
+                    foreach (int n in new[] { -1, BoosterStock.MaxUses + 1 })
+                    {
+                        var invalid = Catalog.ParseBoosters("{\"" + key + "\":" + n + "}");
+                        Reject(() => LevelFiles.WriteStock(path, invalid, initial), "invalid " + key);
+                    }
+                Expect(File.ReadAllText(path) == initial, "validation before write");
+                var edited = new BoosterStock { undo = 0, shuffle = 7, reserve = 99, magnet = 3 };
+                LevelFiles.WriteStock(path, edited, initial);
+                Reject(() => LevelFiles.WriteStock(path, defaults, initial), "stale stock overwrite");
+                var saved = Catalog.ParseBoosters(File.ReadAllText(path));
+                Expect(saved.undo == 0 && saved.shuffle == 7 && saved.reserve == 99 && saved.magnet == 3,
+                    "save shared stock independently of level JSON");
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+            Debug.Log("[Level Editor] PASS shared stock, validated writes, independent files and stale edits.");
         }
 
         private static void CheckBorder()
@@ -228,7 +234,7 @@ namespace FerryPop.Editor
         {
             CheckObstacleStamps();
             CheckCapacity();
-            CheckBoosters();
+            CheckBoosterStock();
             CheckBorder();
             var sample = Board("BB#YR", "G...B", "YRGYG", "##R##");
             LevelFiles.CheckIds(sample.id, "", Array.Empty<string>());
@@ -272,16 +278,11 @@ namespace FerryPop.Editor
                 check.title = "Bến thử";
                 check.trayCapacity = 5;
                 check.border.thickness = 12;
-                check.boosters = new BoosterLimits { undo = 0, shuffle = 4, reserve = 6, magnet = 99 };
                 LevelFiles.Write(file, check, saved);
                 Reject(() => LevelFiles.Write(file, sample, saved), "stale overwrite");
                 var edited = LevelFiles.Parse(File.ReadAllText(file));
                 Expect(edited.title == check.title && edited.trayCapacity == check.trayCapacity &&
                     edited.border.thickness == 12, "preserve newer title, capacity and rim");
-                var playTest = Catalog.FromJson(JsonUtility.ToJson(edited));
-                Expect(playTest.boosters.undo == 0 && playTest.boosters.shuffle == 4 &&
-                    playTest.boosters.reserve == 6 && playTest.boosters.magnet == 99,
-                    "save, reload and playtest with independent limits");
             }
             finally
             {

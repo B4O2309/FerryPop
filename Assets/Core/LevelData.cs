@@ -2,31 +2,6 @@ using System;
 
 namespace FerryPop
 {
-    [Serializable]
-    public sealed class BoosterLimits
-    {
-        public const int MaxUses = 99;
-        public int undo = 3;
-        public int shuffle = 1;
-        public int reserve = 2;
-        public int magnet = 1;
-
-        public BoosterLimits Copy() => (BoosterLimits)MemberwiseClone();
-
-        public void Validate()
-        {
-            void Check(int uses, string name)
-            {
-                if (uses < 0 || uses > MaxUses)
-                    throw new ArgumentException($"Số lượt {name} phải từ 0 đến {MaxUses}.");
-            }
-            Check(undo, "Hoàn tác");
-            Check(shuffle, "Tráo xe");
-            Check(reserve, "Dự bị");
-            Check(magnet, "Nam châm");
-        }
-    }
-
     // Public fields allow Unity JsonUtility and the standalone checker to read the same file.
     [Serializable]
     public sealed class LevelData
@@ -40,12 +15,8 @@ namespace FerryPop
         public string title;
         public string tip;
         public int trayCapacity = MaxCapacity;
-        public BoosterLimits boosters = new BoosterLimits();
         public MapBorder border = new MapBorder();
         public string[] rows;
-
-        // Each attempt spends its own allowance, leaving the authored level intact.
-        public BoosterLimits GetBoosterLimits() => boosters?.Copy() ?? new BoosterLimits();
 
         public void Validate()
         {
@@ -53,7 +24,6 @@ namespace FerryPop
             if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException($"Level {id}: missing title.");
             if (trayCapacity < MinCapacity || trayCapacity > MaxCapacity)
                 throw new ArgumentException($"Level {id}: trayCapacity must be {MinCapacity}–{MaxCapacity}.");
-            boosters?.Validate();
             if (rows == null || rows.Length < 1 || rows.Length > MaxSide)
                 throw new ArgumentException($"Level {id}: expected 1–{MaxSide} rows.");
 

@@ -10,6 +10,7 @@ namespace FerryPop.Editor
     internal static class LevelFiles
     {
         internal const string Folder = "Assets/Resources/Levels";
+        internal const string StockPath = "Assets/Resources/BoosterStock.json";
         internal static readonly string[] ColorNames = { "Đỏ", "Lam", "Vàng", "Lục", "Tím", "Cam" };
 
         internal static string[] Paths() => !Directory.Exists(Folder) ? Array.Empty<string>() :
@@ -119,11 +120,19 @@ namespace FerryPop.Editor
             }
         }
 
-        internal static string Write(string path, LevelData level, string original)
+        internal static string Write(string path, LevelData level, string original) =>
+            WriteJson(path, JsonUtility.ToJson(level, true) + "\n", original);
+
+        internal static string WriteStock(string path, BoosterStock stock, string original)
+        {
+            stock.Validate();
+            return WriteJson(path, JsonUtility.ToJson(stock, true) + "\n", original);
+        }
+
+        private static string WriteJson(string path, string json, string original)
         {
             // Re-read the file at the last possible moment. A stale editor must not
             // replace an external designer's work or use a filename already taken.
-            string json = JsonUtility.ToJson(level, true) + "\n";
             string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp~";
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             try
@@ -141,7 +150,7 @@ namespace FerryPop.Editor
                     for (int retry = 0; ; retry++)
                     {
                         if (!File.Exists(path) || File.ReadAllText(path) != original)
-                            throw new IOException("Tệp đã đổi trên đĩa. Hãy tải lại hoặc nhân bản trước khi lưu.");
+                            throw new IOException("Tệp đã đổi trên đĩa. Hãy tải lại trước khi lưu.");
                         try
                         {
                             File.Replace(temp, path, null);

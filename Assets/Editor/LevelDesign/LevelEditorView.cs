@@ -45,6 +45,7 @@ namespace FerryPop.Editor
         private void OnProjectChange()
         {
             car = null;
+            if (!stockDirty) ReloadStock();
             Repaint();
         }
 
@@ -118,7 +119,7 @@ namespace FerryPop.Editor
             float side = narrow ? content : Mathf.Clamp(content * .42f, 330, 440);
             float left = narrow ? content : content - side - 10;
             float detailsHeight = narrow ? 105 : 63;
-            float boostersHeight = narrow ? 86 : 63;
+            float boostersHeight = narrow ? 117 : 63;
             float metadata = detailsHeight + 9 + boostersHeight;
             const float paletteHeight = 344;
             const float solverOffset = paletteHeight + 9;
@@ -148,8 +149,8 @@ namespace FerryPop.Editor
         {
             float x = 12;
             Text(new Rect(x, 5, 245, 22), "FERRY POP    /    LEVEL EDITOR", Mint, bold, 12);
-            Text(new Rect(x+w-124, 5, 124, 22), hasUnsavedChanges ? "Chưa lưu" : IsNew ? "Bản nháp" : "Đã lưu",
-                hasUnsavedChanges ? Gold : Muted, center, 11);
+            Text(new Rect(x+w-124, 5, 124, 22), levelDirty ? "Màn chưa lưu" : IsNew ? "Bản nháp" : "Màn đã lưu",
+                levelDirty ? Gold : Muted, center, 11);
             Rect pick = new Rect(x, 33, w - 184, 29);
             string name = IsNew ? $"Màn {draft.id:D2}" : Path.GetFileName(source);
             if (Press(pick, name + "   ·   " + draft.title, tooltip: "Mở hoặc tải lại màn từ JSON")) PickLevel(pick);
@@ -164,7 +165,7 @@ namespace FerryPop.Editor
             }
             if (Press(new Rect(x+2*d, 70, d-6, 32), "Chơi thử", tooltip: "Play bằng bản nháp, không ghi tệp"))
                 PlayTest();
-            if (Press(new Rect(x+3*d, 70, d-6, 32), "Lưu JSON", accent: true))
+            if (Press(new Rect(x+3*d, 70, d-6, 32), "Lưu JSON", accent: true, tooltip: "Chỉ lưu thiết kế màn (Ctrl+S)"))
                 SaveLevel();
             string problem = LevelFiles.CheckShapeAndColors(draft);
             string status = notice ?? problem ?? "Bấm Kiểm tra để đo số chỗ cần dùng hoặc Lời giải để xem đường đi.";
@@ -214,35 +215,48 @@ namespace FerryPop.Editor
         {
             Fill(r, Panel);
             float x = r.x + 12, w = r.width - 24;
-            Text(new Rect(x, r.y + (narrow ? 5 : 10), 164, 20), "Lượt booster mỗi lần chơi", Mint, bold);
+            Text(new Rect(x, r.y + (narrow ? 5 : 10), 164, 20), "Kho booster chung", Mint, bold);
             Text(new Rect(narrow ? x+w-158 : x, r.y + (narrow ? 5 : 32), 158, 20),
-                $"0 để tắt   ·   Tối đa {BoosterLimits.MaxUses} lượt", Muted, label, 11);
+                $"0 để tắt   ·   Tối đa {BoosterStock.MaxUses} lượt", Muted, label, 11);
 
-            float left = narrow ? x : x + 176;
+            float actions = x + w - 157, buttonY = r.y + (narrow ? 83 : 27);
+            string state = stockError != null ? "Lỗi đọc kho" : stockDirty ? "Kho chưa lưu" : "Dùng cho tất cả các màn";
+            Text(new Rect(narrow ? x : actions, narrow ? buttonY : r.y+6, 157, 21), state,
+                stockError != null ? Coral : stockDirty ? Gold : Muted, center, 11);
+            if (Press(new Rect(actions, buttonY, 72, 24), "Tải lại", tooltip: "Đọc lại BoosterStock.json"))
+            {
+                if (!stockDirty || EditorUtility.DisplayDialog("Tải lại kho", "Bỏ thay đổi chưa lưu của kho booster?",
+                    "Tải lại", "Giữ bản nháp")) ReloadStock();
+            }
+            if (Press(new Rect(actions+78, buttonY, 79, 24), "Lưu kho", stockDirty, true,
+                "Chỉ lưu số lượt ban đầu dùng chung cho tất cả các màn")) SaveStock();
+            if (stock == null) return;
+
+            float left = narrow ? x : x + 164;
             float top = r.y + (narrow ? 29 : 6);
-            float step = (x + w - left + 8) / 4;
+            float step = ((narrow ? x+w : actions-14) - left + 8) / 4;
             void Counter(string name, int index, ref int uses)
             {
                 float start = left + index * step, width = step - 8;
-                bool invalid = uses < 0 || uses > BoosterLimits.MaxUses;
+                bool invalid = uses < 0 || uses > BoosterStock.MaxUses;
                 Text(new Rect(start, top, width, 19), name, invalid ? Coral : uses == 0 ? Muted : Ink, center, 11);
                 float y = top + 21;
                 float button = Mathf.Min(25, width * .25f);
                 bool less = Press(new Rect(start, y, button, 24), "−", uses > 0);
                 int next = EditorGUI.IntField(new Rect(start+button+3, y+1, width-2*button-6, 22), uses);
-                bool more = Press(new Rect(start+width-button, y, button, 24), "+", uses < BoosterLimits.MaxUses);
+                bool more = Press(new Rect(start+width-button, y, button, 24), "+", uses < BoosterStock.MaxUses);
                 if (less || more)
-                    next = Mathf.Clamp(uses + (more ? 1 : -1), 0, BoosterLimits.MaxUses);
+                    next = Mathf.Clamp(uses + (more ? 1 : -1), 0, BoosterStock.MaxUses);
                 if (next == uses) return;
-                // A typed number is one edit. Each click on a stepper stands alone.
-                Remember(less || more ? -1 : 8 + index);
                 uses = next;
-                Changed(!less && !more);
+                field = -1;
+                MarkDirty();
+                Notify("Lưu kho để áp dụng số lượt ban đầu cho mọi màn. Lưu JSON chỉ ghi thiết kế màn.");
             }
-            Counter("Hoàn tác", 0, ref draft.boosters.undo);
-            Counter("Tráo xe", 1, ref draft.boosters.shuffle);
-            Counter("Dự bị", 2, ref draft.boosters.reserve);
-            Counter("Nam châm", 3, ref draft.boosters.magnet);
+            Counter("Hoàn tác", 0, ref stock.undo);
+            Counter("Tráo xe", 1, ref stock.shuffle);
+            Counter("Dự bị", 2, ref stock.reserve);
+            Counter("Nam châm", 3, ref stock.magnet);
         }
 
         private void PalettePanel(Rect r)

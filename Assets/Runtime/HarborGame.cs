@@ -63,6 +63,7 @@ namespace FerryPop
             notePanel=hud.notePanel;
             progressWidth=progress.rectTransform.sizeDelta.x;
             fx=new Spray(hud);
+            LoadStock();
             CreateCounters();
             Load(0);
         }
@@ -86,7 +87,7 @@ namespace FerryPop
         void Load(int index)
         {
             current=index;
-            puzzle=new Puzzle(Level);
+            puzzle=new Puzzle(Level,stock);
             total=puzzle.Remaining;
             Redraw();
             Debug.Log($"[Ferry Pop] Ready {Level.id}");
@@ -348,13 +349,14 @@ namespace FerryPop
             if (!puzzle.Undo())
             {
                 sound.Play("block");
-                Message(puzzle.UndoLeft==0 ? "Đã hết lượt Hoàn tác." : "Chưa có thao tác để hoàn tác.",true);
+                Message(puzzle.UndoLeft==0 ? "Đã hết lượt Hoàn tác." : "Chưa có bước đưa xe để hoàn tác.",true);
                 return;
             }
+            RecordUse(Boost.Undo);
             sound.Play("undo");
             Redraw();
             StartCoroutine(Bounce(actionUndo));
-            Message("Đã hoàn tác lượt vừa rồi.");
+            Message("Đã hoàn tác bước đưa xe vừa rồi.");
         }
         void Hint()
         {
@@ -402,6 +404,7 @@ namespace FerryPop
             picker.previous.gameObject.SetActive(page>0);
             picker.next.gameObject.SetActive(start+picker.PageSize<levels.Length);
             picker.footer.enabled=levels.Length<=picker.PageSize;
+            picker.footer.text="Booster dùng chung cho mọi màn";
             StartCoroutine(Bounce(picker.card));
         }
 

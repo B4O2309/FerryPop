@@ -34,10 +34,11 @@ namespace FerryPop
         private readonly ulong borderCells;
         private readonly int[] queue;
         private readonly int[] parent;
-        private enum ActionKind { Move, Shuffle, Reserve, Magnet }
-        // A tap and a whole booster activation each have exactly one undo boundary.
+        // Only boardings since the last booster belong to player undo.
+        // Live attempts share the campaign stock. Solver clones never spend it.
+        private readonly BoosterStock stock;
         private readonly List<(ulong cars, string layout, string tray, string reserve,
-            int remaining, int reserveCount, ActionKind action)> history = new();
+            int remaining, int reserveCount)> history = new();
         private ulong reachable;
 
         public int Capacity { get; }
@@ -47,12 +48,12 @@ namespace FerryPop
         public bool HasTopRowCars { get; }
         public int Height => layout.Length / Width;
         public int Remaining { get; private set; } // Cars still on the map.
-        public int Turns => history.Count;
-        public int UndoLeft { get; private set; }
-        public int ShuffleLeft { get; private set; }
-        public int ReserveLeft { get; private set; }
-        public int MagnetLeft { get; private set; }
-        public bool CanUndo => Turns > 0 && UndoLeft > 0;
+        public int Turns { get; private set; }
+        public int UndoLeft => stock.undo;
+        public int ShuffleLeft => stock.shuffle;
+        public int ReserveLeft => stock.reserve;
+        public int MagnetLeft => stock.magnet;
+        public bool CanUndo => history.Count > 0 && UndoLeft > 0;
         public GameStatus Status { get; private set; }
         public string Tray { get; private set; } = "";
         public string Reserve { get; private set; } // Fixed slots. A dot is an empty berth.
@@ -65,15 +66,12 @@ namespace FerryPop
         private bool Solid(int index) => layout[index] == '#' || IsBorder(index);
         public char this[int i] => layout[i] == '#' ? '#' : (Cars & Bit(i)) == 0 ? '.' : layout[i];
 
-        public Puzzle(LevelData level)
+        public Puzzle(LevelData level, BoosterStock stock = null)
         {
             if (level == null) throw new ArgumentNullException(nameof(level));
             level.Validate();
-            var limits = level.GetBoosterLimits();
-            UndoLeft = limits.undo;
-            ShuffleLeft = limits.shuffle;
-            ReserveLeft = limits.reserve;
-            MagnetLeft = limits.magnet;
+            this.stock = stock ?? new BoosterStock();
+            this.stock.Validate();
             layout = string.Concat(level.rows);
             Capacity = level.trayCapacity;
             Reserve = new string('.', Capacity);
@@ -103,10 +101,8 @@ namespace FerryPop
             HasTopRowCars = source.HasTopRowCars;
             queue = new int[layout.Length];
             parent = new int[layout.Length];
-            UndoLeft = source.UndoLeft;
-            ShuffleLeft = source.ShuffleLeft;
-            ReserveLeft = source.ReserveLeft;
-            MagnetLeft = source.MagnetLeft;
+            stock = source.stock.Copy();
+            Turns = source.Turns;
             history.AddRange(source.history);
             Cars = source.Cars;
             Tray = source.Tray;
@@ -280,8 +276,13 @@ namespace FerryPop
             Commit(index, slot, matched);
         }
 
-        private void Save(ActionKind action = ActionKind.Move) =>
-            history.Add((Cars, layout, Tray, Reserve, Remaining, ReserveCount, action));
+        private void Spend(ref int balance)
+        {
+            balance--;
+            // Older snapshots may refer to cars already moved by this booster.
+            history.Clear();
+            Turns++;
+        }
 
         private void RemoveSource(int index)
         {
@@ -301,7 +302,8 @@ namespace FerryPop
 
         private void Commit(int index, int slot, bool matched)
         {
-            Save();
+            history.Add((Cars, layout, Tray, Reserve, Remaining, ReserveCount));
+            Turns++;
             char color = SourceColor(index);
             RemoveSource(index);
 
@@ -318,8 +320,7 @@ namespace FerryPop
             slots = Array.Empty<int>();
             if (ReserveLeft == 0 || count == 0) return false;
 
-            Save(ActionKind.Reserve);
-            ReserveLeft--;
+            Spend(ref stock.reserve);
             slots = new int[count];
             int first = Tray.Length - count;
             var lower = Reserve.ToCharArray();
@@ -355,8 +356,7 @@ namespace FerryPop
             if (found != selected.Length) return false;
 
             // Resolve atomically. There need not be two empty berths to collect two cars.
-            Save(ActionKind.Magnet);
-            MagnetLeft--;
+            Spend(ref stock.magnet);
             sources = selected;
             foreach (int index in sources) RemoveSource(index);
             Tray = Tray.Remove(Tray.Length - waiting);
@@ -417,8 +417,7 @@ namespace FerryPop
                     candidate.layout = new string(draft);
                 }
                 if (Solver.Solve(candidate, searchBudget).Moves == null) continue;
-                Save(ActionKind.Shuffle);
-                ShuffleLeft--;
+                Spend(ref stock.shuffle);
                 layout = candidate.layout;
                 return true;
             }
@@ -458,24 +457,18 @@ namespace FerryPop
         public bool Undo()
         {
             if (!CanUndo) return false;
-            UndoLeft--;
+            stock.undo--;
             return Rollback();
         }
 
-        // Solver backtracking is free. Player undo always spends one of its own
-        // uses, even when it restores a different booster from the history.
+        // Search can backtrack even when the player has no undo uses left.
         internal bool Rollback()
         {
-            if (Turns == 0) return false;
-            ActionKind action;
-            (Cars, layout, Tray, Reserve, Remaining, ReserveCount, action) = history[Turns - 1];
-            switch (action)
-            {
-                case ActionKind.Shuffle: ShuffleLeft++; break;
-                case ActionKind.Reserve: ReserveLeft++; break;
-                case ActionKind.Magnet: MagnetLeft++; break;
-            }
-            history.RemoveAt(Turns - 1);
+            int last = history.Count - 1;
+            if (last < 0) return false;
+            (Cars, layout, Tray, Reserve, Remaining, ReserveCount) = history[last];
+            history.RemoveAt(last);
+            Turns--;
             Refresh();
             return true;
         }

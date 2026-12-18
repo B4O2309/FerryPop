@@ -43,7 +43,14 @@ internal static class Program
             foreach (var level in levels.Values)
                 if (Check(level, simulate) is int berths) minima.Add(level.id, berths);
             if (minima.Count != levels.Count) return 1;
-            if (campaign) CampaignTests.Run(levels, minima, Budget);
+            if (campaign)
+            {
+                string stockPath = Path.Combine(Path.GetDirectoryName(DefaultFolder()), "BoosterStock.json");
+                var stock = JsonSerializer.Deserialize<BoosterStock>(File.ReadAllText(stockPath), options)
+                    ?? throw new InvalidDataException($"Missing stock in {stockPath}.");
+                stock.Validate();
+                CampaignTests.Run(levels, minima, Budget, stock);
+            }
             return 0;
         }
         catch (Exception e)

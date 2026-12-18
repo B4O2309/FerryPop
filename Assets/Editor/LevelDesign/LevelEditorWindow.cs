@@ -11,6 +11,11 @@ namespace FerryPop.Editor
     {
         [SerializeField] private LevelData draft;
         [SerializeField] private string source, original, baseline;
+        [SerializeField] private BoosterStock stock;
+        [SerializeField] private string stockOriginal, stockBaseline;
+        [SerializeField] private bool stockDirty;
+        private bool levelDirty;
+        private string stockError;
         [SerializeField] private int brush;
         [SerializeField] private bool editingBorder, eraseBorder;
         [SerializeField] private StampShape blockShape;
@@ -68,7 +73,7 @@ namespace FerryPop.Editor
             titleContent = new GUIContent("Ferry Pop  /  Level Editor");
             minSize = new Vector2(414, 470);
             wantsMouseMove = true;
-            saveChangesMessage = "Bản thiết kế màn chưa được lưu. Bạn có muốn lưu JSON trước khi đóng?";
+            if (!stockDirty) ReloadStock();
             if (draft?.rows == null || draft.rows.Length == 0)
             {
                 string first = LevelFiles.Paths().FirstOrDefault();
@@ -83,7 +88,6 @@ namespace FerryPop.Editor
             else
             {
                 draft.border ??= new MapBorder();
-                draft.boosters ??= new BoosterLimits();
                 MarkDirty();
             }
         }
@@ -97,7 +101,46 @@ namespace FerryPop.Editor
 
         private void MarkDirty()
         {
-            hasUnsavedChanges = JsonUtility.ToJson(draft) != baseline;
+            levelDirty = draft?.rows != null && JsonUtility.ToJson(draft) != baseline;
+            stockDirty = stock != null && JsonUtility.ToJson(stock) != stockBaseline;
+            hasUnsavedChanges = levelDirty || stockDirty;
+            saveChangesMessage = levelDirty && stockDirty ? "Lưu cả màn và kho booster chung trước khi đóng?" :
+                stockDirty ? "Lưu kho booster chung trước khi đóng?" : "Lưu bản thiết kế màn trước khi đóng?";
+        }
+
+        // This draft survives level changes. Level history and Ctrl+S only affect the board.
+        private void ReloadStock()
+        {
+            try
+            {
+                string raw = File.ReadAllText(LevelFiles.StockPath);
+                var read = Catalog.ParseBoosters(raw);
+                stock = read;
+                stockOriginal = raw;
+                stockBaseline = JsonUtility.ToJson(stock);
+                stockError = null;
+                MarkDirty();
+            }
+            catch (Exception e)
+            {
+                stockError = "Không đọc được kho booster. " + e.Message;
+                Notify(stockError, true);
+            }
+        }
+
+        private bool SaveStock()
+        {
+            try
+            {
+                stockOriginal = LevelFiles.WriteStock(LevelFiles.StockPath, stock, stockOriginal);
+                AssetDatabase.ImportAsset(LevelFiles.StockPath, ImportAssetOptions.ForceSynchronousImport);
+                stockBaseline = JsonUtility.ToJson(stock);
+                stockError = null;
+                MarkDirty();
+                Notify("Đã lưu kho dùng chung cho tất cả các màn. Chơi thử để kiểm tra.");
+                return true;
+            }
+            catch (Exception e) { Notify(e.Message, true); return false; }
         }
 
         private void ChangeDocument(LevelData level, string path, string json, bool duplicate)
@@ -112,7 +155,7 @@ namespace FerryPop.Editor
             Changed();
         }
 
-        private bool CanDiscard() => !hasUnsavedChanges ||
+        private bool CanDiscard() => !levelDirty ||
             EditorUtility.DisplayDialog("Đổi màn", "Các thay đổi chưa lưu sẽ mất. Bỏ bản chỉnh sửa này?",
                 "Bỏ thay đổi", "Tiếp tục chỉnh");
 
@@ -295,13 +338,19 @@ namespace FerryPop.Editor
 
         public override void SaveChanges()
         {
-            if (SaveLevel()) base.SaveChanges();
+            // Only the window-close prompt offers to save both dirty documents together.
+            if ((!levelDirty || SaveLevel()) && (!stockDirty || SaveStock())) base.SaveChanges();
             else EditorUtility.DisplayDialog("Chưa lưu được màn", notice, "Đóng");
         }
 
         private void PlayTest()
         {
             if (!ValidateLevel()) return;
+            if (stockDirty && !EditorUtility.DisplayDialog("Kho booster chưa lưu",
+                "Chơi thử sẽ dùng kho đã lưu. Bản nháp kho của bạn vẫn được giữ lại.",
+                "Dùng kho đã lưu", "Quay lại")) return;
+            try { Catalog.LoadBoosters(); }
+            catch (Exception e) { Notify(e.Message, true); return; }
             StopPreview();
             // Change dock layout outside the IMGUI event that owns the Play button.
             EditorApplication.delayCall += () =>

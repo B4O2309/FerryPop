@@ -14,6 +14,7 @@ namespace FerryPop.Editor
         [MenuItem("Ferry Pop/Check all levels")]
         public static void Check()
         {
+            Catalog.LoadBoosters();
             foreach (var level in Catalog.Load())
             {
                 var puzzle = new Puzzle(level);
