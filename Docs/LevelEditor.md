@@ -1,4 +1,4 @@
-# Thiết kế màn bằng Level Editor · Ferry Pop 5.9
+# Thiết kế màn bằng Level Editor · Ferry Pop 6.0
 
 **[Kho booster chung](#kho-booster-chung)** · **[Vẽ viền bản đồ](#vẽ-viền-bản-đồ)** · [Cấu hình viền trong JSON](Levels.md#cấu-hình-viền-trong-json) · [Vẽ vật cản](#chia-lối-trên-boong-bằng-vật-cản)
 
@@ -46,21 +46,21 @@ Hãy chừa ít nhất một ô ở hàng trên cùng cho xe ra. Nếu vật c�
 
 ## Kho booster chung
 
-1. Mở **Ferry Pop → Level Editor**. Tìm **Kho booster chung** ngay dưới thông tin bến. Các số này áp dụng cho toàn bộ chiến dịch.
-2. Dùng **−** và **+** hoặc nhập số từ **0 đến 99** cho từng loại. Đặt 0 để tắt riêng một loại. Không có giới hạn phụ cho từng màn.
-3. Nhấn **Lưu kho** để ghi vào [BoosterStock.json](../Assets/Resources/BoosterStock.json). **Tải lại** nạp kho đã lưu. **Lưu JSON** chỉ ghi nội dung màn, nên có thể sửa kho mà không đổi bố cục và ngược lại.
-4. Nhấn **Chơi thử** để dùng kho đã lưu. Mỗi phiên Play trong Editor bắt đầu với kho mới. Khi vẫn ở trong phiên đó, đổi màn hoặc chơi lại giữ số dư. Xuất lại WebGL để cập nhật bản chơi.
+Trong **Ferry Pop → Level Editor**, chọn bến rồi mở một trong ba tab dưới thông tin màn.
 
-```json
-{
-  "undo": 5,
-  "shuffle": 2,
-  "reserve": 3,
-  "magnet": 2
-}
-```
+| Tab | Chỉnh gì | Cách lưu |
+| --- | --- | --- |
+| **Thưởng lần đầu** | Số lượt Hoàn tác, Tráo xe, Dự bị và Nam châm khi thắng bến đang chọn lần đầu. Đặt cả bốn về 0 để bỏ quà booster. | **Lưu JSON** ghi `firstClearRewards` vào tệp của bến đó, ví dụ [màn 4](../Assets/Resources/Levels/04.json). |
+| **Kho chung** | Số lượt lúc bắt đầu chiến dịch. Mặc định là 3, 1, 1, 1 theo thứ tự trên. | **Lưu kho** ghi vào [BoosterStock.json](../Assets/Resources/BoosterStock.json). |
+| **Hỗ trợ khi thua** | Nhấn **Đang bật** hoặc **Đang tắt** để đổi trạng thái chung cho mọi bến. Chỉnh ba mốc và số lượt của từng loại trong hai gói quà. | **Lưu kho** ghi cả thiết lập hỗ trợ và kho ban đầu. **Tải lại** nạp lại hai tab từ đĩa. |
 
-Bản chơi lưu riêng số đã dùng cho từng loại. Ví dụ, khi người chơi đã dùng một Nam châm, tăng số ban đầu từ 2 lên 3 sẽ cho họ 2 lượt còn lại nếu bản mới sử dụng cùng dữ liệu trình duyệt. Giảm số ban đầu xuống dưới số đã dùng thì còn 0. Bộ giải kiểm tra từng màn mà không tiêu lượt trong kho. [Quy tắc tính lượt và Hoàn tác](Boosters.md#cách-tính-lượt).
+Mỗi ô số lượng nhận giá trị từ 0 đến 99. Số dư sau khi cộng nhiều quà có thể lớn hơn 99. Ba mốc phải tăng dần từ 1 đến 99. Mặc định sau 2 lần thua sẽ có gợi ý đầu ván sau, sau 3 lần được 1 Hoàn tác và sau 5 lần được 1 Dự bị. Chỉ tính ván thua ở bến chưa thắng khi đã hết cả bốn loại. [Quy tắc nhận quà](Boosters.md#hỗ-trợ-khi-thua).
+
+### Thử cấu hình
+
+1. Chọn **Đảo Vẹt**. Ở **Thưởng lần đầu**, kiểm tra Dự bị và Nam châm đều là 1. Mở **Chơi thử** để thử màn nháp với tiến độ riêng. Bản thử dùng thiết lập kho đã lưu.
+2. Để kiểm tra dữ liệu qua nhiều phiên, mở cảnh **Harbor** rồi nhấn **Play** bình thường. Trong Editor, **Kho chung → Đặt lại tiến độ** yêu cầu xác nhận trước khi xóa tiến độ chơi của dự án. Thao tác này giữ lựa chọn âm thanh và không ảnh hưởng bản web.
+3. Khi chỉ chỉnh quà, màn đã nhận sẽ không phát quà lần nữa. Nếu đổi bố cục khiến mã nhận diện bến thay đổi, game tính đó là bố cục mới. Đổi số dư ban đầu sẽ điều chỉnh số lượt còn lại theo phần đã nhận và đã dùng. Xuất lại WebGL để áp dụng thay đổi trên web.
 
 ## Chọn số chỗ và bố cục
 

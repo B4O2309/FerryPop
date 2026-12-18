@@ -1,4 +1,4 @@
-# Kiểm thử và tự đánh giá · Cảng Mây 5.9
+# Kiểm thử và tự đánh giá · Cảng Mây 6.0
 
 Ngày 18/12/2026. Unity 6000.3.12f1, .NET 10 và Chrome trên Windows. Thao tác trình duyệt được phát tự động với Playwright. [Video 5 màn](Demo.mp4) ghi hình và âm thanh trực tiếp từ bản WebGL.
 
@@ -23,10 +23,10 @@ Bộ kiểm thử duyệt toàn bộ thứ tự chạm hợp lệ đến lượt
 
 ## Kiểm thử Unity
 
-- **Ferry Pop → Tests → Level Editor** kiểm tra lưu kho booster chung độc lập với màn, từ chối ghi đè kho đã đổi, giá trị 0 đến 99, cọ viền, xoay vật cản, thay kích thước, tô trùng, ID trùng, lưu lại tiếng Việt, chống ghi đè khi tệp đã đổi và tạo màn 6 trong thư mục tạm. Mẫu 6 và 7 chỉ nằm trong [thư mục Editor](../Assets/Editor/BorderExamples).
+- **Ferry Pop → Tests → Level Editor** kiểm tra lưu quà mỗi bến, bật tắt hỗ trợ, thứ tự mốc, lưu kho booster chung độc lập với màn, từ chối ghi đè kho đã đổi, giá trị 0 đến 99, cọ viền, xoay vật cản, thay kích thước, tô trùng, ID trùng, lưu lại tiếng Việt, chống ghi đè khi tệp đã đổi và tạo màn 6 trong thư mục tạm. Mẫu 6 và 7 chỉ nằm trong [thư mục Editor](../Assets/Editor/BorderExamples).
 - **Tests → Fleet** kiểm tra 5 màn với 3 đến 7 chỗ. So kích thước thật của các bản thể prefab trên lưới và phà với cùng một kích thước tính theo ô, sai số dưới 0,01 đơn vị canvas. Đã kiểm tra bố cục lề lệch, mỗi ô nhận chạm, số điểm neo và trường hợp hoàn tác. Đã thử 45 trường hợp Nam châm có một hoặc hai xe chờ, trên phà từ 3 đến 7 chỗ, kể cả phà đầy. Kiểm tra riêng các hàng dự bị có từ 3 đến 7 chỗ, vị trí chạm và khoảng trống phía trên xe ở hàng đầu của màn tự tạo. Tâm xe trên đường cong được lấy mẫu mỗi 2 đơn vị canvas để phát hiện đi xuyên viền hay vật cản.
 - **Tests → Deck paths** kiểm tra các góc liên tiếp, đoạn ngắn, đích lệch, hướng đầu xe và tiếp tuyến. **Tests → Prefab links** kiểm tra tham chiếu hình ảnh, cánh quạt, UI, phông chữ và các ô đỗ.
-- **Check all levels** phát lại 114 lượt, đủ 38 bộ ba. Đối chiếu bằng SHA-256 cho thấy 291 tệp nguồn Unity của dự án trùng với các tệp tương ứng trong bản sao dùng để dựng WebGL.
+- **Check all levels** phát lại 114 lượt, đủ 38 bộ ba. Đối chiếu bằng SHA-256 cho thấy 311 tệp nguồn Unity của dự án trùng với các tệp tương ứng trong bản sao dùng để dựng WebGL.
 
 ## Kiểm thử bản chơi
 
@@ -34,27 +34,32 @@ Bộ kiểm thử duyệt toàn bộ thứ tự chạm hợp lệ đến lượt
 | --- | --- |
 | Mở HTML từ ổ đĩa với chuột | Chơi liên tục từ màn 1 đến màn 5. Cả năm lần đều hiện bảng thắng, tổng 114 lượt. |
 | Giải nén ZIP, chạy qua máy chủ cục bộ | Chrome ở 390 × 844 với cảm ứng mô phỏng. Qua đủ 5 màn bằng bảng chọn bến. Chạm 38 ô viền hoặc vật cản và 20 vị trí ở rìa lưới. Không xe nào lên phà. |
-| Kích thước hiển thị | Đo vùng màu xe trước và sau khi đỗ ở 720 × 1280 và 390 × 844. Sai khác lớn nhất khi đo vùng sơn là 1 pixel trên máy tính và 2 pixel khi đo vùng chứa 95% số điểm màu trên màn hình nhỏ. Phép đo đến mép màu ở màn 4 từng lệch 4 pixel. Trên cùng hai ảnh, dấu cộng trên nóc xe lệch tối đa 1 pixel. Unity kiểm tra riêng kích thước hình học. |
-| Giữ, kéo ra ngoài, gợi ý | Màn 1 thấy 450 pixel trắng trong vùng đo khi giữ xe, còn 0 khi hủy. Màn 5 kiểm tra thêm vệt mây tại góc rẽ. Chạm xe bị chặn hiện [thứ tự mở đường](Blockers.png). |
-| Thua, hoàn tác, ghép chỗ cuối | Cả 5 màn đều đã thử đầy phà, hoàn tác và chọn một xe ghép được bộ ngay ở ô cuối. Ván tiếp tục với đúng 2, 2, 3, 4, 4 xe. Chơi lại trả về hàng đỗ trống. Dùng một lượt Hoàn tác ở mỗi màn. Sang màn 5, chỉ còn lượt cuối cùng. |
-| Âm thanh | Tín hiệu Web Audio trên bản ZIP đạt đỉnh 0,116 khi bật, 0 khi tắt và 0,089 khi bật lại. Trên bản HTML, chạm thêm một xe lúc tắt tiếng vẫn cho tín hiệu 0. |
-| Video | Ghi canvas WebGL và âm thanh game. Bản 5 màn dài 59,65 giây ở tốc độ 1,7972×. Bản riêng màn 5 dài 29,37 giây ở tốc độ thường. [Video booster](Boosters.mp4) dài 32,49 giây ở tốc độ thường. Cả ba bản gốc xuất H.264, 720 × 1280, 30 hình/giây, AAC stereo. Các bản xem trong repo thu về 540 × 960. |
+| Kích thước hiển thị | Đo vùng màu xe trước và sau khi đỗ ở 720 × 1280 và 390 × 844. Sai khác lớn nhất khi đo vùng sơn là 1 pixel trên máy tính và 2 pixel khi đo vùng chứa 95% số điểm màu trên màn hình nhỏ. Unity kiểm tra riêng kích thước hình học. |
+| Giữ, kéo ra ngoài, gợi ý | Màn 1 thấy 446 pixel trắng trong vùng đo khi giữ xe, còn 0 khi hủy. Màn 5 kiểm tra thêm vệt mây tại góc rẽ. Chạm xe bị chặn hiện [thứ tự mở đường](Blockers.png). |
+| Thua, hoàn tác, ghép chỗ cuối | Đã làm đầy phà ở 5 màn. Dùng Hoàn tác ở 3 màn đầu. Màn 4 dùng Dự bị để đưa 7 xe xuống hàng dưới. Màn 5 dùng Nam châm để ghép bộ khi phà đầy. Thử lại nhánh ghép ở chỗ cuối, cả 5 ván tiếp tục với đúng 2, 2, 3, 4, 4 xe. |
+| Âm thanh | Tín hiệu Web Audio trên bản ZIP đạt đỉnh 0,116 khi bật, 0 khi tắt và 0,087 khi bật lại. Trên bản HTML, chạm thêm một xe lúc tắt tiếng vẫn cho tín hiệu 0. |
+| Video | Ghi canvas WebGL và âm thanh game. Bản 5 màn dài 59,66 giây ở tốc độ 1,7543×. Bản riêng màn 5 dài 27,87 giây ở tốc độ thường. [Video booster](Boosters.mp4) dài 33,63 giây ở tốc độ thường. [Video nhận quà](Rewards.mp4) dài 28,77 giây, từ lúc nhận gợi ý đến khi cứu ván và sang màn 2. Cả bốn bản gốc xuất H.264, 720 × 1280, 30 hình/giây, AAC stereo. Các bản xem trong repo thu về 540 × 960. |
 
 ## Kiểm thử booster
 
 - [Kiểm thử C#](../Tools/Check/BoosterTests.cs) kiểm tra kho dùng chung qua 5 màn, chơi lại, bản sao và thao tác thất bại. Thử phát lại lời giải sau khi tráo. Kiểm tra rằng chỉ bước đưa xe lên phà mới được hoàn tác, kể cả bước gọi xe từ hàng dự bị. Không thể lùi qua lần sử dụng booster gần nhất.
-- **Kho chung trên WebGL**. Bắt đầu với 5 Hoàn tác, 2 Tráo xe, 3 Dự bị và 2 Nam châm. Dùng một lần mỗi loại, sang màn 2 rồi chọn lại màn 1. Còn 4, 1, 2, 1 lượt. Sau khi dùng hết Dự bị và Nam châm, tải lại bản HTML vẫn còn 4, 1, 0, 0. Thử dùng hết lượt, bấm phím Z và cứu phà đầy. Khi hết cả ba cách cứu, bảng thua chỉ còn Chơi lại.
-- **Kiểm tra giới hạn**. Trên một bản thử riêng, cấu hình 0, 0, 0, 99. Dùng Nam châm ba lần liên tiếp trong cùng màn. Xác nhận sang màn 2 còn 96 lượt.
-- Trên Chrome, dùng Dự bị khi phà có 5 xe, lấy lại xe thứ hai và thứ tư, sau đó chuyển tiếp khi hàng trên có 3 xe. Hai xe cuối xuống đúng hai ô vừa trống. Thử thêm khi hàng dưới đầy, khi đang có xe chạy và khi cần hoàn tác việc lấy xe từ hàng dự bị.
-- Với hàng đỗ đỏ, đỏ, lam hình thành sau khi chạm thêm một xe đỏ, Nam châm hút đúng hai xe lam. Thử tiếp ở Eo Song Đảo với cả hai xe mục tiêu bị chặn. Đã thử cả Dự bị và Nam châm trên bảng thua và thử tráo xe ở màn có hàng dự bị. Khi [ghép ở phà đầy](Magnet.png), ba xe vàng nằm đúng ba ô cuối. Hai xe lam hiện lại đúng cột rồi ghép được tiếp.
+- **Kho chung trên WebGL** bắt đầu với 3 Hoàn tác, 1 Tráo xe, 1 Dự bị và 1 Nam châm. Ở Bến Nắng, dùng một lần mỗi loại, hoàn thành màn rồi nhận 1 Hoàn tác. Khi sang màn 2 còn 3, 0, 0, 0 lượt. [Ba xe lam ghép đúng tâm ba ô](Magnet.png).
 
-## Kiểm thử âm thanh 5.9
+## Thử thưởng lần đầu và hỗ trợ khi thua
 
-- **Giữ nguyên nhạc và màn chơi**. So với [bản 5.8](https://github.com/B4O2309/FerryPop/commit/cc3ca8f), cả 5 tệp JSON của màn và 14 tệp WAV giống từng byte. Kho chung nằm trong [một tệp riêng](../Assets/Resources/BoosterStock.json).
-- **Nguồn và âm lượng**. Đối chiếu 15 mẫu của Kenney với OGG trong 4 gói gốc và giấy phép CC0. Thử [ba cách chồng âm](Audio.md) tại 408 vị trí trên vòng nhạc. Đỉnh cao nhất khi mở mọi kênh tối đa là 0,941. Đỉnh khi chơi nhanh ở mức âm lượng trong game là 0,590.
+- [Kiểm thử tiến độ](../Tools/Check/ProgressTests.cs) kiểm tra mốc tùy chỉnh, tắt trợ giúp, kho chưa cạn, mất ván, chơi lại, lưu và nạp. [Kiểm thử chiến dịch](../Tools/Check/CampaignTests.cs) chạy hết 5 màn hai lần, nạp lại tiến độ giữa các màn. Cả hai vòng đều kết thúc với 5, 2, 3, 2 lượt.
+- Trên Chrome, dùng cạn kho rồi thua 6 ván ở màn 1. Tải lại sau lần thứ 2 vẫn nhận gợi ý. Lần thứ 3 [nhận Hoàn tác](Assist.png) và dùng ngay. Chọn lại xe sai trong cùng ván, bộ đếm vẫn là 3. Lần thứ 5 nhận Dự bị và chuyển cả 5 xe xuống dưới. Lần thứ 6 không phát thêm quà.
+- Thắng màn 1 rồi tải lại lúc hộp đang mở. Còn đúng 1 Hoàn tác. Dùng lượt vừa nhận, thắng lại rồi sang màn 2. Cả bốn loại vẫn bằng 0.
+- Đã mở 5.9 và 6.0 lần lượt trên cùng địa chỉ cục bộ bằng Chrome. Ở 5.9 dùng một Hoàn tác rồi thắng màn 1. Bản 6.0 ghi nhận đã thắng, số dư là 3, 1, 1, 1 và giữ nguyên sau khi chơi lại.
+- Trong lượt thử đầu, hai ngôi sao nhỏ đè lên tiêu đề. Đã nâng cả cụm và kiểm tra lại bảng [nhận hai loại quà](Reward.png) và [tổng kết hành trình](Trophy.png).
+
+## Kiểm thử âm thanh 6.0
+
+- So với [bản 5.9](https://github.com/B4O2309/FerryPop/commit/f5134f5), 14 tệp WAV cũ giống từng byte. Game thêm hai âm mở nắp và nhận quà. Dữ liệu 5 màn chỉ thêm trường `firstClearRewards`. Kho chung và hỗ trợ nằm trong [một tệp riêng](../Assets/Resources/BoosterStock.json).
+- Đối chiếu 15 mẫu của Kenney với danh sách nguồn và giấy phép CC0. Thử [các tổ hợp chồng âm](Audio.md) tại 408 vị trí trên vòng nhạc. Khi thắng, mở hộp và nhận 4 loại booster, tín hiệu đỉnh là 0,959 nếu đặt tất cả kênh ở mức tối đa và 0,617 ở mức chơi bình thường.
 - **Nhịp ghép và sao**. Ở cả bốn bậc, ba điểm bắt đầu trong tín hiệu PCM cách các mốc hẹn của hiệu ứng dưới 1 mili giây. Phép đo này không bao gồm độ trễ loa hay thời gian chờ khung hình.
 - **Nghe trên trình duyệt**. [Bài thử Web Audio](../Tools/Sound/web-audio.cjs) ghi nhận 15 tiếng động cơ cho 15 xe ở Cầu Gió. Năm bộ ba liên tiếp tăng 0, 2, 4, 7, 7 bán âm. Khi tạm dừng sau bộ thứ hai, kết quả là 0, 2, 0, 2, 4. Cả hai lần nhạc nền đều chạy ở 1×.
-- **Cảnh báo lúc khởi động**. Unity WebGL truy vấn độ dài khi 14 tệp còn đang nạp. Cảnh báo này cũng có ở bản 5.6. Trên Chrome đã thử, âm thanh phát từ lần chạm đầu, tắt và bật lại được.
+- **Cảnh báo lúc khởi động**. Unity WebGL truy vấn độ dài khi 16 tệp còn đang nạp. Cảnh báo này cũng có ở bản 5.6. Trên Chrome đã thử, âm thanh phát từ lần chạm đầu, tắt và bật lại được.
 
 ## Tự đánh giá và sửa sau khi thử
 

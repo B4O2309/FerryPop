@@ -1,6 +1,6 @@
-# Thiết kế và kiểm tra màn · Ferry Pop 5.9
+# Thiết kế và kiểm tra màn · Ferry Pop 6.0
 
-[Kho booster chung](LevelEditor.md#kho-booster-chung) nằm ngoài dữ liệu từng màn. Các số liệu dưới đây đo độ khó khi chơi từ đầu, không dùng [booster](Boosters.md). Khi thử trong game, Dự bị và Nam châm có thể mở thêm cơ hội cứu lượt.
+[Kho booster chung](LevelEditor.md#kho-booster-chung) và mốc hỗ trợ khi thua nằm trong tệp riêng. Mỗi màn lưu quà thắng lần đầu trong `firstClearRewards`. Bốn trường `undo`, `shuffle`, `reserve` và `magnet` nhận số nguyên từ 0 đến 99. Màn cũ thiếu phần này sẽ không phát quà. Các số liệu dưới đây đo độ khó khi chơi từ đầu, không dùng [booster](Boosters.md). Khi thử trong game, Dự bị và Nam châm có thể mở thêm cơ hội cứu lượt.
 
 **[Cấu hình viền trong JSON](#cấu-hình-viền-trong-json)** · [Vẽ trực tiếp trong Unity](LevelEditor.md#vẽ-viền-bản-đồ) · [Đo độ khó](#đo-độ-khó)
 

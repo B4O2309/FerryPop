@@ -1,6 +1,6 @@
 # Ferry Pop! · Cảng Mây
 
-**Unity 6000.3.12f1 · WebGL 5.9 · 5 màn · 114 xe** · [Video 1 phút](Docs/Demo.mp4) · [4 booster](Docs/Boosters.md) · [Nhật ký AI](Docs/AI-log.md) · [Thiết kế màn](Docs/LevelEditor.md) · [Kiểm thử](Docs/QA.md)
+**Unity 6000.3.12f1 · WebGL 6.0 · 5 màn · 114 xe** · [Video 1 phút](Docs/Demo.mp4) · [Nhận quà](Docs/Rewards.mp4) · [4 booster](Docs/Boosters.md) · [Nhật ký AI](Docs/AI-log.md) · [Thiết kế màn](Docs/LevelEditor.md) · [Kiểm thử](Docs/QA.md)
 
 Mở `FerryPop.html` trong gói chơi bằng Chrome hoặc Edge. [Hướng dẫn tự build](Docs/Build.md). Trong Unity, mở [Harbor.unity](Assets/Scenes/Harbor.unity) và nhấn **Play**. Chạm xe để lên phà. Giữ để xem đường, kéo ra ngoài để hủy. Ba xe cùng màu tự rời phà. Dọn sạch bãi, phà và dự bị để thắng. Nếu phà vẫn đầy sau khi xét bộ ba, bạn có thể cứu lượt hoặc chơi lại.
 
@@ -14,7 +14,7 @@ Mở `FerryPop.html` trong gói chơi bằng Chrome hoặc Edge. [Hướng dẫn
 
 Có thắng, thua, chơi lại, gợi ý và chọn màn. Viền phà và đệm chắn chia lối ra. Mọi cửa đều dẫn vào hàng đỗ chung. Xe giữ nguyên kích thước khi lên phà. Chạm xe bị chặn để xem [thứ tự mở lối](Docs/Blockers.png).
 
-Bốn nút dưới cùng cho phép **Hoàn tác**, **Tráo xe** khi có lời giải, chuyển xe xuống **Dự bị** và dùng **Nam châm** ghép đủ ba xe theo màu ở chỗ cuối đang có xe trên phà. Số trên nút là số lượt còn lại. Cả 5 màn dùng chung kho ban đầu gồm 5 Hoàn tác, 2 Tráo xe, 3 Dự bị và 2 Nam châm. Chơi lại giữ nguyên số lượt còn lại. [Cách chơi và tình huống minh họa](Docs/Boosters.md).
+Bốn nút dưới cùng cho phép **Hoàn tác**, **Tráo xe** khi có lời giải, chuyển xe xuống **Dự bị** và dùng **Nam châm** ghép đủ ba xe theo màu ở chỗ cuối đang có xe trên phà. Số trên nút là số lượt còn lại. Cả 5 màn dùng chung **3 Hoàn tác, 1 Tráo xe, 1 Dự bị và 1 Nam châm** lúc bắt đầu. [Quà lần đầu vượt bến](Docs/Reward.png) bổ sung tổng cộng 6 lượt ở bốn màn đầu. Màn 5 có [cúp Cảng Mây](Docs/Trophy.png). Khi hết cả bốn loại, người chơi có thể nhận [hỗ trợ khi thua](Docs/Boosters.md#hỗ-trợ-khi-thua).
 
 Mỗi màn là [một tệp JSON](Assets/Resources/Levels). Trong **Ferry Pop → Level Editor**, có thể vẽ màn 6, kiểm tra lời giải, chơi thử rồi lưu mà không cần sửa mã. Mình mới kiểm tra bằng trình duyệt trên máy tính và cảm ứng mô phỏng. Chưa đo hiệu năng trên điện thoại thật hoặc thử với người chơi mới.
 
@@ -35,5 +35,5 @@ Mình sẽ đưa điện thoại cho 5 người chưa biết luật, không hư�
 ### Nguồn tài nguyên
 
 - **Nhạc nền** · *Chạm mây* là nhạc gốc của dự án, viết bằng [Python và NumPy](Tools/Sound/render.py). Khi ghép liên tiếp, tiếng ghép tăng 0, 2, 4 rồi 7 bán âm. Nhạc nền giữ nguyên tốc độ và cao độ.
-- **Hiệu ứng âm thanh** · 15 mẫu của **Kenney** theo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) từ [Interface Sounds](https://kenney.nl/assets/interface-sounds), [UI Audio](https://kenney.nl/assets/ui-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) và [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds). Mẫu đã được cắt, lọc, đổi cao độ và phối cùng âm tổng hợp cho 13 hiệu ứng. Xem [từng mẫu và hiệu ứng sử dụng](Docs/Audio.md) cùng [tệp nguồn và giấy phép](Tools/Sound/Kenney).
+- **Hiệu ứng âm thanh** · 15 mẫu của **Kenney** theo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) từ [Interface Sounds](https://kenney.nl/assets/interface-sounds), [UI Audio](https://kenney.nl/assets/ui-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) và [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds). Mẫu đã được cắt, lọc, đổi cao độ và phối cùng âm tổng hợp cho 13 hiệu ứng. Hai âm mở hộp và nhận quà được tổng hợp riêng theo tông nhạc nền. Xem [từng mẫu và hiệu ứng sử dụng](Docs/Audio.md) cùng [tệp nguồn và giấy phép](Tools/Sound/Kenney).
 - **Hình ảnh và chữ** · [Mỹ thuật](Docs/Art.md) từ ImageGen và mã dựng giao diện. [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) theo [SIL OFL 1.1](Docs/Nunito-OFL.txt).

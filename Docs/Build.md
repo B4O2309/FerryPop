@@ -1,4 +1,4 @@
-# Chạy, kiểm tra và đóng gói · Ferry Pop 5.9
+# Chạy, kiểm tra và đóng gói · Ferry Pop 6.0
 
 ## Chạy dự án
 
@@ -38,6 +38,7 @@ Mở [địa chỉ cục bộ](http://127.0.0.1:8080/). Muốn mở trực tiế
 | [Core](../Assets/Core) | Luật và tìm đường bằng C# thuần. Bộ giải và trò chơi dùng chung quy tắc chuyển trạng thái. |
 | [Resources/Levels](../Assets/Resources/Levels) | Một JSON mỗi màn. Xem [mẫu màn 6](Levels.md). |
 | [Catalog](../Assets/Runtime/Catalog.cs) | Đọc tất cả màn, sắp xếp và kiểm tra mã trùng. |
+| [Lưu tiến độ](../Assets/Core/CampaignProgress.cs) và [nhận quà](../Assets/Runtime/HarborGameRewards.cs) | Lưu chênh lệch số lượt so với kho ban đầu, bến đã thắng và các mốc trợ giúp trong một bản ghi PlayerPrefs. Tách việc cộng quà khỏi hoạt ảnh mở nắp và bay về nút. |
 | [Điều khiển booster](../Assets/Runtime/HarborGameBoosters.cs) và [chuyển động](../Assets/Runtime/YardBoosters.cs) | Chờ xe cập phà, thực hiện thao tác, cập nhật số lượt ở thanh nút và bảng cứu lượt, rồi phát hiệu ứng. [Quy tắc và kiểm thử](Boosters.md). |
 | [HarborGame](../Assets/Runtime/HarborGame.cs) | Nhận thao tác, quản lý trạng thái giao diện, xếp hàng các chuyển động. |
 | [Yard](../Assets/Runtime/Yard.cs) | Lấy đường ngắn nhất từ logic, di chuyển xe, chèn xe cạnh màu cùng loại và thu gọn hàng. |
@@ -50,6 +51,10 @@ Mở [địa chỉ cục bộ](http://127.0.0.1:8080/). Muốn mở trực tiế
 | [Tools/Check](../Tools/Check) | Kiểm thử luật, kiểm tra màn và mô phỏng hai chiến thuật bằng .NET 10. |
 
 **Điểm cần lưu ý khi sửa game**. Nhấn vào xe gọi `Puzzle.TryPlan` để kiểm tra đường đi. Game chỉ xếp lại xe trên phà sau khi xác nhận. Thả trong cùng ô mới gọi `TryMove`. Rời ô hoặc mất tiêu điểm hủy lượt xem trước. Hàng đợi chỉ phát hoạt ảnh theo thứ tự. Hoàn tác khi xe đang chạy sẽ dừng hoạt ảnh, xóa hàng đợi và vẽ lại từ trạng thái vừa khôi phục.
+
+### Chuyển tiến độ từ 5.9
+
+Khi lần đầu mở 6.0 trong cùng vùng lưu, [HarborGameBoosters](../Assets/Runtime/HarborGameBoosters.cs) đọc các sao và số lần dùng trước đây. Số dư mới bằng kho ban đầu cộng quà của các bến đã thắng rồi trừ lượt từng dùng, tối thiểu là 0 cho từng loại. Người chưa qua đủ bốn bến đầu có thể thấy ít lượt hơn trước. Phần còn lại sẽ mở khi thắng các bến tương ứng. Dữ liệu mới dùng khóa `ferrypop.campaign.1`.
 
 ## Chỉnh 16 prefab
 
@@ -74,7 +79,7 @@ Sau khi chỉnh prefab, chọn **Ferry Pop → Tests → Prefab links** để ph
 
 ## Dựng lại tài nguyên
 
-Các PNG, WAV và font đã có sẵn. Chỉ chạy các lệnh tương ứng khi muốn xuất lại tài nguyên từ mã. Công cụ tạo ảnh giao diện dùng Node.js 22+ và sharp 0.35.5. Phần âm thanh dùng Python 3 và NumPy. Lệnh mặc định chỉ phối lại 13 hiệu ứng từ [15 mẫu CC0 của Kenney](../Tools/Sound/Kenney/sources.json). Lệnh `python Tools/Sound/render.py --theme` dành riêng cho việc dựng lại nhạc nền. Để kiểm tra bản có sẵn, chỉ cần chạy lệnh cuối.
+Các PNG, WAV và font đã có sẵn. Chỉ chạy các lệnh tương ứng khi muốn xuất lại tài nguyên từ mã. Công cụ tạo ảnh giao diện dùng Node.js 22+ và sharp 0.35.5. Phần âm thanh dùng Python 3 và NumPy. Lệnh mặc định phối lại 13 hiệu ứng từ [15 mẫu CC0 của Kenney](../Tools/Sound/Kenney/sources.json) và dựng hai âm nhận quà. Lệnh `python Tools/Sound/render.py --theme` dành riêng cho việc dựng lại nhạc nền. Để kiểm tra bản có sẵn, chỉ cần chạy lệnh cuối.
 
 ```sh
 npm install --no-save --no-package-lock sharp@0.35.5
