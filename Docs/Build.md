@@ -1,4 +1,4 @@
-# Chạy, kiểm tra và đóng gói · Ferry Pop 6.0
+# Chạy, kiểm tra và đóng gói · Ferry Pop 6.1
 
 ## Chạy dự án
 
@@ -50,11 +50,19 @@ Mở [địa chỉ cục bộ](http://127.0.0.1:8080/). Muốn mở trực tiế
 | [Editor](../Assets/Editor) | [Vẽ và chơi thử màn](LevelEditor.md), thiết lập nhập tài nguyên, kiểm tra liên kết, phát lại lời giải và dựng WebGL. |
 | [Tools/Check](../Tools/Check) | Kiểm thử luật, kiểm tra màn và mô phỏng hai chiến thuật bằng .NET 10. |
 
-**Điểm cần lưu ý khi sửa game**. Nhấn vào xe gọi `Puzzle.TryPlan` để kiểm tra đường đi. Game chỉ xếp lại xe trên phà sau khi xác nhận. Thả trong cùng ô mới gọi `TryMove`. Rời ô hoặc mất tiêu điểm hủy lượt xem trước. Hàng đợi chỉ phát hoạt ảnh theo thứ tự. Hoàn tác khi xe đang chạy sẽ dừng hoạt ảnh, xóa hàng đợi và vẽ lại từ trạng thái vừa khôi phục.
+### Điều phối nhiều xe
+
+[HarborGameInput](../Assets/Runtime/HarborGameInput.cs) giữ từng ngón riêng. Bắt đầu chạm để xem đường và thả ngay trên xe để xác nhận. Mỗi lần thả kiểm tra lại đường đi và trạng thái phà. Trong Unity, nếu nhiều ngón thả trong cùng khung hình thì game ưu tiên thứ tự bắt đầu chạm. Trên web, [HarborContacts.jslib](../Assets/Plugins/WebGL/HarborContacts.jslib) gom sự kiện con trỏ theo đúng thứ tự trình duyệt phát để giữ cả các lần thả xảy ra giữa hai khung hình. Hai ngón chạm cùng xe cũng chỉ tạo một lượt.
+
+[BoardingLane](../Assets/Runtime/BoardingLane.cs) cho xe trên các lối trống di chuyển song song. Mỗi xe phía sau kiểm tra khoảng cách tới **đoạn đường còn lại** của các xe đi trước. Khi hai xe vào cùng nút giao, xe đến lượt sau chờ ngay trước vùng xung đột. Khi xe trước đi qua, nó có thể tiếp tục. [DeckPath](../Assets/Runtime/DeckPath.cs) chia góc cua thành các đoạn ngắn. Mỗi bước chuyển động cũng được chia nhỏ để tránh nhảy qua vùng cần nhường đường khi tốc độ khung hình giảm.
+
+[Yard](../Assets/Runtime/Yard.cs) cho tối đa 7 xe hoạt động một lúc. Lượt tiếp theo vẫn được ghi nhận ngay nếu hợp lệ. Xe tới đoạn cuối phải đợi đến lượt và có ô trống. Phần dồn hàng, hiệu ứng ghép, nhịp âm thanh và tính thắng thua giữ thứ tự đã xác nhận. Khi dùng Dự bị, xe ở hàng dưới dùng chung đoạn chuyển hàng nên đi lần lượt. Hoàn tác giữa đường dựng lại bàn theo trạng thái trước lượt vừa chọn. Bộ giải và luật ghép không phụ thuộc tốc độ hiển thị.
+
+Chạy **Ferry Pop → Tests → Traffic** để thử cùng lúc toàn bộ lượt của từng lời giải ở ba tốc độ khung hình. Mã kiểm tra nằm ở [TrafficTests](../Assets/Editor/TrafficTests.cs). Sau khi đóng gói HTML, cài Playwright trong môi trường thử có Chrome, rồi chạy `node Tools/Check/web-traffic.cjs` tại thư mục dự án để thử thao tác đa chạm trên bản WebGL. [Kịch bản](../Tools/Check/web-traffic.cjs) dùng hồ sơ trình duyệt mới và bố cục mặc định ở Bến Nắng.
 
 ### Chuyển tiến độ từ 5.9
 
-Khi lần đầu mở 6.0 trong cùng vùng lưu, [HarborGameBoosters](../Assets/Runtime/HarborGameBoosters.cs) đọc các sao và số lần dùng trước đây. Số dư mới bằng kho ban đầu cộng quà của các bến đã thắng rồi trừ lượt từng dùng, tối thiểu là 0 cho từng loại. Người chưa qua đủ bốn bến đầu có thể thấy ít lượt hơn trước. Phần còn lại sẽ mở khi thắng các bến tương ứng. Dữ liệu mới dùng khóa `ferrypop.campaign.1`.
+Khi lần đầu mở bản từ 6.0 trở đi trong cùng vùng lưu, [HarborGameBoosters](../Assets/Runtime/HarborGameBoosters.cs) đọc các sao và số lần dùng trước đây. Số dư mới bằng kho ban đầu cộng quà của các bến đã thắng rồi trừ lượt từng dùng, tối thiểu là 0 cho từng loại. Người chưa qua đủ bốn bến đầu có thể thấy ít lượt hơn trước. Phần còn lại sẽ mở khi thắng các bến tương ứng. Dữ liệu mới dùng khóa `ferrypop.campaign.1`.
 
 ## Chỉnh 16 prefab
 
@@ -64,7 +72,7 @@ Mở prefab trong Project để sửa các màn cùng lúc. Thay đổi vị tr�
 | --- | --- | --- |
 | [Gameplay](../Assets/Prefabs/Gameplay) | Car, Obstacle, ParkingSlot | Trong CarView, chỉnh vùng UV của Fleet.png theo thứ tự `R B Y G P O`, tỉ lệ cao/rộng (`Height Ratio`), độ đầy ô (`Footprint`) và màu xe bị chặn. Obstacle và ParkingSlot giữ bóng và viền gợi ý. |
 | [Gameplay](../Assets/Prefabs/Gameplay) | Dock, Ferry | DockView định nghĩa vùng lưới, kích thước ô tối đa, vị trí vùng đón xe (`Exit`) và bán kính bo góc theo kích thước ô (`Turn Radius`, mặc định 0,44). FerryView có 7 điểm neo, hai trục cánh quạt và một thân phà `Airship` dùng chung. Trò chơi bật đúng số chỗ đỗ theo `trayCapacity` rồi căn giữa hàng đỗ. Giữ các điểm này là con trực tiếp của phà. Chỉnh tốc độ quay khi chờ và khi cất cánh trong Inspector. |
-| [UI](../Assets/Prefabs/UI) | GameplayHUD, LevelPicker, WinPopup, LosePopup | Điều chỉnh nút và nhãn ở RectTransform tương ứng. HarborHud giữ liên kết tới các prefab còn lại. Khi thay hình nút, kiểm tra lại cả vùng nhận chạm. |
+| [UI](../Assets/Prefabs/UI) | GameplayHUD, LevelPicker, WinPopup, LosePopup | Các tham chiếu và vùng chạm thuộc prefab. [Bố cục trong ván](../Assets/Runtime/HarborGameHud.cs) và [hộp thoại](../Assets/Runtime/HarborGameDialogs.cs) áp dụng kích thước khi khởi tạo. HarborHud giữ liên kết tới các prefab còn lại. Khi thay hình nút, kiểm tra lại cả vùng nhận chạm. |
 | [VFX](../Assets/Prefabs/VFX) | Confetti, Flash, MatchSpark, Ripple, Streamer, Trail, Balloon | Sửa ảnh của mỗi hạt. `Spray` quản lý chuyển động và tái sử dụng hạt. `Yard.Sail` phát ba đợt nổ theo cao độ của âm ghép. |
 
 [CarView.SizeFor](../Assets/Runtime/Views/CarView.cs) tính một kích thước chung theo ô lưới, các ô đỗ đang dùng và khoảng cách giữa các tâm ô. Trên canvas 900 × 1600, kích thước xe lần lượt là 122,30 × 130,87 ở màn 1, 109,76 × 117,44 ở màn 2 và 3 và 94,08 × 100,67 ở hai màn cuối. Thay đổi `Footprint` sẽ áp dụng đồng thời cho xe đang chờ, đang chạy và đã đỗ. Khi thay hình, để đầu xe hướng lên trên. Tọa độ lưới tăng dần xuống dưới, nên `DeckPath` đổi dấu trục dọc khi tính góc quay.

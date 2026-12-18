@@ -1,4 +1,4 @@
-# Mỹ thuật · Cảng Mây 6.0
+# Mỹ thuật · Cảng Mây 6.1
 
 [Cả năm màn](Campaign.png) · [Bến Nắng](SunPier.png) · [Cầu Gió](WindBridge.png) · [Vịnh San Hô](CloudPort.png) · [Đảo Vẹt](Tower.png) · [Eo Song Đảo](Boarding.png)
 
@@ -8,14 +8,20 @@ Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống
 
 - **Sky** giữ mây và đảo nổi ở rìa màn hình. **Airship** ghép buồng lái, thân phà và sàn thành một hình duy nhất. `Ferry.prefab` căn giữa 3–7 chỗ đỗ, đặt hai cánh quạt riêng. Khi phà cất cánh, tốc độ quay tăng từ 155 lên 630 độ mỗi giây.
 - Cả năm màn dùng chung nền **Sky** và thân phà **Airship**. Ở Bến Nắng, viền ôm các góc để ba xe đỏ nổi bật trước cửa giữa. Cầu Gió có hai cửa tách rời, Vịnh San Hô có một cửa rộng lệch trái. Đảo Vẹt mở ba cửa xen kẽ, Eo Song Đảo thu còn một cửa. Hàng đinh tán và hai dải đỏ chạy liền từ mép phà đến mặt boong. Bản [Vườn Mây cũ](../ArtSource/CloudPort52/Garden.png) lưu ngoài thư mục Assets.
-- `Dock.prefab` xác định vùng đặt xe, vật cản và lối ra. [DeckPath](../Assets/Runtime/DeckPath.cs) bo góc theo đường đi hợp lệ. [Yard](../Assets/Runtime/Yard.cs) xoay xe theo tiếp tuyến trong [khúc cua quanh thanh chắn](Corner.png). Khi chạm xe bị chặn, [các số trên xe](Blockers.png) chỉ thứ tự dọn đường. Giữ xe đã có đường để xem [vệt mây qua đầu trái của thanh chắn](OrangeTurn.png).
+- `Dock.prefab` xác định vùng đặt xe, vật cản và lối ra. [DeckPath](../Assets/Runtime/DeckPath.cs) bo góc theo đường đi hợp lệ. [Yard](../Assets/Runtime/Yard.cs) xoay xe theo tiếp tuyến trong [khúc cua quanh thanh chắn](Corner.png). Khi chạm xe bị chặn, [các số trên xe](Blockers.png) chỉ thứ tự dọn đường. Giữ xe đã có đường để xem [vệt mây qua đầu trái của thanh chắn](Boarding.png).
 - **[Fleet](../Assets/Resources/Art/Harbor/Fleet.png)** chứa sáu xe trên hai hàng. Từ bản 5.1, đầu xe và hai đèn pha nằm ở mép trên. Đuôi xe có hai đèn đỏ và biển số. Vệt mây chuyển động phát ra phía sau đuôi xe. `Car.prefab` lưu sáu vùng UV theo thứ tự `R B Y G P O`. Game và trình vẽ màn dùng chung thứ tự này. Các biểu tượng nổi màu trắng trên nóc giúp nhận biết nhóm xe khi khó phân biệt màu sơn.
 - **ReserveBay** dùng viền xanh ngọc và lòng ô trống. Mỗi chỗ nằm thẳng bên dưới ô chính. Hàng này mờ đi khi xe từ bãi đi qua. Các nút Hoàn tác, Tráo xe, Dự bị và Nam châm dùng bốn màu riêng. Huy hiệu **BoosterCount** có nền xanh đậm, viền kem và số trắng lấy từ ván hiện tại. Hai nút Gợi ý và Chơi lại nằm cạnh dòng chỉ dẫn.
 - **Balloon** là khinh khí cầu xuất hiện hai bên bảng thắng. Các tia sáng, sao và dải giấy đi theo nhịp âm thanh. [Chạm mây](Audio.md) mô tả ba mốc âm khi ghép xe.
 
+## Bảng thông tin và hộp thoại
+
+Trên màn hình dọc, tên bến và tiến độ ở đầu trang. Dải hướng dẫn màu xanh đậm tách phần chơi khỏi nhóm trợ giúp ở cạnh dưới. Mỗi booster có tên, biểu tượng và số lượt còn lại. Các biểu tượng loa, chọn bến, gợi ý và chơi lại dùng một màu để nhường sự chú ý cho xe.
+
+[Bảng chọn bến](Picker.png) dùng một danh sách, tô màu dòng hiện tại và gắn sao cho bến đã hoàn tất. [Bảng thua](Rescue.png) ưu tiên Hoàn tác khi còn lượt, sau đó đến Chơi lại cùng các cách cứu phà hợp lệ. [Bảng thắng](Reward.png) gom các phần thưởng theo hàng. Lớp [HarborStyle](../Assets/Runtime/HarborStyle.cs) dùng chung kiểu chữ, căn lề và góc bo. Nền giấy màu kem, chữ xanh đậm, nút chính xanh ngọc và màu vàng dành cho cảnh báo, sao và cúp.
+
 ## Quà của Cảng Mây
 
-[Hộp quà](Reward.png) dùng thân và nắp rời để khi nắp bật lên, ánh sáng và các biểu tượng hiện ra từ giữa hộp. [Cúp](Trophy.png) dùng lại bảng nền mây xanh. Nút đích sáng lên khi quà tương ứng bay đến, cùng [tiếng nhận quà](Audio.md). Hình `PrizePanel`, `PrizeGlow`, `GiftBase`, `GiftLid` và `Trophy` được dựng bằng [mã vẽ giao diện](../Tools/Harbor/render.cjs). Thời điểm mở nắp, lượng quà và đích đến do [HarborGameRewards](../Assets/Runtime/HarborGameRewards.cs) điều khiển.
+[Hộp quà](Reward.png) dùng thân và nắp rời để khi nắp bật lên, ánh sáng và các biểu tượng hiện ra từ giữa hộp. [Cúp](Trophy.png) đặt trên cùng nền xanh nhạt. Nút đích sáng lên khi quà tương ứng bay đến, cùng [tiếng nhận quà](Audio.md). Các hình `PrizeGlow`, `GiftBase`, `GiftLid` và `Trophy` được dựng bằng [mã vẽ giao diện](../Tools/Harbor/render.cjs). Thời điểm mở nắp, lượng quà và đích đến do [HarborGameRewards](../Assets/Runtime/HarborGameRewards.cs) điều khiển.
 
 ## Viền theo hình dạng lưới
 
