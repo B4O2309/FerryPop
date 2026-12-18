@@ -166,18 +166,42 @@ const icons={
     Undo:shape("M-40 -20L-10 -44Q-3 -50 -3 -40V-28C46 -30 55 11 34 32C28 39 18 36 21 28C28 8 17 -1 -3 -1V10Q-3 18 -11 13L-40 -9Q-47 -15 -40 -20Z"),
     Restart:halfCycle+group(0,0,halfCycle,1,180), Hint:bulb
 };
-for(const name of ["Levels","Sound","Mute","Close"]){
+// Secondary actions share the small enamel frame used in the header.
+for(const name of ["Levels","Sound","Mute","Close","Hint","Restart"]){
     const t=tile(name,122,122);
     const back=capsule(61,58,118,112,44);
     t.vinyl(back,"Trim",18,{dy:4});
     t.vinyl(back,"Ivory",16);
     key(t,capsule(61,56,95,88,34),name==="Close"?"Red":"Iris",15,4);
-    relief(t,group(61,55,icons[name]),5.4);
+    const scale=name==="Hint"?.61:name==="Restart"?.70:1;
+    relief(t,group(61,name==="Hint"?60:55,icons[name],scale),5.4,name==="Hint"?"Gold":"Pearl");
 }
-for(const [name,color] of [["Undo","Blue"],["Hint","Amber"],["Restart","Green"]]){
+
+// The four boosters use large tactile keys. Draw overlapping parts separately
+// to cast the top ribbon's shadow onto the bottom ribbon at the crossing.
+const ribbon=line("M-40 26H-34C-5 26 -10 -26 23 -26H28",17)+
+    shape("M21 -41Q21 -49 28 -45L48 -31Q55 -26 48 -21L28 -7Q21 -3 21 -11Z");
+const dockArrow=shape("M-12 -37Q-12 -46 -3 -46H3Q12 -46 12 -37V-18H24Q34 -18 28 -10L6 13Q0 19 -6 13L-28 -10Q-34 -18 -24 -18H-12Z");
+const dockTray=shape("M-48 5Q-48 -3 -40 -3H-37Q-30 -3 -30 5V14Q-30 24 -20 24H20Q30 24 30 14V5Q30 -3 37 -3H40Q48 -3 48 5V16Q48 41 23 41H-23Q-48 41 -48 16Z");
+const horseshoe=shape("M-42 -17H-17V3C-17 26 17 26 17 3V-17H42V3C42 59 -42 59 -42 3Z");
+const poles=capsule(-29.5,-29,26,20,5)+capsule(29.5,-29,26,20,5);
+for(const [name,color] of [["Undo","Blue"],["Shuffle","Green"],["Reserve","Amber"],["Magnet","Red"]]){
     const t=tile(name,196,168);
     key(t,capsule(98,76,165,135,58),color,23,8);
-    relief(t,group(98,76,icons[name],name==="Hint"?1:1.05),7,"Trim");
+    if(name==="Undo"){
+        relief(t,group(98,78,icons.Undo,1.05),7,"Trim");
+    }else if(name==="Shuffle"){
+        relief(t,group(95,75,'<g transform="scale(1 -1)">'+ribbon+'</g>'),6,"Gold");
+        relief(t,group(95,75,ribbon),6,"Trim");
+    }else if(name==="Reserve"){
+        relief(t,group(98,75,dockTray),6,"Trim");
+        relief(t,group(98,75,dockArrow),7,"Pearl");
+    }else{
+        relief(t,group(96,76,horseshoe,1,32),8,"Trim");
+        relief(t,group(96,76,poles,1,32),5,"Gold");
+        t.flat(group(114,46,glint,.41),"fff9cb");
+        t.flat(group(128,32,glint,.25),"fff9cb");
+    }
 }
 
 function cloud(t,x,y,w,h) {
@@ -192,12 +216,14 @@ function cloud(t,x,y,w,h) {
 }
 {
     const t=tile("CloudBar",900,290,1);
-    cloud(t,98,208,88,78);cloud(t,794,224,108,91);
-    cloud(t,84,306,153,112);cloud(t,771,282,116,110);
-    cloud(t,245,140,123,120);cloud(t,450,134,135,129);
-    cloud(t,545,144,93,107);cloud(t,681,126,103,100);
-    cloud(t,136,179,75,97);cloud(t,422,272,368,192);
-    cloud(t,205,278,153,134);cloud(t,672,278,140,127);
+    cloud(t,450,177,308,169);
+    for(const side of [-1,1]){
+        cloud(t,450+side*209,155,132,124);
+        cloud(t,450+side*337,185,112,122);
+        cloud(t,450+side*393,267,126,108);
+    }
+    cloud(t,450,262,334,187);
+    cloud(t,174,305,214,168);cloud(t,726,305,214,168);
 }
 {
     const t=tile("Propeller",128,128);
@@ -236,6 +262,18 @@ socket(false);socket(true);shine(tile("Halo",144,144),true);
     t.flat(rim,"212544",.86,1.5,0,1);
     t.vinyl(rim,["8993c2","9fa9d7"],3.5);
     t.vinyl(capsule(50,45,85,76,18),["484f79","626987"],8,{inset:true,gloss:.04});
+}
+{
+    // Same footprint as a berth. The twin chevrons point back to the ferry.
+    const t=tile("ReserveBay",100,92),rim=capsule(50,45,94,85,22);
+    t.flat(rim,"15254d",.86,1.5,0,1);
+    t.vinyl(rim,["88fff2","18caba"],3.5);
+    t.flat(capsule(50,45,87,78,19),"115971");
+    t.vinyl(capsule(50,45,83,74,17),["5ef0dc","39d8cc"],2);
+    t.vinyl(capsule(50,45,78,69,15),["205067","317b89"],8,{inset:true,gloss:.04});
+    const chevron='<g stroke-linejoin="round">'+line("M-13 4L0 -5 13 4",6)+'</g>';
+    t.flat(group(50,39,chevron),"bcfff3",.81);
+    t.flat(group(50,54,chevron),"bcfff3",.45);
 }
 relief(tile("Star",112,112),group(56,53,star,.93),15,"Gold");
 

@@ -7,7 +7,10 @@ namespace FerryPop
     {
         [Header("Portrait canvas")]
         public RectTransform origin, world, spray;
-        public RectTransform levels, undo, hint, restart;
+        public RectTransform levels, hint, restart;
+        [Header("Boosters")]
+        public RectTransform undo, shuffle, reserve, magnet;
+        [Header("Status")]
         public RawImage speaker;
         public Texture2D audible, muted;
         public Text heading, count, note, toast;
