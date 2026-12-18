@@ -145,12 +145,16 @@ namespace FerryPop
             return new DeckPath(route,radius);
         }
 
-        void DisplayTrail() => trail.Draw(preview ?? hintRoute,preview==null);
+        void DisplayTrail()
+        {
+            // Temporarily hide a guided route while the obstruction numbers are visible.
+            halo.enabled=hintRoute!=null && preview==null && !order;
+            trail.Draw(preview ?? (order ? null : hintRoute),preview==null);
+        }
 
         void Refresh()
         {
             ClearOrder();
-            halo.enabled=false;
             hintRoute=null;
             for(int i=0;i<cars.Length;i++)
                 if(cars[i] && puzzle[i]!='.')
@@ -162,7 +166,6 @@ namespace FerryPop
         {
             if(!puzzle.TryPlan(index,out var plan))return;
             ClearOrder();
-            halo.enabled=false;
             preview=Route(plan);
             DisplayTrail();
         }
@@ -171,7 +174,6 @@ namespace FerryPop
         {
             if(preview==null)return;
             preview=null;
-            halo.enabled=hintRoute!=null;
             DisplayTrail();
         }
 
@@ -181,6 +183,7 @@ namespace FerryPop
             order.gameObject.SetActive(false);
             Object.Destroy(order.gameObject);
             order=null;
+            DisplayTrail();
         }
 
         public string BlockMessage(int index)
@@ -188,10 +191,8 @@ namespace FerryPop
             ClearOrder();
             var blockers=puzzle.Blockers(index);
             if(blockers.Length==0)return "Không có đường qua các khối chắn.";
-            halo.enabled=false;
-            hintRoute=null;
-            DisplayTrail();
             order=Group(deck,"Order to clear the deck");
+            DisplayTrail();
             orderUntil=Time.time+2.25f;
             var dot=Resources.Load<Texture2D>("Art/Harbor/Dot");
             float d=Mathf.Min(48,carSize.x*.49f);
@@ -232,7 +233,6 @@ namespace FerryPop
         public Vector2 LessonPoint(int index) => Cell(index);
         public void DismissHint()
         {
-            halo.enabled=false;
             hintRoute=null;
             DisplayTrail();
         }
@@ -244,7 +244,6 @@ namespace FerryPop
             hintRoute=Route(plan);
             DisplayTrail();
             Pos(focus,pos.x,pos.y);
-            halo.enabled=true;
             fx.Ring(pos,Gold,stepX);
         }
         public IEnumerator Block(int i)
