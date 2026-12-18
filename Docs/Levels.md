@@ -1,4 +1,4 @@
-# Thiết kế và kiểm tra màn · Ferry Pop 5.6
+# Thiết kế và kiểm tra màn · Ferry Pop 5.7
 
 **[Cấu hình viền trong JSON](#cấu-hình-viền-trong-json)** · [Vẽ trực tiếp trong Unity](LevelEditor.md#vẽ-viền-bản-đồ) · [Đo độ khó](#đo-độ-khó)
 

@@ -30,4 +30,8 @@ Màn 1 mở sẵn ba xe đỏ. Mình tăng dần số màu, đặt vật cản �
 
 Mình sẽ đưa điện thoại cho 5 người chưa biết luật, không hướng dẫn và ghi lại họ mất bao lâu để ghép bộ đầu tiên. Ở màn 5, mình sẽ hỏi họ dự tính lấy xe nào khi chỉ còn một chỗ. Nếu nhiều người nhìn nhầm cửa ra thành ô đỗ riêng, mình sẽ thử hai cách hiển thị vệt mây rồi so số lần chạm nhầm trước khi chỉnh độ khó.
 
-**Nguồn** · [Mỹ thuật](Docs/Art.md) từ ImageGen và mã dựng giao diện. [Nhạc và hiệu ứng](Docs/Audio.md) tổng hợp bằng NumPy. [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) theo [SIL OFL 1.1](Docs/Nunito-OFL.txt). [Cách build và chạy solver](Docs/Build.md).
+### Nguồn tài nguyên
+
+- **Nhạc nền** · *Chạm mây* là nhạc gốc của dự án, viết bằng [Python và NumPy](Tools/Sound/render.py). Khi ghép liên tiếp, tiếng ghép tăng 0, 2, 4 rồi 7 bán âm. Nhạc nền giữ nguyên tốc độ và cao độ.
+- **Hiệu ứng âm thanh** · 15 mẫu của **Kenney** theo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) từ [Interface Sounds](https://kenney.nl/assets/interface-sounds), [UI Audio](https://kenney.nl/assets/ui-audio), [Impact Sounds](https://kenney.nl/assets/impact-sounds) và [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds). Mẫu đã được cắt, lọc, đổi cao độ và phối cùng âm tổng hợp cho 10 hiệu ứng. Xem [từng mẫu và hiệu ứng sử dụng](Docs/Audio.md) cùng [tệp nguồn và giấy phép](Tools/Sound/Kenney).
+- **Hình ảnh và chữ** · [Mỹ thuật](Docs/Art.md) từ ImageGen và mã dựng giao diện. [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) theo [SIL OFL 1.1](Docs/Nunito-OFL.txt).

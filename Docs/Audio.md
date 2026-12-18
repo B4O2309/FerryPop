@@ -1,44 +1,79 @@
 # Âm thanh · Cảng Mây
 
+**Nghe thử trong game** · Bật loa, chạm một xe rồi ghép ba xe đỏ ở Bến Nắng. Tiếng chạm ngắn, tiếng bánh xe lăn theo vệt mây, tiếng gỗ đánh dấu lúc xe chạm sàn. Khi đủ bộ ba, ba tiếng bật thay tiếng đáp sàn. Ở Cầu Gió, thử ghép liên tiếp để nghe cả câu nhạc đi lên.
+
+## Nhạc nền và chuỗi nốt
+
 **Chạm mây** là bản nhạc gốc dài 38,4 giây ở giọng Fa trưởng. Nhạc có 16 ô nhịp 4/4, tốc độ 100 phách/phút. Câu mở đầu nhảy từ la lên đô, rê, fa rồi đáp nhẹ xuống đô. Đoạn này xuất hiện lại ở ô nhịp 13 bằng tiếng hộp nhạc. Trong hai đoạn nghỉ ở ô nhịp 8 và 16, tiếng bass thưa dần để lộ ba nốt dẫn vào câu tiếp theo.
 
-[render.py](../Tools/Sound/render.py) tổng hợp tất cả âm thanh từ dao động và nhiễu đã lọc bằng NumPy. Tiếng marimba và hộp nhạc có các thành phần bồi âm tắt dần với tốc độ khác nhau. Tiếng dây gảy ngắn xen giữa các nốt chính, trên nền đàn phím và tiếng bass nảy nhẹ. Một số nốt móc kép trễ 19 mili giây để tạo độ lơi cho nhịp.
+Bản nhạc được viết và tổng hợp trong [render.py](../Tools/Sound/render.py) bằng Python và NumPy. Marimba, hộp nhạc và dây gảy đan xen trên nền đàn phím và bass. Bản 5.7 giữ nguyên [music.wav](../Assets/Resources/Audio/music.wav) của bản 5.6. Không dùng mẫu Kenney trong nhạc nền.
 
-## Phản hồi trong game
+Khi ghép ba xe, câu chính là **Đô 5 → Fa 5 → Đô 6**. Hộp nhạc đáp bằng **Fa 5 → Đô 6 → Fa 6 → Đô 7**. Nếu hai lần ghép cách nhau dưới 3,2 giây, [HarborGame](../Assets/Runtime/HarborGame.cs) tăng bậc của chuỗi. Từ lần thứ tư, cao độ giữ ở bậc cuối. Khi ngắt chuỗi, tiếng ghép trở về bậc đầu.
 
-| Tệp WAV | Âm thanh và chức năng |
-| --- | --- |
-| `tap` | Tiếng bật của nút cao su khi chọn xe. |
-| `drive` | Tiếng động cơ đồ chơi với các nhịp bánh răng chạy nhanh dần rồi thả trôi. |
-| `park` | Tiếng đệm lún xuống, sau đó bật lại hai nhịp nhỏ khi xe đến chỗ đỗ. |
-| `block` | Hai tiếng còi đồ chơi hạ từ fa xuống đô báo đường bị chặn. |
-| `match` | Ba tiếng bật ở 0, 85 và 170 mili giây trên các nốt đô, fa, đô. Đuôi âm là một chuỗi tiếng hộp nhạc cao dần. |
-| `win` | Giai điệu đi lên kết bằng hợp âm Fa trưởng thêm nốt rê và một lượt chuông lướt lên cao. |
-| `lose` | Marimba và dây gảy đáp xuống nốt rê, âm cuối hạ thấp và dịu dần. |
-| `undo` | Một luồng gió ngược, sau đó là tiếng nảy gọn khi xe về lại ô. |
-| `hint` | Ba nốt hộp nhạc fa, đô, fa gợi bóng đèn sáng lên. |
-| `click` | Tiếng lẫy ngắn, rõ và khô khi bấm nút giao diện. |
+| Bộ ba trong chuỗi | Độ nâng | Tốc độ phát tiếng ghép | Ba mốc bật sao, tính bằng mili giây |
+| --- | ---: | ---: | --- |
+| 1 | 0 bán âm | 1,0000× | 0 · 85 · 170 |
+| 2 | 2 bán âm | 1,1225× | 0 · 75,73 · 151,45 |
+| 3 | 4 bán âm | 1,2599× | 0 · 67,46 · 134,93 |
+| 4 trở đi | 7 bán âm | 1,4983× | 0 · 56,73 · 113,46 |
 
-Khi ghép liên tiếp, [HarborAudio](../Assets/Runtime/HarborAudio.cs) tăng cao độ lần lượt 0, 2, 4 và 7 bán âm. Khoảng cách giữa các tiếng bật bằng 85 mili giây chia cho hệ số cao độ. [Yard.Sail](../Assets/Runtime/Yard.cs) dùng cùng công thức để phát ba đợt hiệu ứng.
+[HarborAudio](../Assets/Runtime/HarborAudio.cs) đổi tốc độ phát của tiếng ghép. [Yard.Sail](../Assets/Runtime/Yard.cs) lấy 85 mili giây chia cho cùng hệ số để hẹn giờ ba đợt sao. Nhạc nền luôn phát ở 1×.
 
-## Kết xuất và kiểm tra
+## Nguồn mẫu âm thanh
 
-[Nhạc và 10 hiệu ứng](../Assets/Resources/Audio) đã có sẵn dưới dạng WAV PCM 16 bit, 32 kHz. Nhạc có hai kênh, hiệu ứng có một kênh. Để chỉnh nhạc, cài Python 3 và NumPy rồi chạy từ thư mục gốc của dự án.
+Cả 15 mẫu dưới đây do **Kenney** phát hành theo [Creative Commons Zero 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Liên kết theo tên gói dẫn đến trang tác giả. Cột cuối dẫn tới bản giấy phép kèm trong từng gói.
+
+| Gói gốc | Số mẫu | Tệp OGG trong thư mục `Audio/`, lược đuôi tệp | Giấy phép |
+| --- | ---: | --- | --- |
+| [Interface Sounds](https://kenney.nl/assets/interface-sounds) | 6 | `drop_002`, `drop_003`, `glass_001`, `pluck_001`, `bong_001`, `select_002` | [CC0](../Tools/Sound/Kenney/interface-sounds/License.txt) |
+| [UI Audio](https://kenney.nl/assets/ui-audio) | 2 | `click1`, `rollover5` | [CC0](../Tools/Sound/Kenney/ui-audio/License.txt) |
+| [Impact Sounds](https://kenney.nl/assets/impact-sounds) | 4 | `impactWood_light_000`, `impactSoft_medium_000`, `impactGlass_light_000`, `footstep_carpet_003` | [CC0](../Tools/Sound/Kenney/impact-sounds/License.txt) |
+| [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | 3 | `spaceEngineSmall_002`, `thrusterFire_000`, `engineCircular_000` | [CC0](../Tools/Sound/Kenney/sci-fi-sounds/License.txt) |
+
+[Danh mục nguồn](../Tools/Sound/Kenney/sources.json) lưu tác giả, đường dẫn, giấy phép và SHA-256 của gói ZIP, tệp OGG gốc cùng WAV dùng để phối. FFmpeg giải mã mẫu sang PCM 16 bit một kênh ở 32 kHz. [Bộ xử lý mẫu](../Tools/Sound/samples.py) cắt, lọc, đảo chiều hoặc đổi tốc độ từng lớp trước khi phối với các nốt tổng hợp. Các mẫu nằm ngoài thư mục Unity Assets. Game dùng bản phối sẵn và hoạt động ngoại tuyến.
+
+## Từ thao tác đến âm thanh
+
+| Tệp WAV | Điểm phát và cách phối | Mẫu Kenney |
+| --- | --- | --- |
+| `tap` | Vòng sáng khi chọn xe. Một tiếng bật ngắn trên nền gỗ. | `drop_002`, `impactWood_light_000`, `click1` |
+| `drive` | Xe xoay xong mới có tiếng lăn bánh. Tám tiếng bánh nhỏ xen dưới tiếng máy và luồng gió. Tốc độ phát bằng 0,37 giây chia cho thời gian lăn, giới hạn từ 0,75× đến 1,85× để giữ chất âm. | `spaceEngineSmall_002`, `thrusterFire_000`, `footstep_carpet_003` |
+| `park` | Khi sàn phà nảy, một tiếng gỗ trầm theo sau bằng hai tiếng nhẹ ở 45 và 91 mili giây. | `impactSoft_medium_000`, `impactWood_light_000`, `bong_001`, `drop_003` |
+| `block` | Hai tiếng còi đồ chơi đi xuống khi xe bị chặn. | `select_002`, `bong_001` |
+| `match` | Ba tiếng bật theo ba xe, thêm tiếng kính ở đuôi hộp nhạc. | `drop_003`, `impactGlass_light_000`, `impactSoft_medium_000`, `glass_001` |
+| `win` | Cánh quạt tăng tốc, ba nốt sáng ở 90, 210 và 330 mili giây đón ba sao. Kết bằng hợp âm Fa trưởng thêm nốt rê. | `engineCircular_000`, `thrusterFire_000`, `drop_003`, `glass_001` |
+| `lose` | Khi phà đầy, dây gảy đi xuống nốt rê rồi tắt dần. | `pluck_001`, `bong_001` |
+| `undo` | Đảo tiếng kính và gió rồi khép bằng một tiếng bật gỗ. | `glass_001`, `thrusterFire_000`, `drop_002`, `impactWood_light_000` |
+| `hint` | Nốt fa, đô, fa khi bật gợi ý. | `glass_001`, `pluck_001` |
+| `click` | Nút giao diện phát tiếng khấc ngắn, cao và khô hơn khi chạm xe. | `click1`, `rollover5`, `impactWood_light_000` |
+
+## Dựng lại và kiểm tra
+
+[11 tệp WAV](../Assets/Resources/Audio) dùng PCM 16 bit, 32 kHz. Nhạc có hai kênh, hiệu ứng có một kênh. Python 3.12 và NumPy 2.3.5 được dùng cho bản này. Chạy từ thư mục gốc dự án.
 
 ```sh
-# Chỉ kiểm tra các tệp hiện tại
+# Kiểm tra tệp đang có, giấy phép, mã băm và mốc ghép xe
 python Tools/Sound/render.py --check
 
-# Kết xuất lại 11 tệp và tự kiểm tra sau khi ghi
+# Chỉ phối lại 10 hiệu ứng rồi kiểm tra
 python Tools/Sound/render.py
+
+# Chỉ dựng lại nhạc nền gốc khi cần
+python Tools/Sound/render.py --theme
 ```
 
-Bộ kiểm tra đọc lại WAV và kiểm tra định dạng, thời lượng, biên độ, điểm nối vòng và độ rõ của ba nhịp ghép xe. Bảng dưới ghi đỉnh biên độ lớn nhất khi thử 408 vị trí bắt đầu trên nền nhạc cho mỗi kịch bản. Biên độ 1 là giới hạn của tín hiệu số.
+Mỗi kịch bản dưới đây được thử tại 408 vị trí bắt đầu khác nhau của vòng nhạc. Đỉnh 1 là giới hạn tín hiệu số. Các số đo lấy từ WAV trước khi Unity mã hóa.
 
 | Kịch bản | Nhạc | Hiệu ứng | Động cơ | Đỉnh đo được |
 | --- | ---: | ---: | ---: | ---: |
-| 6 lượt, 2 bộ ba và nhạc thắng, mở hết âm lượng | 1 | 1 | 1 | 1,014 |
-| Cùng chuỗi, dùng âm lượng trong game | 0,38 | 0,78 | 0,507 | 0,638 |
-| 12 lượt nhanh, 4 bộ ba tăng cao độ và nhạc thắng | 0,38 | 0,78 | 0,507 | 0,703 |
+| 6 lượt, 2 bộ ba và nhạc thắng, các kênh mở tối đa | 1 | 1 | 1 | 0,941 |
+| Cùng chuỗi, dùng âm lượng trong game | 0,38 | 0,78 | 0,507 | 0,579 |
+| 12 lượt nhanh, 4 bộ ba tăng cao độ và nhạc thắng | 0,38 | 0,78 | 0,507 | 0,590 |
 
-Âm vang cuối bản nhạc tiếp tục ở đầu vòng. Biên độ thay đổi lớn nhất giữa hai mẫu tại điểm nối là 5 đơn vị PCM. Trung vị thay đổi giữa hai mẫu liền kề trong cả bản là 102 đơn vị. Số liệu trên đo từ WAV nguồn. Khi thay đổi phối âm, nên nghe lại bản WebGL sau khi Unity mã hóa tài nguyên.
+[Kiểm tra trên Chrome](../Tools/Sound/web-audio.cjs) dùng Playwright với bản [HTML đã đóng gói](Build.md). Bài thử bật và tắt tiếng ở màn 1, chơi 15 lượt ở màn 2 và đọc tốc độ của các nguồn Web Audio. Thêm `--pause` để ngắt chuỗi sau bộ ba thứ hai và kiểm tra việc trở về cao độ gốc. Xem [kết quả kiểm thử](QA.md).
+
+```sh
+npm install --no-save --no-package-lock playwright@1.62.1
+node Tools/Sound/web-audio.cjs Build/FerryPop.html
+node Tools/Sound/web-audio.cjs Build/FerryPop.html --pause
+```

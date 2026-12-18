@@ -1,4 +1,4 @@
-# Chạy, kiểm tra và đóng gói · Ferry Pop 5.6
+# Chạy, kiểm tra và đóng gói · Ferry Pop 5.7
 
 ## Chạy dự án
 
@@ -71,7 +71,7 @@ Sau khi chỉnh prefab, chọn **Ferry Pop → Tests → Prefab links** để ph
 
 ## Dựng lại tài nguyên
 
-Các PNG, WAV và font đã có sẵn. Chỉ chạy các lệnh tương ứng khi muốn xuất lại tài nguyên từ mã. Công cụ tạo ảnh giao diện dùng Node.js 22+ và sharp 0.35.5. Phần âm thanh dùng Python có NumPy.
+Các PNG, WAV và font đã có sẵn. Chỉ chạy các lệnh tương ứng khi muốn xuất lại tài nguyên từ mã. Công cụ tạo ảnh giao diện dùng Node.js 22+ và sharp 0.35.5. Phần âm thanh dùng Python 3 và NumPy. Lệnh mặc định chỉ phối lại 10 hiệu ứng từ [15 mẫu CC0 của Kenney](../Tools/Sound/Kenney/sources.json). Lệnh `python Tools/Sound/render.py --theme` dành riêng cho việc dựng lại nhạc nền. Để kiểm tra bản có sẵn, chỉ cần chạy lệnh cuối.
 
 ```sh
 npm install --no-save --no-package-lock sharp@0.35.5
