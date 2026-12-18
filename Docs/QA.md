@@ -1,4 +1,4 @@
-# Kiểm thử và tự đánh giá · Cảng Mây 5.6
+# Kiểm thử và tự đánh giá · Cảng Mây 5.7
 
 Ngày 18/12/2026. Unity 6000.3.12f1, .NET 10 và Chrome trên Windows. Thao tác trình duyệt được phát tự động với Playwright. [Video 5 màn](Demo.mp4) ghi hình và âm thanh trực tiếp từ bản WebGL.
 
@@ -35,10 +35,18 @@ Bộ kiểm thử duyệt toàn bộ thứ tự chạm hợp lệ đến lượt
 | Mở HTML từ ổ đĩa với chuột | Chơi liên tục từ màn 1 đến màn 5. Cả năm lần đều hiện bảng thắng, tổng 114 lượt. |
 | Giải nén ZIP, chạy qua máy chủ cục bộ | Chrome ở 390 × 844 với cảm ứng mô phỏng. Qua đủ 5 màn bằng bảng chọn bến. Chạm 38 ô viền hoặc vật cản và 20 vị trí ở rìa lưới. Không xe nào lên phà. |
 | Kích thước hiển thị | Đo vùng màu xe trước và sau khi đỗ ở 720 × 1280 và 390 × 844. Độ lệch lớn nhất khi đo màu lần lượt là 1 và 3 pixel. Hình có viền bóng và khử răng cưa. Kích thước hình học kiểm tra riêng trong Unity. |
-| Giữ, kéo ra ngoài, gợi ý | Màn 1 thấy 455 pixel trắng trong vùng đo khi giữ xe, còn 0 khi hủy. Màn 5 kiểm tra thêm vệt mây tại góc rẽ. Chạm xe bị chặn hiện [thứ tự mở đường](Blockers.png). |
+| Giữ, kéo ra ngoài, gợi ý | Màn 1 thấy 448 pixel trắng trong vùng đo khi giữ xe, còn 0 khi hủy. Màn 5 kiểm tra thêm vệt mây tại góc rẽ. Chạm xe bị chặn hiện [thứ tự mở đường](Blockers.png). |
 | Thua, hoàn tác, ghép chỗ cuối | Cả 5 màn đều đã thử đầy phà, hoàn tác và chọn một xe ghép được bộ ngay ở ô cuối. Ván tiếp tục với đúng 2, 2, 3, 4, 4 xe. Chơi lại trả về hàng đỗ trống. |
-| Âm thanh | Đỉnh tín hiệu WebAudio lần lượt là 0,062, 0 và 0,089 khi bật, tắt rồi bật lại. Unity báo truy vấn độ dài khi mẫu còn tải lúc khởi động. Âm thanh phát sau thao tác đầu tiên. |
-| Video | Ghi canvas WebGL và âm thanh game. Bản 5 màn dài 59,75 giây ở tốc độ 1,58×. Bản riêng màn 5 dài 25,53 giây ở tốc độ thường. Cả hai bản gốc xuất H.264, 720 × 1280, 30 hình/giây, AAC stereo. Bản xem trong repo thu về 540 × 960. |
+| Âm thanh | Tín hiệu Web Audio trên bản ZIP đạt đỉnh 0,123 khi bật, 0 khi tắt và 0,089 khi bật lại. Trên bản HTML, chạm thêm một xe lúc tắt tiếng vẫn cho tín hiệu 0. |
+| Video | Ghi canvas WebGL và âm thanh game. Bản 5 màn dài 59,65 giây ở tốc độ 1,7036×. Bản riêng màn 5 dài 27,38 giây ở tốc độ thường. Cả hai bản gốc xuất H.264, 720 × 1280, 30 hình/giây, AAC stereo. Bản xem trong repo thu về 540 × 960. |
+
+## Kiểm thử âm thanh 5.7
+
+- **Giữ nguyên bản nhạc và màn chơi**. So với phiên bản [5.6](https://github.com/B4O2309/FerryPop/commit/3b64fed), 5 tệp JSON, luật trong `Assets/Core`, prefab và scene không đổi. SHA-256 của `music.wav` vẫn là `534830f7f79ef7803c965fc27d4794432398d3da5a9db89ce8f7db334979ca0d`. Dựng lại 10 hiệu ứng rồi dựng nhạc trong thư mục thử nghiệm cho 11 tệp giống từng byte với bản đưa vào game.
+- **Nguồn và âm lượng**. Đối chiếu 15 mẫu của Kenney với OGG trong 4 gói gốc và giấy phép CC0. Thử [ba cách chồng âm](Audio.md) tại 408 vị trí trên vòng nhạc. Đỉnh cao nhất khi mở mọi kênh tối đa là 0,941. Đỉnh khi chơi nhanh ở mức âm lượng trong game là 0,590.
+- **Nhịp ghép và sao**. Ở cả bốn bậc, ba điểm bắt đầu trong tín hiệu PCM cách các mốc hẹn của hiệu ứng dưới 1 mili giây. Phép đo này không bao gồm độ trễ loa hay thời gian chờ khung hình.
+- **Nghe trên trình duyệt**. [Bài thử Web Audio](../Tools/Sound/web-audio.cjs) ghi nhận 15 tiếng động cơ cho 15 xe ở Cầu Gió. Năm bộ ba liên tiếp tăng 0, 2, 4, 7, 7 bán âm. Khi tạm dừng sau bộ thứ hai, kết quả là 0, 2, 0, 2, 4. Cả hai lần nhạc nền đều chạy ở 1×.
+- **Cảnh báo lúc khởi động**. Unity WebGL truy vấn độ dài khi 11 tệp còn đang nạp. Cảnh báo này cũng có ở bản 5.6. Trên Chrome đã thử, âm thanh phát từ lần chạm đầu, tắt và bật lại được.
 
 ## Tự đánh giá và sửa sau khi thử
 
@@ -53,6 +61,7 @@ Từ thư mục gốc dự án, dùng .NET 10 với lệnh sau.
 
 ```sh
 dotnet run --project Tools/Check -c Release -- --campaign --simulate
+python Tools/Sound/render.py --check
 ```
 
 Các kiểm tra Unity nằm trong menu **Ferry Pop**. Xem [cách dựng WebGL](Build.md), [cách tự tạo màn](LevelEditor.md) và [tình huống lượt thứ bảy](Levels.md#màn-5-và-quyết-định-ở-lượt-thứ-bảy).
