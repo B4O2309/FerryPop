@@ -426,6 +426,19 @@ const mirror=body=>body+'<g transform="translate(256 0) scale(-1 1)">'+body+'</g
 
 require("./insignia.cjs")({tile,shape,line,oval,capsule,group,repeat,relief,key,star,glint});
 require("./cabin.cjs")({tile,shape,line,oval,capsule,group,repeat,relief,key,star,glint});
+for (const moduleName of ["wordmark","skyship"])
+    require("./"+moduleName+".cjs")({tile,shape,line,oval,capsule,group,repeat,relief,key,star,glint});
+
+// Small pointing glove, offset so the car's roof badge stays visible.
+{
+    const t=tile("GuideHand",116,124);
+    const glove=shape("M45 78L9 36C-6 17 9 1 25 15L53 41Q62 28 75 39Q86 33 95 46Q114 50 109 72L103 91L72 110L51 106L23 98C7 89 15 72 29 75Z");
+    t.cast(glove,4);
+    t.flat('<g stroke="white" stroke-width="7" stroke-linejoin="round">'+glove+'</g>',"204779");
+    t.vinyl(glove,["fffefa","d4e5ff"],11);
+    t.flat(line("M53 41L64 53M75 39L83 49",3),"99aad8",.65,1);
+    relief(t,group(87,99,capsule(0,0,55,19,9),1,-34),5,"Gold");
+}
 
 // Particle masks remain white so Spray can tint them at run time.
 tile("Spark",64,64).flat(group(32,32,glint),"ffffff");
