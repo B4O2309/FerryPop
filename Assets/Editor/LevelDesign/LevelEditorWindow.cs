@@ -74,6 +74,7 @@ namespace FerryPop.Editor
             minSize = new Vector2(414, 470);
             wantsMouseMove = true;
             if (!stockDirty) ReloadStock();
+            else if (stock != null) EnsureAssistanceFields(stock);
             if (draft?.rows == null || draft.rows.Length == 0)
             {
                 string first = LevelFiles.Paths().FirstOrDefault();
@@ -88,6 +89,7 @@ namespace FerryPop.Editor
             else
             {
                 draft.border ??= new MapBorder();
+                draft.firstClearRewards ??= new BoosterReward();
                 MarkDirty();
             }
         }
@@ -108,6 +110,14 @@ namespace FerryPop.Editor
                 stockDirty ? "Lưu kho booster chung trước khi đóng?" : "Lưu bản thiết kế màn trước khi đóng?";
         }
 
+        // A malformed import must be editable without breaking the drawing window.
+        private static void EnsureAssistanceFields(BoosterStock data)
+        {
+            data.assistance ??= new LossAssistance();
+            data.assistance.firstReward ??= new BoosterReward();
+            data.assistance.secondReward ??= new BoosterReward();
+        }
+
         // This draft survives level changes. Level history and Ctrl+S only affect the board.
         private void ReloadStock()
         {
@@ -118,6 +128,7 @@ namespace FerryPop.Editor
                 stock = read;
                 stockOriginal = raw;
                 stockBaseline = JsonUtility.ToJson(stock);
+                EnsureAssistanceFields(stock);
                 stockError = null;
                 MarkDirty();
             }
@@ -137,10 +148,24 @@ namespace FerryPop.Editor
                 stockBaseline = JsonUtility.ToJson(stock);
                 stockError = null;
                 MarkDirty();
-                Notify("Đã lưu kho dùng chung cho tất cả các màn. Chơi thử để kiểm tra.");
+                Notify("Đã lưu kho chung và hỗ trợ khi thua. Chơi thử để kiểm tra.");
                 return true;
             }
             catch (Exception e) { Notify(e.Message, true); return false; }
+        }
+
+        private void ResetProgress()
+        {
+            if (!EditorUtility.DisplayDialog("Đặt lại tiến độ người chơi",
+                "Xóa tiến độ Ferry Pop trong Unity Editor, gồm các màn đã thắng, thưởng đã nhận và lượt đã dùng? " +
+                "Các tệp thiết kế, bản nháp và dữ liệu trên trình duyệt vẫn giữ nguyên.",
+                "Đặt lại", "Hủy")) return;
+            try
+            {
+                HarborGame.ResetPlayerProgress();
+                Notify("Đã đặt lại tiến độ Ferry Pop trong Unity Editor. Bấm Play để thử từ đầu.");
+            }
+            catch (Exception e) { Notify(e.Message, true); }
         }
 
         private void ChangeDocument(LevelData level, string path, string json, bool duplicate)

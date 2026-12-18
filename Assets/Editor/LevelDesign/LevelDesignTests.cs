@@ -133,7 +133,7 @@ namespace FerryPop.Editor
         private static void CheckBoosterStock()
         {
             var defaults = new BoosterStock();
-            Expect(defaults.undo == 5 && defaults.shuffle == 2 && defaults.reserve == 3 && defaults.magnet == 2,
+            Expect(defaults.undo == 3 && defaults.shuffle == 1 && defaults.reserve == 1 && defaults.magnet == 1,
                 "campaign defaults");
             var loaded = Catalog.LoadBoosters();
             var copy = loaded.Copy();
@@ -142,8 +142,12 @@ namespace FerryPop.Editor
             var partial = Catalog.ParseBoosters("{\"undo\":0,\"magnet\":99}");
             Expect(partial.undo == 0 && partial.magnet == BoosterStock.MaxUses &&
                 partial.shuffle == defaults.shuffle && partial.reserve == defaults.reserve, "preserve disabled boosters");
+            Expect(partial.assistance.enabled && partial.assistance.hintAt == 2 && partial.assistance.firstAt == 3 &&
+                partial.assistance.secondAt == 5 && partial.assistance.firstReward.undo == 1 &&
+                partial.assistance.secondReward.reserve == 1, "assistance defaults for an existing stock file");
             var board = LevelFiles.Parse("{\"id\":1,\"title\":\"Bến cũ\",\"rows\":[\"RRR\"],\"boosters\":{\"undo\":1}}");
-            Expect(!JsonUtility.ToJson(board).Contains("\"boosters\""), "level snapshots never contain stock");
+            Expect(board.firstClearRewards.Empty && !JsonUtility.ToJson(board).Contains("\"boosters\""),
+                "no stock or default reward for legacy levels");
 
             string folder = Path.Combine("Temp", "FerryPopTests");
             string path = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".json");
@@ -156,19 +160,42 @@ namespace FerryPop.Editor
                         var invalid = Catalog.ParseBoosters("{\"" + key + "\":" + n + "}");
                         Reject(() => LevelFiles.WriteStock(path, invalid, initial), "invalid " + key);
                     }
-                Expect(File.ReadAllText(path) == initial, "validation before write");
+                var bad = partial.Copy();
+                bad.assistance.firstAt = bad.assistance.hintAt;
+                Reject(() => LevelFiles.WriteStock(path, bad, initial), "duplicate hint and prize thresholds");
+                bad.assistance.firstAt = bad.assistance.secondAt + 1;
+                Reject(() => LevelFiles.WriteStock(path, bad, initial), "out-of-order prizes");
+                bad.assistance.firstAt = 3;
+                bad.assistance.hintAt = 0;
+                Reject(() => LevelFiles.WriteStock(path, bad, initial), "zero losses");
+                bad.assistance.hintAt = 2;
+                bad.assistance.secondAt = 100;
+                Reject(() => LevelFiles.WriteStock(path, bad, initial), "loss count above 99");
+                bad.assistance.secondAt = 5;
+                bad.assistance.secondReward.reserve = -1;
+                Reject(() => LevelFiles.WriteStock(path, bad, initial), "invalid rescue grant");
+                Expect(File.ReadAllText(path) == initial && partial.assistance.secondReward.reserve == 1,
+                    "validation before write, independent reward copies");
                 var edited = new BoosterStock { undo = 0, shuffle = 7, reserve = 99, magnet = 3 };
+                edited.assistance = new LossAssistance {
+                    enabled = false, hintAt = 1, firstAt = 4, secondAt = 99,
+                    firstReward = new BoosterReward { reserve = 3, shuffle = 2 },
+                    secondReward = new BoosterReward { magnet = 4, undo = 1 }
+                };
                 LevelFiles.WriteStock(path, edited, initial);
                 Reject(() => LevelFiles.WriteStock(path, defaults, initial), "stale stock overwrite");
                 var saved = Catalog.ParseBoosters(File.ReadAllText(path));
                 Expect(saved.undo == 0 && saved.shuffle == 7 && saved.reserve == 99 && saved.magnet == 3,
                     "save shared stock independently of level JSON");
+                saved.Validate();
+                Expect(!saved.assistance.enabled && JsonUtility.ToJson(saved.assistance) == JsonUtility.ToJson(edited.assistance),
+                    "disabled assistance preserves thresholds and both custom grants");
             }
             finally
             {
                 if (File.Exists(path)) File.Delete(path);
             }
-            Debug.Log("[Level Editor] PASS shared stock, validated writes, independent files and stale edits.");
+            Debug.Log("[Level Editor] PASS shared stock, configurable loss assistance, validated writes and stale edits.");
         }
 
         private static void CheckBorder()
@@ -278,11 +305,26 @@ namespace FerryPop.Editor
                 check.title = "Bến thử";
                 check.trayCapacity = 5;
                 check.border.thickness = 12;
+                string snapshot = JsonUtility.ToJson(check);
+                foreach (int amount in new[] { -1, BoosterStock.MaxUses + 1 })
+                {
+                    check.firstClearRewards.undo = amount;
+                    Expect(LevelFiles.CheckShapeAndColors(check) != null, "reject invalid first clear in game preview");
+                    Reject(() => LevelFiles.Write(file, check, saved), "invalid first clear amount");
+                }
+                Expect(File.ReadAllText(file) == saved && LevelFiles.Parse(snapshot).firstClearRewards.Empty,
+                    "invalid reward cannot change disk or undo snapshot");
+                check.firstClearRewards = new BoosterReward { undo = 1, shuffle = 0, reserve = 2, magnet = 99 };
                 LevelFiles.Write(file, check, saved);
                 Reject(() => LevelFiles.Write(file, sample, saved), "stale overwrite");
                 var edited = LevelFiles.Parse(File.ReadAllText(file));
                 Expect(edited.title == check.title && edited.trayCapacity == check.trayCapacity &&
                     edited.border.thickness == 12, "preserve newer title, capacity and rim");
+                var playTest = Catalog.FromJson(JsonUtility.ToJson(edited));
+                Expect(JsonUtility.ToJson(playTest.firstClearRewards) == JsonUtility.ToJson(check.firstClearRewards) &&
+                    LevelAnalysis.Analyze(playTest).Route.Length == 12,
+                    "first clear rewards survive disk, history and playtest without changing the route");
+                Debug.Log("[Level Editor] PASS first clear rewards, legacy levels, snapshots and JSON playtest.");
             }
             finally
             {

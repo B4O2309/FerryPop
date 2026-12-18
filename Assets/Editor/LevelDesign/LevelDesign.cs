@@ -120,8 +120,11 @@ namespace FerryPop.Editor
             }
         }
 
-        internal static string Write(string path, LevelData level, string original) =>
-            WriteJson(path, JsonUtility.ToJson(level, true) + "\n", original);
+        internal static string Write(string path, LevelData level, string original)
+        {
+            level.firstClearRewards?.Validate();
+            return WriteJson(path, JsonUtility.ToJson(level, true) + "\n", original);
+        }
 
         internal static string WriteStock(string path, BoosterStock stock, string original)
         {
