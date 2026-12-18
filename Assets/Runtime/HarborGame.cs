@@ -6,7 +6,7 @@ using static FerryPop.Ui;
 
 namespace FerryPop
 {
-    public sealed class HarborGame : MonoBehaviour
+    public sealed partial class HarborGame : MonoBehaviour
     {
         [SerializeField] HarborHud hud;
         LevelPicker picker;
@@ -29,7 +29,9 @@ namespace FerryPop
         float messageUntil, nextShimmer, lastMatch;
         bool animating;
         const int MousePointer = -1;
-        int pressedCell = -1, pointer;
+        // Negative source IDs belong to the reserve. Keep "no touch" distinct.
+        const int NoCell=int.MinValue;
+        int pressedCell=NoCell, pointer;
         readonly Queue<Move> pending = new Queue<Move>();
         LevelData Level => levels[current];
         // Keep stars across cosmetic edits, but not when a designer replaces the puzzle.
@@ -94,6 +96,7 @@ namespace FerryPop
             StopAllCoroutines();
             animating=false;
             pending.Clear();
+            ResetBoosters();
             fx.Clear();
             Close();
             if (world) Destroy(world.gameObject);
@@ -103,7 +106,7 @@ namespace FerryPop
             messageUntil=streak=0;
             popup.enabled=false;
             Scale(actionUndo,1); Scale(actionHint,1); Scale(actionRestart,1);
-            UpdateProgress(total-puzzle.Remaining-puzzle.Tray.Length);
+            UpdateProgress(total-puzzle.Remaining-puzzle.Tray.Length-puzzle.ReserveCount);
             DefaultNote();
             if (puzzle.Status==GameStatus.Lost) Finish(false);
         }
@@ -120,8 +123,9 @@ namespace FerryPop
             bool warning=puzzle.Tray.Length==puzzle.Capacity-1;
             notePanel.color=Color.white;
             note.color=warning?Gold:Color.white;
-            notePanel.gameObject.SetActive(warning || puzzle.Turns==0 || current==0 && puzzle.Turns<3);
-            note.text=warning?"Còn 1 chỗ! Cần ghép bộ ba ngay.":
+            notePanel.gameObject.SetActive(warning || puzzle.ReserveCount>0 || puzzle.Turns==0 || current==0 && puzzle.Turns<3);
+            note.text=warning?"Còn 1 chỗ! Hãy ghép ba hoặc dùng trợ giúp.":
+                puzzle.ReserveCount>0?"Chạm xe ở hàng dưới để lên phà.":
                 puzzle.Turns==0 && !string.IsNullOrEmpty(Level.tip)?Level.tip:
                 puzzle.Turns<3 && current==0?"Ghép 3 xe cùng màu để giải phóng chỗ.":
                 $"Trên phà có {puzzle.Tray.Length} / {puzzle.Capacity} xe. Ghép 3 xe cùng màu.";
@@ -158,14 +162,20 @@ namespace FerryPop
             target && target.gameObject.activeInHierarchy &&
             RectTransformUtility.RectangleContainsScreenPoint(target,screen,null);
 
-        int CellAt(Vector2 p) =>
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(world,p,null,out var local)
-                ? yard.Index(new Vector2(local.x,-local.y)) : -1;
+        int CellAt(Vector2 p)
+        {
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(world,p,null,out var local)) return NoCell;
+            var point=new Vector2(local.x,-local.y);
+            int slot=yard.SpareAt(point);
+            if (slot>=0) return -1-slot;
+            int index=yard.Index(point);
+            return index<0 ? NoCell:index;
+        }
 
         void CancelPress()
         {
-            if (pressedCell<0) return;
-            pressedCell=-1;
+            if (pressedCell==NoCell) return;
+            pressedCell=NoCell;
             yard.ClearPreview();
         }
         void OnApplicationFocus(bool focused) { if (!focused) CancelPress(); }
@@ -179,7 +189,7 @@ namespace FerryPop
             if (touches>0)
             {
                 // Resolve the previous finger first, even if a new tap starts in the same frame.
-                if (pressedCell>=0)
+                if (pressedCell!=NoCell)
                 {
                     for (int i=0;i<touches;i++)
                     {
@@ -187,12 +197,12 @@ namespace FerryPop
                         if (t.fingerId!=pointer) continue;
                         if (t.phase==TouchPhase.Canceled || t.phase==TouchPhase.Began) break;
                         TrackPress(t.position,t.phase==TouchPhase.Ended);
-                        if (pressedCell>=0) return;
+                        if (pressedCell!=NoCell) return;
                         break;
                     }
                     CancelPress();
                 }
-                for (int i=0;i<touches && pressedCell<0;i++)
+                for (int i=0;i<touches && pressedCell==NoCell;i++)
                 {
                     var t=Input.GetTouch(i);
                     if (t.phase==TouchPhase.Began) Press(t.position,t.fingerId);
@@ -203,7 +213,7 @@ namespace FerryPop
             if (pointer!=MousePointer) CancelPress();
             Vector2 p=Input.mousePosition;
             if (Input.GetMouseButtonDown(0)) Press(p,MousePointer);
-            if (pressedCell<0) return;
+            if (pressedCell==NoCell) return;
             // A short click may report both button transitions in one update.
             if (Input.GetMouseButtonUp(0)) TrackPress(p,true);
             else if (Input.GetMouseButton(0)) TrackPress(p,false);
@@ -221,6 +231,10 @@ namespace FerryPop
             }
             if (Hit(p,actionRestart)) { sound.Play("click"); Load(current); StartCoroutine(Bounce(actionRestart)); return; }
             if (Hit(p,actionUndo)) { Undo(); return; }
+            if (boosting || queued!=Boost.None) return;
+            if (Hit(p,hud.reserve)) { Request(Boost.Reserve); return; }
+            if (Hit(p,hud.magnet)) { Request(Boost.Magnet); return; }
+            if (Hit(p,hud.shuffle)) { Request(Boost.Shuffle); return; }
             if (Hit(p,actionHint)) { Hint(); return; }
             if (Hit(p,hud.levels))
             {
@@ -235,8 +249,8 @@ namespace FerryPop
             }
             if (puzzle.Status!=GameStatus.Playing) return;
             int cell=CellAt(p);
-            if (cell<0 || puzzle[cell]=='.') return;
-            if (!puzzle.CanMove(cell))
+            if (cell==NoCell || (cell>=0 && puzzle[cell]=='.')) return;
+            if (cell>=0 && !puzzle.CanMove(cell))
             {
                 sound.Play("block");
                 Message(puzzle[cell]=='#'?"Khối chắn cố định. Hãy đi vòng.":yard.BlockMessage(cell),true);
@@ -256,7 +270,7 @@ namespace FerryPop
             CancelPress();
             if (!puzzle.TryMove(cell,out var move)) return;
             sound.Play("tap");
-            yard.Reserve(move);
+            yard.MarkBoarding(move);
             pending.Enqueue(move);
             messageUntil=0;
             DefaultNote();
@@ -268,24 +282,40 @@ namespace FerryPop
             while (pending.Count>0)
             {
                 var move=pending.Dequeue();
-                if (move.Matched)
-                {
-                    streak=Time.time-lastMatch<3.2f ? streak+1 : 1;
-                    lastMatch=Time.time;
-                }
+                if (move.Matched) NextMatch();
                 yield return yard.Sail(move,streak-1,pending.Count);
-                if (move.Matched)
-                {
-                    UpdateProgress(displayed+3);
-                    StartCoroutine(Toast(streak>1?$"Liên tiếp ×{streak}":"Đủ bộ!"));
-                }
-            }
-            if (puzzle.Status!=GameStatus.Playing)
-            {
-                yield return new WaitForSeconds(.24f);
-                Finish(puzzle.Status==GameStatus.Won);
+                if (move.Matched) ShowMatch();
             }
             animating=false;
+            if (queued!=Boost.None && puzzle.Status!=GameStatus.Won)
+            {
+                var action=queued;
+                queued=Boost.None;
+                yield return UseBooster(action);
+            }
+            else yield return CheckResult();
+        }
+
+        void NextMatch()
+        {
+            streak=Time.time-lastMatch<3.2f ? streak+1 : 1;
+            lastMatch=Time.time;
+        }
+
+        void ShowMatch()
+        {
+            UpdateProgress(displayed+3);
+            StartCoroutine(Toast(streak>1?$"Liên tiếp ×{streak}":"Đủ bộ!"));
+        }
+
+        IEnumerator CheckResult()
+        {
+            queued=Boost.None;
+            if (puzzle.Status==GameStatus.Playing) yield break;
+            boosting=true;
+            yield return new WaitForSeconds(.24f);
+            boosting=false;
+            Finish(puzzle.Status==GameStatus.Won);
         }
         IEnumerator Toast(string message)
         {
@@ -317,18 +347,18 @@ namespace FerryPop
             if (!puzzle.Undo())
             {
                 sound.Play("block");
-                Message("Bạn chưa đưa xe nào lên phà.");
+                Message("Chưa có thao tác để hoàn tác.");
                 return;
             }
             sound.Play("undo");
             Redraw();
             StartCoroutine(Bounce(actionUndo));
-            Message("Đã đưa xe trở lại bến.");
+            Message("Đã hoàn tác lượt vừa rồi.");
         }
         void Hint()
         {
             CancelPress();
-            if (puzzle.Status!=GameStatus.Playing) return;
+            if (puzzle.Status!=GameStatus.Playing || boosting || queued!=Boost.None) return;
             StartCoroutine(Bounce(actionHint));
             var answer=Solver.Solve(puzzle);
             sound.Play("hint");
@@ -337,13 +367,14 @@ namespace FerryPop
             else
             {
                 yard.Hint(answer.Moves[0]);
-                Message("Theo vệt mây để lên phà.");
+                Message(answer.Moves[0]<0?"Đưa xe dự bị được đánh dấu lên phà.":"Theo vệt mây để lên phà.");
             }
         }
 
         // Dialog actions are routed separately so touches never pass through to a car.
         void Close()
         {
+            if (mode==ScreenMode.Lost) SetToolbar(true);
             if (modal) Destroy(modal.gameObject);
             modal=null;
             mode=ScreenMode.Play;
@@ -396,8 +427,7 @@ namespace FerryPop
                 results.detail.text=$"{Level.title}  ·  Đã ghép {total/3} bộ xe";
                 results.primaryText.text=last?"Chọn bến":"Màn tiếp theo";
             }
-            else results.detail.text=puzzle.Tray.Length>=puzzle.Capacity?
-                $"Phà đã đầy cả {puzzle.Capacity} chỗ.":"Không còn đường lên phà.";
+            else ShowRescue();
         }
         IEnumerator Reward(RectTransform star,int number)
         {
@@ -424,6 +454,8 @@ namespace FerryPop
                 if (Hit(p,picker.previous)) SelectPage(page-1);
                 else if (Hit(p,picker.next)) SelectPage(page+1);
             }
+            else if (mode==ScreenMode.Lost && Hit(p,rescueReserve)) Request(Boost.Reserve);
+            else if (mode==ScreenMode.Lost && Hit(p,rescueMagnet)) Request(Boost.Magnet);
             else if (Hit(p,results.restart)) { sound.Play("click"); Load(current); }
             else if (Hit(p,results.primary))
             {

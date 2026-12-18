@@ -16,6 +16,19 @@ namespace FerryPop
         internal Vector2 Arrange(Puzzle puzzle, FerryView ferry)
         {
             ferry.Arrange(puzzle);
+            // The shipped maps have an empty turning lane in row zero.
+            // A designer may also place cars there. Leave enough room for
+            // the shelf before sizing those boards, including on undo.
+            if (puzzle.HasTopRowCars)
+            {
+                var hull=(RectTransform)ferry.transform;
+                float firstBay=-hull.anchoredPosition.y+ferry.LocalBay(0).y;
+                float clearance=firstBay+ferry.berths[0].sizeDelta.y*1.5f+12;
+                float gridTop=-((RectTransform)transform).anchoredPosition.y-grid.anchoredPosition.y-grid.sizeDelta.y*.5f;
+                float inset=Mathf.Max(0,clearance-gridTop);
+                grid.sizeDelta-=Vector2.up*inset;
+                grid.anchoredPosition-=Vector2.up*(inset*.5f);
+            }
             var step = Vector2.Min(maxCell, new Vector2(grid.sizeDelta.x / puzzle.Width,
                                                          grid.sizeDelta.y / puzzle.Height));
             var edge = puzzle.Border;

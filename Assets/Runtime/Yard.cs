@@ -6,7 +6,7 @@ using static FerryPop.Ui;
 
 namespace FerryPop
 {
-    internal sealed class Yard
+    internal sealed partial class Yard
     {
         readonly Puzzle puzzle;
         readonly FerryView vessel;
@@ -69,7 +69,8 @@ namespace FerryPop
             float bayY=Bay(0).y;
             exitY=Mathf.Max(center.y+Location(dock.exit).y,
                 Mathf.Min((origin.y+bayY)*.5f,bayY+carSize.y+4));
-            rim.Attach(vessel.hull,puzzle,origin-cell*.5f,cell,exitY+carSize.x*.5f);
+            float shelfBottom=SparePoint(0).y+vessel.berths[0].sizeDelta.y*.5f+10;
+            rim.Attach(vessel.hull,puzzle,origin-cell*.5f,cell,Mathf.Max(exitY+carSize.x*.5f,shelfBottom));
             cars=new RawImage[puzzle.Width*puzzle.Height];
             var rows=new string[puzzle.Height];
             for (int y=0;y<rows.Length;y++)
@@ -85,6 +86,7 @@ namespace FerryPop
                 module.texture=DeckBlocks.Texture(block);
                 module.uvRect=DeckBlocks.UV(block);
             }
+            InitReserve(hud.car);
             var slot=Spawn(hud.slot,layer,origin,stepX,stepY);
             focus=(RectTransform)slot.transform;
             halo=slot.hint;
@@ -122,6 +124,14 @@ namespace FerryPop
         // rearranges other cars or implies that an exit owns a particular bay.
         internal DeckPath Route(Move move, bool boarding=false)
         {
+            if (move.Index<0)
+            {
+                var from=SparePoint(-1-move.Index);
+                var to=Bay(move.Slot);
+                float gap=(from.y-to.y)*.36f;
+                return new DeckPath(new[] { from, from+Vector2.down*gap,
+                    to-Vector2.down*gap, to },radius);
+            }
             int n=move.Path.Length;
             var route=new Vector2[n+(boarding ? 3 : 1)];
             for(int i=0;i<n;i++) route[i]=Cell(move.Path[i]);
@@ -209,6 +219,7 @@ namespace FerryPop
         }
         public void Tick(float time)
         {
+            TickReserve();
             if(order && time>=orderUntil) ClearOrder();
             float launch=departure<0 ? 0 : Mathf.Clamp01((time-departure)/1.35f);
             float settle=vessel.Fly(Time.deltaTime,Mathf.Clamp01(launch*4));
@@ -219,7 +230,7 @@ namespace FerryPop
         public void Depart() => departure=Time.time;
         public void Hint(int index)
         {
-            var pos=Cell(index);
+            var pos=SourcePoint(index);
             ClearOrder();
             if(!puzzle.TryPlan(index,out var plan))return;
             hintRoute=Route(plan);
@@ -230,31 +241,40 @@ namespace FerryPop
         }
         public IEnumerator Block(int i)
         {
+            int generation=actionId;
             var car=cars[i];
             if (!car) yield break;
             Vector2 pos=Cell(i);
             fx.Ring(pos,Hex("ff8c5b"),stepX*.78f);
             for (float t=0;t<1;t+=Time.deltaTime/.24f)
             {
-                if (puzzle[i]=='.') yield break;
+                if (generation!=actionId || puzzle[i]=='.') yield break;
                 Pos(car.rectTransform,pos.x+Mathf.Sin(t*18)*(1-t)*13,pos.y);
                 yield return null;
             }
-            if (puzzle[i]!='.') Pos(car.rectTransform,pos.x,pos.y);
+            if (generation==actionId && puzzle[i]!='.') Pos(car.rectTransform,pos.x,pos.y);
         }
-        public void Reserve(Move move)
+        public void MarkBoarding(Move move)
         {
-            var car=cars[move.Index];
+            var car=SourceCar(move.Index);
             car.color=Color.white;
-            fx.Ring(Cell(move.Index),Select,stepX*.73f);
+            fx.Ring(SourcePoint(move.Index),Select,stepX*.73f);
             Refresh();
         }
 
         // Keep the tap order even when consecutive cars are travelling different distances.
         public IEnumerator Sail(Move move, int streak, int backlog)
         {
-            var car=cars[move.Index];
+            var car=SourceCar(move.Index);
             var rect=car.rectTransform;
+            if (move.Index<0)
+            {
+                spareCars[-1-move.Index]=null;
+                rect.SetParent(deck,false);
+                SyncReserve();
+            }
+            else cars[move.Index]=null;
+            crossing=move.Index>=0;
             rect.SetAsLastSibling();
             var color=Paint[move.Color];
             var path=Route(move,true);
@@ -288,6 +308,7 @@ namespace FerryPop
                     PositionParked(i,Vector2.Lerp(vessel.LocalBay(i),vessel.LocalBay(i+1),shift));
                 yield return null;
             }
+            crossing=false;
             rect.SetParent(ferry,false);
             rect.localRotation=Quaternion.identity;
             var arrival=vessel.LocalBay(move.Slot);
