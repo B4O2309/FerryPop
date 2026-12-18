@@ -24,6 +24,7 @@ namespace FerryPop.Editor
             try
             {
                 CheckReserve(hud,scene);
+                CheckMagnetSlots();
                 foreach (var level in levels)
                 {
                     if (level.border != null && level.border.Active) CheckPerimeter(hud, level, scene);
@@ -80,6 +81,23 @@ namespace FerryPop.Editor
             level.trayCapacity = 5;
             level.rows[1] = "BBB";
             Check(first != HarborGame.WinKey(level), "Replacing the cars should reset completion.");
+        }
+
+        static void CheckMagnetSlots()
+        {
+            int cases=0;
+            for (int n=LevelData.MinCapacity;n<=LevelData.MaxCapacity;n++)
+            for (int occupied=1;occupied<=n;occupied++)
+            for (int waiting=1;waiting<=Math.Min(occupied,2);waiting++)
+            {
+                int start=Yard.MagnetStart(occupied,3-waiting,n);
+                Check(start>=0 && start+2<n,"Magnet exceeds the ferry.");
+                Check(start<=occupied-waiting && start+3>=occupied,"Magnet moved the target.");
+                Check(occupied-waiting-start==Math.Max(0,occupied+3-waiting-n),
+                    "Magnet unnecessarily obscured an unrelated car.");
+                cases++;
+            }
+            Debug.Log($"[Fleet] PASS magnet alignment for {cases} single/pair and full ferry states.");
         }
 
         static void CheckReserve(HarborHud hud, Scene scene)

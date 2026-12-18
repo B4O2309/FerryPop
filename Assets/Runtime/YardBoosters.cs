@@ -173,80 +173,101 @@ namespace FerryPop
             Refresh();
         }
 
+        // Use the real berth pitch, even on a full ferry. The selected car(s)
+        // keep their current slots. Borrow only the columns the triple lacks.
+        internal static int MagnetStart(int occupied,int incoming,int capacity) =>
+            Mathf.Min(occupied-(3-incoming),capacity-3);
+
         public IEnumerator Attract(int[] sources,char paint,int streak)
         {
             BeginBoost();
             var color=Paint[paint];
-            int top=3-sources.Length;
-            int start=parked.Count-top;
-            var target=Bay(parked.Count-1);
+            int waiting=3-sources.Length;
+            int first=parked.Count-waiting;
+            int start=MagnetStart(parked.Count,sources.Length,puzzle.Capacity);
             var group=new RawImage[3];
             var origins=new Vector2[3];
+            int next=0;
             for (int i=0;i<3;i++)
             {
-                if (i<top)
+                int slot=start+i;
+                if (slot>=first && slot<parked.Count)
                 {
-                    group[i]=parked[start+i];
-                    origins[i]=Bay(start+i);
+                    group[i]=parked[slot];
+                    origins[i]=Bay(slot);
                 }
                 else
                 {
-                    int id=sources[i-top];
+                    int id=sources[next++];
                     origins[i]=SourcePoint(id);
                     group[i]=SourceCar(id);
                     if (id<0) spareCars[-1-id]=null;
                     else cars[id]=null;
+                    group[i].rectTransform.SetParent(deck,false);
+                    group[i].rectTransform.SetAsLastSibling();
+                    Pos(group[i].rectTransform,origins[i].x,origins[i].y);
                 }
                 group[i].color=Color.white;
-                group[i].rectTransform.SetParent(deck,false);
-                group[i].rectTransform.SetAsLastSibling();
-                Pos(group[i].rectTransform,origins[i].x,origins[i].y);
                 fx.Ring(origins[i],color,carSize.y*1.18f);
             }
-            parked.RemoveRange(start,top);
+            parked.RemoveRange(first,waiting);
             sound.Play("magnet");
-            // A lifted fan over the selected car avoids allocating virtual
-            // berths, even if the ferry is full and two cars are needed.
-            var fanCenter=new Vector2(Mathf.Clamp(target.x,1.42f*carSize.x,900-1.42f*carSize.x),target.y-33);
-            var meet=new Vector2[3];
-            for (int i=0;i<3;i++)
-                meet[i]=fanCenter+new Vector2((i-1)*carSize.x*.8f,i==1 ? -28:0);
+            crossing=true;
             float puff=0;
             for (float elapsed=0;elapsed<.57f;elapsed+=Time.deltaTime)
             {
+                // On a full queue, briefly tuck the unaffected cars underneath
+                // the incoming ones. Never shift their slot or change the model.
+                for (int j=start;j<first;j++)
+                    Scale(parked[j].rectTransform,1-Mathf.SmoothStep(0,1,(elapsed-.22f)/.22f));
                 for (int i=0;i<3;i++)
                 {
+                    int slot=start+i;
+                    if (slot>=first && slot<first+waiting) continue;
                     float t=Mathf.Clamp01((elapsed-.04f*i)/.49f);
                     float arc=Mathf.Sin(t*Mathf.PI);
-                    var delta=meet[i]-origins[i];
-                    var p=Vector2.Lerp(origins[i],meet[i],Mathf.SmoothStep(0,1,t));
+                    var target=Bay(slot);
+                    var delta=target-origins[i];
+                    var p=Vector2.Lerp(origins[i],target,Mathf.SmoothStep(0,1,t));
                     p.x+=arc*(i-1)*Mathf.Min(delta.magnitude*.24f,80);
                     p.y-=arc*38;
                     Pos(group[i].rectTransform,p.x,p.y);
-                    if (i>=top && elapsed>=puff)
-                        fx.Trail(p,color,delta.normalized);
+                    if (elapsed>=puff) fx.Trail(p,color,delta.normalized);
                 }
                 if (elapsed>=puff) puff=elapsed+.025f;
                 yield return null;
             }
+            crossing=false;
             SyncReserve();
+            for (int i=0;i<3;i++)
+            {
+                // Parent to the spring-driven ship before landing. Each pop
+                // then tracks its own slot instead of a stale world position.
+                var rect=group[i].rectTransform;
+                rect.SetParent(ferry,false);
+                rect.localRotation=Quaternion.identity;
+                var bay=vessel.LocalBay(start+i);
+                Pos(rect,bay.x,bay.y);
+            }
             vessel.TouchDown();
+            yield return new WaitForSeconds(.08f);
             sound.Play("match",streak);
             float beat=.085f/HarborAudio.Pitch(streak);
             int burst=0;
             for (float time=0;time<.38f;time+=Time.deltaTime)
             {
-                while (burst<3 && time>=burst*beat) fx.Pop(meet[burst++],color,streak);
+                while (burst<3 && time>=burst*beat) fx.Pop(Bay(start+burst++),color,streak);
                 for (int i=0;i<3;i++)
                 {
                     float t=Mathf.Clamp01((time-i*beat)/.18f);
                     Scale(group[i].rectTransform,1-t*t);
-                    var p=Vector2.Lerp(meet[i],target,t*t);
-                    Pos(group[i].rectTransform,p.x,p.y);
                 }
+                for (int j=start;j<first;j++)
+                    Scale(parked[j].rectTransform,Mathf.SmoothStep(0,1,(time-(j-start)*beat-.16f)/.13f));
                 yield return null;
             }
             foreach (var car in group) Object.Destroy(car.gameObject);
+            for (int j=start;j<first;j++) Scale(parked[j].rectTransform,1);
             Refresh();
         }
     }
