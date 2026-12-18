@@ -51,7 +51,7 @@ namespace FerryPop
                         path[depth] = index;
                         p.Apply(index, out _, out _);
                         if (Search(depth + 1)) return true;
-                        p.Undo();
+                        p.Rollback();
                         if (result.Exhausted) return false;
                     }
                 }

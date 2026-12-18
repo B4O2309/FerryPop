@@ -34,9 +34,10 @@ namespace FerryPop
         private readonly ulong borderCells;
         private readonly int[] queue;
         private readonly int[] parent;
+        private enum ActionKind { Move, Shuffle, Reserve, Magnet }
         // A tap and a whole booster activation each have exactly one undo boundary.
         private readonly List<(ulong cars, string layout, string tray, string reserve,
-            int remaining, int reserveCount)> history = new();
+            int remaining, int reserveCount, ActionKind action)> history = new();
         private ulong reachable;
 
         public int Capacity { get; }
@@ -47,7 +48,11 @@ namespace FerryPop
         public int Height => layout.Length / Width;
         public int Remaining { get; private set; } // Cars still on the map.
         public int Turns => history.Count;
-        public bool CanUndo => Turns > 0;
+        public int UndoLeft { get; private set; }
+        public int ShuffleLeft { get; private set; }
+        public int ReserveLeft { get; private set; }
+        public int MagnetLeft { get; private set; }
+        public bool CanUndo => Turns > 0 && UndoLeft > 0;
         public GameStatus Status { get; private set; }
         public string Tray { get; private set; } = "";
         public string Reserve { get; private set; } // Fixed slots. A dot is an empty berth.
@@ -64,6 +69,11 @@ namespace FerryPop
         {
             if (level == null) throw new ArgumentNullException(nameof(level));
             level.Validate();
+            var limits = level.GetBoosterLimits();
+            UndoLeft = limits.undo;
+            ShuffleLeft = limits.shuffle;
+            ReserveLeft = limits.reserve;
+            MagnetLeft = limits.magnet;
             layout = string.Concat(level.rows);
             Capacity = level.trayCapacity;
             Reserve = new string('.', Capacity);
@@ -93,6 +103,10 @@ namespace FerryPop
             HasTopRowCars = source.HasTopRowCars;
             queue = new int[layout.Length];
             parent = new int[layout.Length];
+            UndoLeft = source.UndoLeft;
+            ShuffleLeft = source.ShuffleLeft;
+            ReserveLeft = source.ReserveLeft;
+            MagnetLeft = source.MagnetLeft;
             history.AddRange(source.history);
             Cars = source.Cars;
             Tray = source.Tray;
@@ -266,7 +280,8 @@ namespace FerryPop
             Commit(index, slot, matched);
         }
 
-        private void Save() => history.Add((Cars, layout, Tray, Reserve, Remaining, ReserveCount));
+        private void Save(ActionKind action = ActionKind.Move) =>
+            history.Add((Cars, layout, Tray, Reserve, Remaining, ReserveCount, action));
 
         private void RemoveSource(int index)
         {
@@ -301,9 +316,10 @@ namespace FerryPop
         {
             int count = Math.Min(Tray.Length, Capacity - ReserveCount);
             slots = Array.Empty<int>();
-            if (count == 0) return false;
+            if (ReserveLeft == 0 || count == 0) return false;
 
-            Save();
+            Save(ActionKind.Reserve);
+            ReserveLeft--;
             slots = new int[count];
             int first = Tray.Length - count;
             var lower = Reserve.ToCharArray();
@@ -326,7 +342,7 @@ namespace FerryPop
         public bool TryMagnet(out int[] sources)
         {
             sources = Array.Empty<int>();
-            if (Tray.Length == 0) return false;
+            if (MagnetLeft == 0 || Tray.Length == 0) return false;
             int last = Tray.Length - 1;
             char color = Tray[last];
             int waiting = last > 0 && Tray[last - 1] == color ? 2 : 1;
@@ -339,7 +355,8 @@ namespace FerryPop
             if (found != selected.Length) return false;
 
             // Resolve atomically. There need not be two empty berths to collect two cars.
-            Save();
+            Save(ActionKind.Magnet);
+            MagnetLeft--;
             sources = selected;
             foreach (int index in sources) RemoveSource(index);
             Tray = Tray.Remove(Tray.Length - waiting);
@@ -352,7 +369,7 @@ namespace FerryPop
         public bool TryShuffle(Random random)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
-            if (Status != GameStatus.Playing || Remaining < 2) return false;
+            if (ShuffleLeft == 0 || Status != GameStatus.Playing || Remaining < 2) return false;
 
             var cells = new int[Remaining];
             int n = 0;
@@ -400,7 +417,8 @@ namespace FerryPop
                     candidate.layout = new string(draft);
                 }
                 if (Solver.Solve(candidate, searchBudget).Moves == null) continue;
-                Save();
+                Save(ActionKind.Shuffle);
+                ShuffleLeft--;
                 layout = candidate.layout;
                 return true;
             }
@@ -440,7 +458,23 @@ namespace FerryPop
         public bool Undo()
         {
             if (!CanUndo) return false;
-            (Cars, layout, Tray, Reserve, Remaining, ReserveCount) = history[Turns - 1];
+            UndoLeft--;
+            return Rollback();
+        }
+
+        // Solver backtracking is free. Player undo always spends one of its own
+        // uses, even when it restores a different booster from the history.
+        internal bool Rollback()
+        {
+            if (Turns == 0) return false;
+            ActionKind action;
+            (Cars, layout, Tray, Reserve, Remaining, ReserveCount, action) = history[Turns - 1];
+            switch (action)
+            {
+                case ActionKind.Shuffle: ShuffleLeft++; break;
+                case ActionKind.Reserve: ReserveLeft++; break;
+                case ActionKind.Magnet: MagnetLeft++; break;
+            }
             history.RemoveAt(Turns - 1);
             Refresh();
             return true;

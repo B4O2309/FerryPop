@@ -54,7 +54,8 @@ internal static class CampaignTests
             {
                 var variant = new Puzzle(new LevelData
                 {
-                    id = id, title = level.title, rows = level.rows, border = level.border, trayCapacity = n
+                    id = id, title = level.title, rows = level.rows, border = level.border, trayCapacity = n,
+                    boosters = new BoosterLimits { undo = 0, shuffle = 0, reserve = 0, magnet = 0 }
                 });
                 var result = Solver.Solve(variant, budget);
                 Require(!result.Exhausted, $"budget reached testing {n} berths.");
@@ -100,7 +101,7 @@ internal static class CampaignTests
                         if (result.Moves != null) live++;
                     }
                 }
-                if (!board.Undo()) throw new InvalidOperationException("Opening undo failed.");
+                if (!board.Rollback()) throw new InvalidOperationException("Opening rollback failed.");
             }
         }
         Visit();
@@ -116,10 +117,15 @@ internal static class CampaignTests
         Follow(p, 9, 8);
         var yellow = p.Clone();
 
-        // A non-match loses immediately. Undo, then finish orange and prove a win.
+        // Branch the simulation independently of the player's undo allowance.
         Follow(p, 15, 22, 23);
-        if (p.Tray != "OOPPGR" || !p.TryMove(11, out _) || p.Status != GameStatus.Lost || !p.Undo())
-            throw new InvalidOperationException("Campaign 05: taking blue in the final berth must lose and allow undo.");
+        var blue = p.Clone();
+        if (p.Tray != "OOPPGR" || !blue.TryMove(11, out _) || blue.Status != GameStatus.Lost)
+            throw new InvalidOperationException("Campaign 05: taking blue in the final berth must lose.");
+        bool allowed = p.UndoLeft > 0;
+        if (blue.CanUndo != allowed || blue.Undo() != allowed ||
+            (allowed && (blue.UndoLeft != p.UndoLeft - 1 || blue.Tray != p.Tray || blue.Cars != p.Cars)))
+            throw new InvalidOperationException("Campaign 05: undo after a loss ignored the level limit.");
         if (!p.TryMove(24, out var move) || !move.Path.SequenceEqual(new[] { 24, 23, 22, 15, 8, 9, 10, 3 }) ||
             !move.Matched || p.Tray != "PPGR" || p.Status != GameStatus.Playing)
             throw new InvalidOperationException("Campaign 05: orange must detour left and clear three cars before loss.");
@@ -136,7 +142,7 @@ internal static class CampaignTests
         var deadEnd = Solver.Solve(yellow, budget);
         if (deadEnd.Exhausted || deadEnd.Moves != null)
             throw new InvalidOperationException("Campaign 05: expected a proved dead end after the yellow triple.");
-        Console.WriteLine($"PASS  Campaign 05 turn 7: blue loses, undo works, orange wins in {continuation.Moves.Length} more moves, yellow unsolvable ({deadEnd.Visited} states)");
+        Console.WriteLine($"PASS  Campaign 05 turn 7: blue loses, orange wins in {continuation.Moves.Length} more moves, yellow unsolvable ({deadEnd.Visited} states)");
     }
 
     private static void Follow(Puzzle p, params int[] indices)
