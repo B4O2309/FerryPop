@@ -1,4 +1,4 @@
-# Mỹ thuật · Cảng Mây 6.1
+# Mỹ thuật · Cảng Mây 6.2
 
 [Cả năm màn](Campaign.png) · [Bến Nắng](SunPier.png) · [Cầu Gió](WindBridge.png) · [Vịnh San Hô](CloudPort.png) · [Đảo Vẹt](Tower.png) · [Eo Song Đảo](Boarding.png)
 
@@ -15,13 +15,17 @@ Toàn bộ sân chơi nằm trên boong một chiếc phà bay. Khoảng trống
 
 ## Bảng thông tin và hộp thoại
 
-Trên màn hình dọc, tên bến và tiến độ ở đầu trang. Dải hướng dẫn màu xanh đậm tách phần chơi khỏi nhóm trợ giúp ở cạnh dưới. Mỗi booster có tên, biểu tượng và số lượt còn lại. Các biểu tượng loa, chọn bến, gợi ý và chơi lại dùng một màu để nhường sự chú ý cho xe.
+![Bảng chọn bến, cứu phà, nhận quà và tổng kết hành trình](Dialogs.png)
 
-[Bảng chọn bến](Picker.png) dùng một danh sách, tô màu dòng hiện tại và gắn sao cho bến đã hoàn tất. [Bảng thua](Rescue.png) ưu tiên Hoàn tác khi còn lượt, sau đó đến Chơi lại cùng các cách cứu phà hợp lệ. [Bảng thắng](Reward.png) gom các phần thưởng theo hàng. Lớp [HarborStyle](../Assets/Runtime/HarborStyle.cs) dùng chung kiểu chữ, căn lề và góc bo. Nền giấy màu kem, chữ xanh đậm, nút chính xanh ngọc và màu vàng dành cho cảnh báo, sao và cúp.
+Ở đầu màn hình, số màn nằm trong ô cửa tròn viền đồng. Bên phải tên bến, đồng hồ đếm số xe đã ghép thành bộ. Dòng hướng dẫn nằm dưới hàng xe cuối cùng. Hai bên là nút gợi ý và chơi lại. Khi phà chỉ còn một chỗ, chữ chuyển sang vàng và nhắc người chơi ghép bộ ba.
+
+[Bảng chọn bến](Picker.png) nối năm bến bằng một đường dọc. Hàng màu xanh là bến hiện tại. Sao vàng chỉ các bến đã hoàn thành. Khi [kẹt bến](Rescue.png), người chơi có thể hoàn tác hoặc dùng các trợ giúp còn hiệu lực. Nếu đã hết lượt, nút chơi lại trở thành lựa chọn chính.
+
+[Bảng điều khiển và khung hộp thoại](../Tools/Harbor/cabin.cjs) dùng lại màu men kem, sọc đỏ và đinh tán trên thân phà. [Ba huy hiệu](../Tools/Harbor/insignia.cjs) có chung đôi cánh. Bánh lái đánh dấu danh sách bến, phao cứu sinh báo kẹt bến, sao vàng đánh dấu chiến thắng. Tiêu đề, tên bến, số lượt và phần thưởng đều là chữ và dữ liệu trong Unity. [HarborStyle](../Assets/Runtime/HarborStyle.cs) căn chữ, bóng và vị trí theo cùng một hệ tọa độ. Thay tên bến trong Level Editor không cần vẽ lại hình.
 
 ## Quà của Cảng Mây
 
-[Hộp quà](Reward.png) dùng thân và nắp rời để khi nắp bật lên, ánh sáng và các biểu tượng hiện ra từ giữa hộp. [Cúp](Trophy.png) đặt trên cùng nền xanh nhạt. Nút đích sáng lên khi quà tương ứng bay đến, cùng [tiếng nhận quà](Audio.md). Các hình `PrizeGlow`, `GiftBase`, `GiftLid` và `Trophy` được dựng bằng [mã vẽ giao diện](../Tools/Harbor/render.cjs). Thời điểm mở nắp, lượng quà và đích đến do [HarborGameRewards](../Assets/Runtime/HarborGameRewards.cs) điều khiển.
+[Hộp quà](Reward.png) dùng thân và nắp rời để khi nắp bật lên, ánh sáng và các biểu tượng hiện ra từ giữa hộp. [Cúp](Trophy.png) nằm giữa cửa sổ xanh thẫm có mây và sao. Nút đích sáng lên khi quà tương ứng bay đến, cùng [tiếng nhận quà](Audio.md). Các hình `PrizeGlow`, `GiftBase`, `GiftLid` và `Trophy` được dựng bằng [mã vẽ giao diện](../Tools/Harbor/render.cjs). Thời điểm mở nắp, lượng quà và đích đến do [HarborGameRewards](../Assets/Runtime/HarborGameRewards.cs) điều khiển.
 
 ## Viền theo hình dạng lưới
 
@@ -51,7 +55,7 @@ Trên màn hình dọc, tên bến và tiến độ ở đầu trang. Dải hư�
 
 ImageGen tích hợp tạo `Airship`, `Pod`, `Fender`, `Engine`, `Tower` và `Vent` theo các phác thảo boong phà. Từ [concept 02 ban đầu](Concept-CloudPort.png), bản 5.0 tiếp tục dùng `Sky`, `Fleet` và `Balloon`. Ảnh cũ được lưu tại [ArtSource/CloudPort4](../ArtSource/CloudPort4) ngoài thư mục Resources. Các prompt trước đây cho thân phà rời `Ferry`, khay `Dock` và thùng `Crate` được lưu bên dưới để đối chiếu.
 
-[render.cjs](../Tools/Harbor/render.cjs) dựng 30 PNG bổ sung từ hình vector bằng Sharp, gồm cánh quạt, viền ô, bảng mây, nút và hiệu ứng. Các lệnh xuất lại nằm trong [hướng dẫn build](Build.md). Chữ hiển thị bằng Nunito theo [SIL OFL](Nunito-OFL.txt).
+[render.cjs](../Tools/Harbor/render.cjs) dựng 53 PNG từ hình vector bằng Sharp, gồm cánh quạt, viền ô, bảng mây, nút và hiệu ứng. Trong số đó có 13 hình mới cho bảng điều khiển và hộp thoại. Các lệnh xuất lại nằm trong [hướng dẫn build](Build.md). Chữ hiển thị bằng Nunito theo [SIL OFL](Nunito-OFL.txt).
 
 ## Prompt tham khảo để dựng lại hình 5.0
 

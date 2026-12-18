@@ -1,4 +1,4 @@
-# Kiểm thử và tự đánh giá · Cảng Mây 6.1
+# Kiểm thử và tự đánh giá · Cảng Mây 6.2
 
 Ngày 18/12/2026. Unity 6000.3.12f1, .NET 10 và Chrome trên Windows. Thao tác trình duyệt được phát tự động với Playwright. [Video 5 màn](Demo.mp4) ghi hình và âm thanh trực tiếp từ bản WebGL.
 
@@ -26,7 +26,7 @@ Bộ kiểm thử duyệt toàn bộ thứ tự chạm hợp lệ đến lượt
 - **Ferry Pop → Tests → Level Editor** kiểm tra lưu quà mỗi bến, bật tắt hỗ trợ, thứ tự mốc, lưu kho booster chung độc lập với màn, từ chối ghi đè kho đã đổi, giá trị 0 đến 99, cọ viền, xoay vật cản, thay kích thước, tô trùng, ID trùng, lưu lại tiếng Việt, chống ghi đè khi tệp đã đổi và tạo màn 6 trong thư mục tạm. Mẫu 6 và 7 chỉ nằm trong [thư mục Editor](../Assets/Editor/BorderExamples).
 - **Tests → Fleet** kiểm tra 5 màn với 3 đến 7 chỗ. So kích thước thật của các bản thể prefab trên lưới và phà với cùng một kích thước tính theo ô, sai số dưới 0,01 đơn vị canvas. Đã kiểm tra bố cục lề lệch, mỗi ô nhận chạm, số điểm neo và trường hợp hoàn tác. Đã thử 45 trường hợp Nam châm có một hoặc hai xe chờ, trên phà từ 3 đến 7 chỗ, kể cả phà đầy. Kiểm tra riêng các hàng dự bị có từ 3 đến 7 chỗ, vị trí chạm và khoảng trống phía trên xe ở hàng đầu của màn tự tạo. Tâm xe trên đường cong được lấy mẫu mỗi 2 đơn vị canvas để phát hiện đi xuyên viền hay vật cản.
 - **Tests → Deck paths** kiểm tra các góc liên tiếp, đoạn ngắn, đích lệch, hướng đầu xe và tiếp tuyến. **Tests → Prefab links** kiểm tra tham chiếu hình ảnh, cánh quạt, UI, phông chữ và các ô đỗ.
-- **Check all levels** phát lại 114 lượt, đủ 38 bộ ba. Đối chiếu bằng SHA-256 cho thấy 329 tệp nguồn Unity của dự án trùng với các tệp tương ứng trong bản sao dùng để dựng WebGL.
+- **Check all levels** phát lại 114 lượt, đủ 38 bộ ba. Đối chiếu bằng SHA-256 cho thấy 355 tệp nguồn Unity của dự án trùng với các tệp tương ứng trong bản sao dùng để dựng WebGL.
 
 ## Xe chạy đồng thời
 
@@ -40,6 +40,14 @@ Bộ kiểm thử duyệt toàn bộ thứ tự chạm hợp lệ đến lượt
 
 Cùng một máy và Chrome, mỗi bản chạy ba lần với 9 lượt theo lời giải, cách nhau 310 mili giây. Tính từ lần nhấn đầu đến lúc game báo thắng. Bản 6.0 mất 6,176 / 6,161 / 6,050 giây. Bản 6.1 mất 3,691 / 3,656 / 3,692 giây. Trung vị giảm khoảng 40% trong phép thử này. Kết quả phụ thuộc thiết bị và nhịp thao tác.
 
+## Giao diện buồng lái
+
+Đã xem [bảng điều khiển và các hộp thoại](Dialogs.png) trong bản WebGL. Khung chơi 720 × 1280 và khung trình duyệt 390 × 844 đều dùng cùng vị trí chạm tính theo vùng chơi. Ở màn hình dài, phần trời xanh ngoài vùng chơi không nhận thao tác.
+
+- Mở danh sách, chọn và đóng bến. Kiểm tra dấu sao đã thắng, số bến đã qua và tên dài ở màn 5.
+- Thắng Bến Nắng, nhận một Hoàn tác rồi chọn chơi lại. Lần thắng tiếp theo không có ô quà. Đối chiếu kho khi sang Cầu Gió.
+- Dùng hết trợ giúp, xếp đầy phà. Khi hết lượt Hoàn tác, Chơi lại trở thành nút chính. Sau lần thua thứ ba, quà bay về thanh công cụ và nút Hoàn tác hiện một lượt.
+
 ## Kiểm thử bản chơi
 
 | Phép thử | Kết quả |
@@ -47,10 +55,10 @@ Cùng một máy và Chrome, mỗi bản chạy ba lần với 9 lượt theo l�
 | Mở HTML từ ổ đĩa với chuột | Chơi liên tục từ màn 1 đến màn 5. Cả năm lần đều hiện bảng thắng, tổng 114 lượt. |
 | Giải nén ZIP, chạy qua máy chủ cục bộ | Chrome ở 390 × 844 với cảm ứng mô phỏng. Qua đủ 5 màn bằng bảng chọn bến. Chạm 38 ô viền hoặc vật cản và 20 vị trí ở rìa lưới. Không xe nào lên phà. |
 | Kích thước hiển thị | Đo vùng màu xe trước và sau khi đỗ ở 720 × 1280 và 390 × 844. Sai khác lớn nhất khi đo vùng sơn là 2 pixel trên máy tính và 1 pixel khi đo vùng chứa 95% số điểm màu trên màn hình nhỏ. Unity kiểm tra riêng kích thước hình học. |
-| Giữ, kéo ra ngoài, gợi ý | Màn 1 thấy 457 pixel trắng trong vùng đo khi giữ xe, còn 0 khi hủy. Màn 5 kiểm tra thêm vệt mây tại góc rẽ. Chạm xe bị chặn hiện [thứ tự mở đường](Blockers.png). |
+| Giữ, kéo ra ngoài, gợi ý | Màn 1 thấy 452 pixel trắng trong vùng đo khi giữ xe, còn 0 khi hủy. Màn 5 kiểm tra thêm vệt mây tại góc rẽ. Chạm xe bị chặn hiện [thứ tự mở đường](Blockers.png). |
 | Thua, hoàn tác, ghép chỗ cuối | Đã làm đầy phà ở 5 màn. Dùng Hoàn tác ở 3 màn đầu. Màn 4 dùng Dự bị để đưa 7 xe xuống hàng dưới. Màn 5 dùng Nam châm để ghép bộ khi phà đầy. Thử lại nhánh ghép ở chỗ cuối, cả 5 ván tiếp tục với đúng 2, 2, 3, 4, 4 xe. |
-| Âm thanh | Tín hiệu Web Audio trên bản ZIP đạt đỉnh 0,129 khi bật, 0 khi tắt và 0,089 khi bật lại. Trên bản HTML, chạm thêm một xe lúc tắt tiếng vẫn cho tín hiệu 0. |
-| Video | Ghi canvas WebGL và âm thanh game. Bản 5 màn dài 59,67 giây ở tốc độ 1,1828×. Bản riêng màn 5 dài 32,38 giây ở tốc độ thường. [Video booster](Boosters.mp4) dài 31,23 giây ở tốc độ thường. [Video nhận quà](Rewards.mp4) dài 28,34 giây, từ lúc nhận gợi ý đến khi cứu ván và sang màn 2. Bản đa chạm dài 38,48 giây. Cả năm bản gốc xuất H.264, 720 × 1280, 30 hình/giây, AAC stereo. Các bản xem trong repo thu về 540 × 960. |
+| Âm thanh | Tín hiệu Web Audio trên bản ZIP đạt đỉnh 0,143 khi bật, 0 khi tắt và 0,087 khi bật lại. Trên bản HTML, chạm thêm một xe lúc tắt tiếng vẫn cho tín hiệu 0. |
+| Video | Ghi canvas WebGL và âm thanh game. Bản 5 màn dài 59,60 giây ở tốc độ 1,2093×. Bản riêng màn 5 dài 25,64 giây ở tốc độ thường. [Video booster](Boosters.mp4) dài 29,67 giây ở tốc độ thường. [Video nhận quà](Rewards.mp4) dài 28,47 giây, từ lúc nhận gợi ý đến khi cứu ván và sang màn 2. Bản đa chạm dài 39,51 giây. Cả năm bản gốc xuất H.264, 720 × 1280, 30 hình/giây, AAC stereo. Các bản xem trong repo thu về 540 × 960. |
 
 ## Kiểm thử booster
 
@@ -60,8 +68,8 @@ Cùng một máy và Chrome, mỗi bản chạy ba lần với 9 lượt theo l�
 ## Thử thưởng lần đầu và hỗ trợ khi thua
 
 - [Kiểm thử tiến độ](../Tools/Check/ProgressTests.cs) kiểm tra mốc tùy chỉnh, tắt trợ giúp, kho chưa cạn, mất ván, chơi lại, lưu và nạp. [Kiểm thử chiến dịch](../Tools/Check/CampaignTests.cs) chạy hết 5 màn hai lần, nạp lại tiến độ giữa các màn. Cả hai vòng đều kết thúc với 5, 2, 3, 2 lượt.
-- Trên Chrome, dùng cạn kho rồi thua 6 ván ở màn 1. Tải lại sau lần thứ 2 vẫn nhận gợi ý. Lần thứ 3 [nhận Hoàn tác](Assist.png) và dùng ngay. Chọn lại xe sai trong cùng ván, bộ đếm vẫn là 3. Lần thứ 5 nhận Dự bị và chuyển cả 5 xe xuống dưới. Lần thứ 6 không phát thêm quà.
-- Thắng màn 1 rồi tải lại lúc hộp đang mở. Còn đúng 1 Hoàn tác. Dùng lượt vừa nhận, thắng lại rồi sang màn 2. Cả bốn loại vẫn bằng 0.
+- Ở bản 6.1 trên Chrome, dùng cạn kho rồi thua 6 ván ở màn 1. Tải lại sau lần thứ 2 vẫn nhận gợi ý. Lần thứ 3 [nhận Hoàn tác](Assist.png) và dùng ngay. Chọn lại xe sai trong cùng ván, bộ đếm vẫn là 3. Lần thứ 5 nhận Dự bị và chuyển cả 5 xe xuống dưới. Lần thứ 6 không phát thêm quà.
+- Ở bản 6.1, thắng màn 1 rồi tải lại lúc hộp đang mở. Còn đúng 1 Hoàn tác. Dùng lượt vừa nhận, thắng lại rồi sang màn 2. Cả bốn loại vẫn bằng 0.
 - Đã mở 5.9 và 6.0 lần lượt trên cùng địa chỉ cục bộ bằng Chrome. Ở 5.9 dùng một Hoàn tác rồi thắng màn 1. Bản 6.0 ghi nhận đã thắng, số dư là 3, 1, 1, 1 và giữ nguyên sau khi chơi lại.
 - Kiểm tra [hộp thưởng hai loại](Reward.png), [cúp tổng kết](Trophy.png), [bảng chọn bến](Picker.png) và [phương án cứu phà](Rescue.png).
 

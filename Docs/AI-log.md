@@ -16,6 +16,7 @@ Mình chọn Car Match và Unity, chốt bối cảnh Cảng Mây sau khi xem c�
 | Booster | Codex, Unity | Tách kho chung và lịch sử bước đi. | Mình yêu cầu Hoàn tác chỉ lùi bước đi. Chỉ lưu bước đưa xe. Sửa Nam châm lệch ô và thử lúc phà đầy. |
 | Quà | Codex, Chrome | Lưu quà cùng tiến độ trước khi mở hộp. | Mình chọn kho chung và cho chỉnh từng bến. Thử đóng trang lúc mở quà, chơi lại và thua liên tiếp khi cạn kho. |
 | Đa chạm | Codex, Unity | Tách chuyển động khỏi việc cập phà. | Mình muốn chọn liên tục mà xe vẫn giữ khoảng cách. Thử dồn mọi lượt của mỗi màn ở 12, 30 và 60 FPS. |
+| Giao diện | Codex, Unity | Dựng nút nổi và huy hiệu bằng mã. | Mình muốn bảng chọn màn và kết quả cùng phong cách với phà. Dùng chung màu men, đinh tán và sọc đỏ. Xem lại từng trạng thái khi còn và hết lượt trợ giúp. |
 | Bàn giao | Codex, Chrome | Phát lại lời giải, ghi hình và âm thanh game. | Kiểm tra thêm nhánh thua, hoàn tác và chơi lại. Tách số liệu mô phỏng khỏi nhận xét của người chơi thật. |
 
 [Kiểm thử](QA.md) · [Cách tái hiện hai nhánh ở màn 5](Levels.md) · [Nguồn và cách tạo tài nguyên](Art.md) · [Nguồn âm thanh](Audio.md)

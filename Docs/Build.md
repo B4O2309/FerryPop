@@ -1,4 +1,4 @@
-# Chạy, kiểm tra và đóng gói · Ferry Pop 6.1
+# Chạy, kiểm tra và đóng gói · Ferry Pop 6.2
 
 ## Chạy dự án
 
