@@ -229,6 +229,13 @@ namespace FerryPop
             if (halo.enabled) Scale(halo.rectTransform,1.02f+.033f*Mathf.Sin(time*8));
         }
         public void Depart() => departure=Time.time;
+        public Vector2 LessonPoint(int index) => Cell(index);
+        public void DismissHint()
+        {
+            halo.enabled=false;
+            hintRoute=null;
+            DisplayTrail();
+        }
         public void Hint(int index)
         {
             var pos=SourcePoint(index);

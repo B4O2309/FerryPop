@@ -11,7 +11,7 @@ namespace FerryPop
         LevelPicker picker;
         ResultView results;
         bool testing;
-        enum ScreenMode { Play, Select, Won, Lost }
+        enum ScreenMode { Home, Help, Play, Select, Won, Lost }
         ScreenMode mode;
         HarborAudio sound;
         LevelData[] levels;
@@ -61,7 +61,8 @@ namespace FerryPop
             LoadStock();
             CreateCounters();
             BuildHud();
-            Load(0);
+            if(testing) Load(0);
+            else ShowHome(false);
         }
 
         public static LevelData[] StartingLevels(out bool playTest)
@@ -82,6 +83,8 @@ namespace FerryPop
 
         void Load(int index)
         {
+            if(home) home.gameObject.SetActive(false);
+            parkedGame=false;
             current=index;
             bool guide=campaign.Begin(WinKey(Level));
             puzzle=new Puzzle(Level,stock);
@@ -94,10 +97,12 @@ namespace FerryPop
                 Message("Đi theo vệt mây để bắt đầu nhé!");
                 Debug.Log($"[Ferry Pop] Auto hint {Level.id}");
             }
+            else BeginLesson();
             LogStock("Ready "+Level.id);
         }
         void Redraw()
         {
+            ClearLesson();
             CancelPress();
             StopAllCoroutines();
             animating=false;
@@ -126,6 +131,7 @@ namespace FerryPop
         }
         void DefaultNote()
         {
+            if(lesson!=null) { PaintLesson();return; }
             bool warning=puzzle.Tray.Length==puzzle.Capacity-1;
             notePanel.color=Color.white;
             note.color=warning?Gold:Color.white;
@@ -146,6 +152,14 @@ namespace FerryPop
         void Update()
         {
             float time=Time.time;
+            if(AtHome)
+            {
+                sky.Tick();
+                ReadPointer();
+                if(Input.GetKeyDown(KeyCode.Escape) && mode!=ScreenMode.Home) Close();
+                else if(mode==ScreenMode.Home && Input.GetKeyDown(KeyCode.Return)) StartSailing();
+                return;
+            }
             fx.Tick(Time.deltaTime);
             if (time>nextShimmer && mode==ScreenMode.Play)
             {
@@ -154,6 +168,7 @@ namespace FerryPop
                     Random.value<.5f?Random.Range(153,218):Random.Range(1350,1490));
             }
             yard.Tick(time);
+            TickLesson();
             if (messageUntil>0 && time>=messageUntil) { messageUntil=0; DefaultNote(); }
             if (collecting)
             {
@@ -163,7 +178,7 @@ namespace FerryPop
                 return;
             }
             ReadPointer();
-            if (collecting) return;
+            if (collecting || AtHome) return;
             if (Input.GetKeyDown(KeyCode.R))
             {
                 if (mode==ScreenMode.Won) LeaveVictory(true);
@@ -172,7 +187,9 @@ namespace FerryPop
             else if (Input.GetKeyDown(KeyCode.Escape) && mode==ScreenMode.Select) Close();
             else if (mode==ScreenMode.Play)
             {
-                if (Input.GetKeyDown(KeyCode.Z)) Undo();
+                if (Input.GetKeyDown(KeyCode.Z) && lesson==null) Undo();
+                if (Input.GetKeyDown(KeyCode.Escape) && !boosting && !animating && !testing)
+                    ShowHome(true);
                 if (Input.GetKeyDown(KeyCode.H)) Hint();
             }
         }
@@ -200,7 +217,8 @@ namespace FerryPop
             sound.Play("tap");
             yard.Dispatch(move);
             messageUntil=0;
-            DefaultNote();
+            if(lesson!=null) LessonMove(move);
+            else DefaultNote();
             if (!animating) StartCoroutine(Drain());
         }
 
@@ -290,6 +308,7 @@ namespace FerryPop
         void Hint()
         {
             CancelPress();
+            if(lesson!=null) { PaintLesson();sound.Play("hint");return; }
             if (puzzle.Status!=GameStatus.Playing || boosting || queued!=Boost.None) return;
             StartCoroutine(Bounce(actionHint));
             var answer=Solver.Solve(puzzle);
@@ -309,7 +328,7 @@ namespace FerryPop
         {
             if (modal) Destroy(modal.gameObject);
             modal=null;
-            mode=ScreenMode.Play;
+            mode=AtHome ? ScreenMode.Home : ScreenMode.Play;
         }
         void SelectPage(int index)
         {
@@ -342,7 +361,7 @@ namespace FerryPop
             if (!won) { ShowRescue(); return; }
             fx.Celebrate();
             yard.Depart();
-            results.primaryText.text=last?"Chọn bến":"Màn tiếp theo";
+            results.primaryText.text=last ? testing?"Chơi lại":"Về trang chủ" : "Màn tiếp theo";
             int cleared=0, triples=0;
             foreach (var level in levels)
                 if (campaign.Cleared(WinKey(level)))
@@ -387,8 +406,11 @@ namespace FerryPop
         }
         void DialogTap(Vector2 p)
         {
+            if(mode==ScreenMode.Home) { HomeTap(p);return; }
+            if(mode==ScreenMode.Help) { HelpTap(p);return; }
             if (mode==ScreenMode.Select)
             {
+                if(Hit(p,menuHome)) { sound.Play("click");ShowHome(true);return; }
                 if (Hit(p,picker.close) || !Hit(p,picker.card)) { sound.Play("click"); Close(); return; }
                 for (int j=0;j<picker.PageSize;j++)
                     if (Hit(p,picker.destinations[j].rectTransform))

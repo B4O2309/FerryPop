@@ -63,7 +63,11 @@ namespace FerryPop
 #if UNITY_EDITOR
         public static void ResetPlayerProgress()
         {
-            foreach (var level in Catalog.Load()) PlayerPrefs.DeleteKey(WinKey(level));
+            foreach (var level in Catalog.Load())
+            {
+                PlayerPrefs.DeleteKey(WinKey(level));
+                PlayerPrefs.DeleteKey("ferrypop.learn.1."+WinKey(level));
+            }
             foreach (var action in new[]{Boost.Undo,Boost.Shuffle,Boost.Reserve,Boost.Magnet})
                 PlayerPrefs.DeleteKey(SpentKey+action);
             PlayerPrefs.SetString(ProgressKey,JsonUtility.ToJson(new CampaignSave()));

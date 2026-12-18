@@ -56,7 +56,7 @@ namespace FerryPop
             else
             {
                 string action=reward==null ? results.primaryText.text :
-                    current+1<levels.Length ? "Nhận quà và đi tiếp" : "Nhận quà và chọn bến";
+                    current+1<levels.Length ? "Nhận quà và đi tiếp" : "Nhận quà và về nhà";
                 ActionButton(results.primary,action,0,207,ContentWidth,true);
                 ActionButton(results.restart,"Chơi lại",0,322,465,false);
             }
@@ -274,7 +274,8 @@ namespace FerryPop
         {
             if (retry) Load(current);
             else if (current+1<levels.Length) Load(current+1);
-            else { Load(0); SelectPage(0); }
+            else if(testing) Load(0);
+            else ShowHome(false);
         }
 
         IEnumerator AssistanceGift(BoosterReward reward)

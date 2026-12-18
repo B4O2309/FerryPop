@@ -98,18 +98,22 @@ namespace FerryPop
                 star.enabled=complete;
                 Place(star.rectTransform,242,cy,71,71);
                 if (active)
-                    Label(rect,"Current","Đang chơi",heading.font,complete ? 155 : 196,cy,
+                    Label(rect,"Current",AtHome && !parkedGame ? "Đề xuất" : "Đang chơi",heading.font,complete ? 155 : 196,cy,
                         complete ? 94 : 150,50,26,"FFFFFF");
             }
 
             float footerY=h*.5f-95;
+            menuHome=null;
+            if(!AtHome && !testing)
+                menuHome=HomeKey(card,"Return",paged ? 0 : 157,footerY,paged ? 174 : 262,94,"Trang chủ",29);
             picker.previous.gameObject.SetActive(page>0);
             picker.next.gameObject.SetActive(start+visible<levels.Length);
             if (page>0) ActionButton(picker.previous,"Trước",-196,footerY,204,false);
             if (start+visible<levels.Length) ActionButton(picker.next,"Sau",196,footerY,204,false);
             if (!paged) Panel(card,"Rule",0,footerY-55,535,2,1,TicketRule);
+            if(paged && menuHome) { picker.footer.enabled=false; return; }
             Caption(picker.footer,paged ? $"{page+1} / {(levels.Length+picker.PageSize-1)/picker.PageSize}"
-                : $"Đã qua {cleared} / {levels.Length} bến",0,footerY,paged ? 179 : ContentWidth,32,TicketMuted);
+                : $"Đã qua {cleared} / {levels.Length} bến",menuHome ? -145 : 0,footerY,paged ? 179 : menuHome ? 288 : ContentWidth,30,TicketMuted);
         }
 
         void ResultHeader(float y,float top,string title,string detail,bool distress=false)

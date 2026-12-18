@@ -134,6 +134,13 @@ namespace FerryPop
         bool Press(Vector2 p,int id)
         {
             if (mode!=ScreenMode.Play) { CancelPress(); DialogTap(p); return true; }
+            if(lesson!=null && Hit(p,lessonSkip))
+            {
+                CancelPress();
+                sound.Play("click");
+                EndLesson(false);
+                return true;
+            }
             if (Hit(p,speaker.rectTransform))
             {
                 sound.Toggle();
@@ -188,7 +195,7 @@ namespace FerryPop
                 (cell<0 ? puzzle.CanReturn(-1-cell) : puzzle.CanMove(cell));
             if (valid && phase!=TouchPhase.Ended) return true;
             presses.RemoveAt(index);
-            if (valid && puzzle.TryMove(cell,out var move))
+            if (valid && LessonAllows(cell) && puzzle.TryMove(cell,out var move))
             {
                 // Recompute the remaining finger's path against the new board.
                 ShowPreview(NoCell);
