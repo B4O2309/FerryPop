@@ -43,13 +43,16 @@ namespace FerryPop
             else Play("click");
         }
 
-        public void Play(string name, int streak = 0)
+        // Match the 370 ms engine envelope to the rolling phase, excluding steering.
+        public void PlayDrive(float duration) => Play("drive", playbackRate: Mathf.Clamp(.37f / duration, .75f, 1.85f));
+
+        public void Play(string name, int streak = 0, float playbackRate = 1f)
         {
             if (!Enabled) return;
             // First interaction unlocks browser audio.
             if (!music.isPlaying) music.Play();
             var voice = voices[channel++ % voices.Length];
-            voice.pitch = Pitch(streak);
+            voice.pitch = Pitch(streak) * playbackRate;
             voice.clip = sounds[name];
             voice.volume = name == "drive" ? .507f : .78f;
             voice.Play();

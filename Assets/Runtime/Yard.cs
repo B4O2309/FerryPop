@@ -257,7 +257,6 @@ namespace FerryPop
             var rect=car.rectTransform;
             rect.SetAsLastSibling();
             var color=Paint[move.Color];
-            sound.Play("drive");
             var path=Route(move,true);
             float speed=Mathf.Min(2.4f,1+backlog*.45f);
             // A sideways exit needs a short turn before the wheels start rolling.
@@ -270,6 +269,7 @@ namespace FerryPop
                 yield return null;
             }
             float duration=(.35f+path.Length*.00035f)/speed;
+            sound.PlayDrive(duration);
             float nextPuff=0;
             for (float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
             {
